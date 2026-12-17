@@ -2,6 +2,8 @@
 
 Status: PLAN (owner request 2026-12-17, plan 11 PR C). One PR per exercise, in this order: **squat → sit-up → jumping jack → lunge → pull-up → overhead extension**. Rules: open PRs only; no merge, deploy or release; analyze, tests and the iOS/Android replays green.
 
+**Progress (PM, 2026-12-17):** squat (#131) and sit-up (#132) are done as PRs. Jumping jack (#133, draft), lunge, pull-up and overhead extension are **paused and moved to 2.1**; 2.0 work moved to the P0 briefs BR-01..03. In 2.0 the camera counts only push-up and dumbbell curl (BR-01, #134); every other exercise is logged by hand, also from a plan.
+
 ## Scope rules (from the owner)
 
 - Each PR adds an `ExerciseProfile` (signal, thresholds, placement fields, count gate) plus a replay fixture from a whole-body Pexels clip and tests. Pull-up and overhead extension already have a profile; their PRs add the fixture and retune that profile only.
@@ -64,11 +66,12 @@ Notes on the clips:
 ### 1. Squat (`squat`)
 
 - **Signal:** knee angle hip–knee–ankle, `combineArms: mean` (both legs move together). Standing ≈ 170–180°, parallel ≈ 90°, a shallow squat ≈ 110°.
-- **Counter:** `repHi` 155, `repLo` 115, `minAmplitude` 35, `minPeriod` 900 ms, `smoothDuration` 350 ms. A 115° bottom keeps shallow reps (7117089 never goes under 114°); depth feedback is a separate, later concern.
+- **Counter (as built in #131, L-D51; supersedes the first plan of 155 / 115 / 35):** `repHi` 160, `repLo` 140, `minAmplitude` 30, `minPeriod` 900 ms, `smoothDuration` 350 ms. A front view gives a 2-D knee angle of only 128–138° at the bottom, so 115° missed every front-view rep. The cost: a shallow ~30° knee bend (sitting down on a chair, picking something up, bouncing) can count as a rep, and `_standingLegs` only rejects sitting on the floor, lying and kneeling. A **negative fixture** (walking on the spot, sitting down on a chair, bending to pick something up; expected 0 reps) is required before squat can be called stable.
 - **Placement:** `requiredLandmarks` shoulders, hips, knees and ankles (the whole body). `orientation: vertical`. `torsoAngleTolerance` 60 (forward lean reaches 38° from horizontal). `shoulderWidthFraction` (0.0, 0.60) because of side views.
 - **Count gate `_standingLegs`:** ankles below knees below hips on screen, with the ankles at least 0.5 torso length under the hips. This rejects sitting on the floor, lying and kneeling.
 - **Placement rule for the user:** phone at hip height, 2–3 m away, side-on or 45°, whole body from head to feet in frame.
-- **Fixture:** 8837118 (side) and 9001924 (side, portrait); 6980132 (front, far) as a second view. 4764175 (shins cut) is a negative placement case: it must report `partiallyOut`, not count.
+- **Fixture (as built in #131):** 8837118 (side), 9001924 (side, portrait), 7117089, 6980132 (front, far) and 4764175 (front, shins cut). 4764175 is a **counting** fixture (4 of 5): its ankles are just in frame for most reps, so it is not a placement-negative case as first planned. A clean `partiallyOut` case still needs its own clip. Missing: one fast squat (about 1 s a rep, close to `minPeriod` 900 ms and `countGateGrace` 1 s); all five clips are slow or hold at the bottom.
+- **Result:** 16/17 (94.1%), no extra rep. Below the 95% bar, so squat stays "Coming soon" in 2.0.
 - **Risks:** a front view gives a smaller 2-D knee bend when the knees point at the camera; deep squats hide the far leg side-on (mean of the visible leg); no distance check side-on; sitting down on a chair looks like a squat (the gate does not catch it).
 
 ### 2. Sit-up (`situp`)
@@ -79,7 +82,8 @@ Notes on the clips:
 - **Count gate `_lyingKneesBent`:** knee angle under 140° (knees bent) and the hips no higher than the knees on screen. This rejects standing and walking.
 - **Placement rule:** phone on the floor 1.5–2 m away, side-on, the whole body from head to feet in frame.
 - **Fixture:** 8026878 (side, lying).
-- **Risks:** crunch versus sit-up (one word in the app, two depths: which is counted is an owner decision); arms crossed over the chest hide the shoulders; the far side is hidden in a side view.
+- **As built (#132, L-D52):** `repHi` 110, `repLo` 90, `minAmplitude` 20; 8026878 counts 4/4, 8026862 counts 0 (setup shot only).
+- **Risks:** crunch versus sit-up (one word in the app, two depths). **This is a product decision to take before the thresholds are final**: proposed for `docs/product/03_DECISIONS_NEEDED.md` (count crunches, full sit-ups, or rename the card "Crunch"). Arms crossed over the chest hide the shoulders; the far side is hidden in a side view.
 
 ### 3. Jumping jack (`jumping_jack`)
 
@@ -121,11 +125,18 @@ Notes on the clips:
 - Each PR adds `test/fixtures/<exercise>_pexels_<id>.json`: frame times (≈7.5 fps), the landmarks the profile needs (x, y in view pixels, likelihood), the view size, the eye-counted reps and the expected count times. They are made by a small script from the Pexels clip (MediaPipe), so the test does not need the video. No video is committed.
 - The Dart test replays the frames through the profile's own `signal`, `countGate`, `evaluatePlacement` and `RepCounter`, the same way `test/pull_up_test.dart` does. It checks the count against the eye count, that nothing is counted during the setup, and the negative placement cases.
 - Each PR also adds its clip to the measure-only smoke set (kind `pexels`, PR B), so the full app pipeline runs on the iOS Simulator and the Android emulator. This includes the camera mapping that the Dart test skips. `REPCOACH_CI_VIDEO_EXERCISE` opens any profile in `allExercises`.
-- "Stable" for this plan means: the Dart replay matches the eye count exactly; the iOS and Android smoke replays are within ±1 of it; and there are no reps during setup or walk-in. Even when it is stable, the exercise stays behind `ENABLE_ALL_EXERCISES` until the owner opens it.
+- "Stable" for this plan means, in numbers (the 2.0 ship bar):
+  - at least **95%** of the eye-counted reps are counted over all of an exercise's fixtures;
+  - **0 extra reps** on every fixture, including setup, walk-in and at least one negative fixture with an expected count of 0;
+  - the iOS and Android smoke replays are within ±1 of the eye count per clip;
+  - the ground truth is **owner-confirmed** (`human_reviewed: true`, checked with `tool/clip_rep_sheet.py`). Eye counts by Claude alone do not count.
+
+  Even when it is stable, the exercise stays behind `ENABLE_ALL_EXERCISES` until the owner opens it.
+- **5 fps is a CI limit, not an app limit.** The smoke replay samples the video at 5 fps; the app runs at the camera rate (about 15–30 fps). A fast exercise (jumping jack, §3) can alias at 5 fps in CI and still count correctly on a phone. Thresholds tuned on MediaPipe are hypotheses until the ML Kit smoke replay agrees.
 
 ## Risks across all six
 
 - **MediaPipe in the plan versus ML Kit in the app.** The thresholds are measured with MediaPipe Pose. The app uses ML Kit Pose, which is close (the same 33-point BlazePose topology) but not identical. The CI smoke replay runs ML Kit and is what decides "stable".
 - **Stock clips are not phone recordings.** They are filmed by a camera operator, often side-on and landscape. A user's phone is usually in front of them. Each exercise needs at least one owner recording before it is released.
-- **Gate leak through plans (found during this work).** Plan sessions start an exercise directly by id (`startPlanTarget`). The Full Body templates include overhead extension (A and C) and pull-up (B and C), so those hidden exercises can already be opened in the store build from a plan session. This is outside this plan; it is listed here so it is decided before more profiles exist.
+- **Gate leak through plans (found during this work, QA-20).** Plan sessions started an exercise directly by id (`startPlanTarget`), so hidden exercises could open the camera from a plan. **Decided and fixed by BR-01 (#134, L-D54):** the camera opens only for `FeatureFlags.cameraExerciseIds`; any other target is logged by hand, and the templates no longer schedule pull-up.
 - **Push-up on Pexels side views (from PR B).** The push-up profile wants a front view (torso vertical on screen, shoulders ≥ 20% of the short side). The Pexels push-up clips are side or oblique views, so the store push-up engine is expected to count few or no reps on them. This is a limit of the camera position the app asks for, not an engine bug.
