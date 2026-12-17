@@ -840,6 +840,14 @@
   "@squatSetupHint": {
     "description": "Camera setup hint for squat (plan 11 PR C)"
   },
+  "situpName": "Sit-up",
+  "@situpName": {
+    "description": "Sit-up exercise name (plan 11 PR C sit-up profile)"
+  },
+  "situpSetupHint": "Lie side-on to the phone 1.5–2 m away, with your whole body from head to feet in frame.",
+  "@situpSetupHint": {
+    "description": "Camera setup hint for sit-up (plan 11 PR C)"
+  },
   "pullUpName": "Pull-up",
   "@pullUpName": {
     "description": "Existing shipping string S.pullUpName [source: repo lib/core/i18n/app_strings.dart; status: existing]"

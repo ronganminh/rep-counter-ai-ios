@@ -163,6 +163,8 @@
   "overheadSetupHint": "Chừa khoảng trống phía trên đầu để thấy tạ khi duỗi thẳng tay.",
   "squatName": "Ngồi xổm",
   "squatSetupHint": "Đặt máy ngang hông, cách 2–3 m, thấy trọn người từ đầu tới chân.",
+  "situpName": "Gập bụng",
+  "situpSetupHint": "Nằm nghiêng so với máy, cách 1,5–2 m, thấy trọn người từ đầu tới chân.",
   "pullUpName": "Kéo xà",
   "pullUpSetupHint": "Đặt máy cách xà 2–3 m, thấy cả xà và hai bàn tay khi treo.",
   "placeNoPose": "Chưa thấy người — bước vào khung",
