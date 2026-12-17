@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../auth/application/auth_controller.dart';
+import '../coach/coach_v2.dart';
 import '../plan/application/plan_repository.dart';
 import '../plan/application/reminder_service.dart';
 import '../plan/domain/local_date.dart';
@@ -19,13 +20,18 @@ import 'credits_controller.dart';
 /// the server adds the numbers-only history. Any failure keeps layer 1.
 class ReminderAiWriterImpl {
   ReminderAiWriterImpl(this.credits,
-      {ReminderAiStore? store, DateTime Function()? now, String Function()? newId})
+      {ReminderAiStore? store,
+      CoachConsentStore consent = const CoachConsentStore(),
+      DateTime Function()? now,
+      String Function()? newId})
       : _store = store ?? ReminderAiStore(),
+        _consent = consent,
         _now = now ?? DateTime.now,
         _newId = newId ?? WorkoutDatabase.newClientId;
 
   final CreditsController credits;
   final ReminderAiStore _store;
+  final CoachConsentStore _consent;
   final DateTime Function() _now;
   final String Function() _newId;
 
@@ -34,6 +40,8 @@ class ReminderAiWriterImpl {
   Future<bool> call(PlanView view, ReminderPrefs prefs, Locale locale) async {
     if (!prefs.enabled || !prefs.aiCopy) return false;
     if (credits.auth.state is! AuthSignedIn) return false;
+    // QA-23: nothing is sent without the AI Coach consent.
+    if (!await _consent.given()) return false;
     final now = _now();
     final today = LocalDate.of(now);
     final saved = await _store.load();
@@ -70,7 +78,10 @@ class ReminderAiWriterImpl {
             ],
           }
       ],
-      'goal': {'goal': view.plan.goal.name, 'difficulty': view.plan.difficulty.name},
+      'goal': {
+        'goal': view.plan.goal.name,
+        'difficulty': view.plan.difficulty.name
+      },
     };
     try {
       final answer = await credits.api.ask(

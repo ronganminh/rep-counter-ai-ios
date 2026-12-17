@@ -19444,6 +19444,10 @@
   "@ptConsentBody": {
     "description": "AI Coach · PT (2026-11-25) · source EN · VI machine-assisted, needs native review (D-41)"
   },
+  "ptConsentBodyProvider": "To plan and review your training, the app sends workout summaries to the RepCoach server, which uses GroqCloud as its AI model provider. The Privacy policy (section 8) explains how.",
+  "@ptConsentBodyProvider": {
+    "description": "QA-21: AI Coach consent body naming the processor (GroqCloud), replacing ptConsentBody on the consent screen. Ask again (new consent key) if the provider changes. VI needs native review (D-41)."
+  },
   "ptSent": "Sent",
   "@ptSent": {
     "description": "AI Coach · PT (2026-11-25) · source EN · VI machine-assisted, needs native review (D-41)"
@@ -19665,6 +19669,18 @@
   "ptWeekMade": "Made {date} · {credits} AI credits used",
   "@ptWeekMade": {
     "description": "AI Coach · PT (2026-11-25) · source EN · VI machine-assisted, needs native review (D-41)",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "credits": {
+        "type": "int"
+      }
+    }
+  },
+  "coachWeekMadeCredits": "Made {date} · {credits, plural, =1{1 AI credit used} other{{credits} AI credits used}}",
+  "@coachWeekMadeCredits": {
+    "description": "QA-22: week suggestion footer with the real cost (1 credit, L-D45 (3)); plural-aware replacement for ptWeekMade. VI needs native review (D-41).",
     "placeholders": {
       "date": {
         "type": "String"

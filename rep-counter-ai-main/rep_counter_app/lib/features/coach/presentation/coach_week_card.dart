@@ -186,7 +186,7 @@ class _CoachWeekCardState extends State<CoachWeekCard> {
         AppButton(
           key: const Key('coach-week-generate'),
           label: context.tr('Gợi ý tuần sau · ${CoachCost.weekPlan} lượt AI',
-              'Suggest next week · ${CoachCost.weekPlan} AI credits'),
+              'Suggest next week · ${CoachCost.weekPlan} AI credit${CoachCost.weekPlan == 1 ? '' : 's'}'),
           icon: LucideIcons.sparkles,
           variant: AppButtonVariant.secondary,
           onPressed:
@@ -274,7 +274,9 @@ class _CoachWeekCardState extends State<CoachWeekCard> {
             variant: AppButtonVariant.ghost,
             onPressed: c.keep),
         const SizedBox(height: 8),
-        Text(l.ptWeekMade(context.dayLabel(w.madeOn), CoachCost.weekPlan),
+        Text(
+            l.coachWeekMadeCredits(
+                context.dayLabel(w.madeOn), CoachCost.weekPlan),
             textAlign: TextAlign.center,
             style: AppTypography.caption12.copyWith(color: AppColors.text2)),
         const SizedBox(height: 8),

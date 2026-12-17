@@ -228,7 +228,7 @@ void main() {
       await settle(tester);
       expect(api.calls.single.kind, CreditedRequest.planSuggestion);
       expect(find.byKey(const Key('coach-week')), findsOneWidget);
-      expect(find.textContaining('2 AI credits used'), findsOneWidget);
+      expect(find.textContaining('1 AI credit used'), findsOneWidget);
       final apply = find.byWidgetPredicate((w) =>
           w.key is ValueKey<String> &&
           (w.key as ValueKey<String>).value.startsWith('coach-week-apply-') &&
