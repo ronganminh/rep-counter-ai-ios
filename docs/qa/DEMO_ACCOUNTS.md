@@ -100,6 +100,8 @@ python3 tool/seed_demo_accounts.py --reset
 - **1 active plan**, "Full Body · 6 days" (the default Full Body A/B/C
   templates), training every day except the weekday before the run, so the
   next 6 days all have a planned session and Coach's pick shows on Home.
+  Today's session is also the reviewer's way to the dumbbell curl: in the
+  store build only Push-up can be picked in the Exercises tab.
 - **AI credits full**: the weekly allowance (10 on the free tier), topped up
   with an `admin_adjust` ledger row when the reviewer used some.
 - **AI Coach consent: not given.** Consent is stored on the phone, never on
@@ -141,11 +143,20 @@ Sign in: Profile tab > Sign in > enter the email and password above.
 This demo account already has 5 saved workouts, an active training plan
 and a full week of AI credits.
 
-1) Camera rep counter: Train tab (or Home > "Start plan session"). Allow the
-   camera, place the phone about 2 m away so your whole body is visible,
-   choose Push-up or Dumbbell curl and start. Reps are counted on screen
-   and read aloud; Results shows reps, sets and form scores. You can also
-   aim the camera at a video of someone doing push-ups.
+1) Camera rep counter: tap the round Train button in the middle of the
+   bottom bar. Allow the camera and place the phone about 2 m away so your
+   whole body is visible.
+   - Push-up: start the free workout at the bottom of the Train sheet (or
+     Exercises tab > Push-up). Push-up is the only exercise that can be
+     picked directly; the others in the Exercises tab are marked "Coming
+     soon".
+   - Dumbbell curl: at the top of the Train sheet, "Start today's session"
+     opens today's planned session (also Home > My plan > a session); each
+     exercise in it has its own Start button. Dumbbell curl is in the
+     "Full Body A" and "Full Body B" sessions.
+   Reps are counted on screen and read aloud; Results shows reps, sets and
+   form scores. You can also aim the camera at a video of someone doing
+   push-ups.
 2) History and plan: the Progress tab lists the saved workouts; My plan
    (from Home) shows this week's sessions.
 3) AI Coach (optional, uses AI credits): Profile > AI Coach. The app first
