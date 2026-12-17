@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/config/build_info.dart';
+import '../../core/config/feature_flags.dart';
 import '../../core/services/app_links.dart';
 import '../ai/ai_preferences.dart';
 import '../exercises/data/exercise_guide_clips.dart';
@@ -509,7 +510,8 @@ class _CalibrationSettingsPageState extends State<CalibrationSettingsPage> {
 
   Future<Map<String, CalibrationSnapshot?>> _load() async => {
         for (final profile in allExercises)
-          profile.id: await _store.load(profile.id),
+          if (FeatureFlags.showsExercise(profile.id))
+            profile.id: await _store.load(profile.id),
       };
   Future<void> _reset(ExerciseProfile profile) async {
     final yes = await showDialog<bool>(
@@ -575,7 +577,8 @@ class _CalibrationSettingsPageState extends State<CalibrationSettingsPage> {
                     title:
                         context.l10n.legacySettingsPageSavedDevice,
                     children: [
-                      for (final profile in allExercises)
+                      for (final profile in allExercises.where(
+                          (p) => FeatureFlags.showsExercise(p.id)))
                         SettingsRow(
                             icon: LucideIcons.ruler,
                             title: profile.localizedName(context.s),

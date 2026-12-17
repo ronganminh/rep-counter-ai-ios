@@ -41,6 +41,16 @@ class FeatureFlags {
   static bool get enablePullUp =>
       const bool.fromEnvironment('ENABLE_PULL_UP') || appFlavor == 'diag';
 
+  /// Bài mới của plan 11 (docs/implementation/11_EXERCISE_ENGINES.md) đã có
+  /// profile nhưng chưa phát hành: không hiện ở bất kỳ màn nào của bản store
+  /// (thêm mục tiêu kế hoạch, hiệu chỉnh trong Cài đặt) cho tới khi chủ dự án
+  /// mở. Danh sách bài tập vẫn hiện thẻ "Sắp ra mắt" như trước.
+  static const Set<String> preReleaseExerciseIds = {'squat'};
+
+  /// Bài [id] có được hiện ở các màn ngoài danh sách bài tập không.
+  static bool showsExercise(String id) =>
+      enableAllExercises || !preReleaseExerciseIds.contains(id);
+
   /// Id các bài hiện trên màn hình chính.
   static Set<String> get visibleExerciseIds => {
         mvpExerciseId,
