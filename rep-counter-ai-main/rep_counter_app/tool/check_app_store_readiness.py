@@ -144,6 +144,8 @@ PRODUCTION_FLAGS = {
     "ENABLE_PUSH": False,
     # Declared but unused; store v1 never set it (BASELINE X-9).
     "ENABLE_AI_FEEDBACK": False,
+    # Body check-in (photo) is not shown or promised in 2.0 (PM, BR-02).
+    "ENABLE_BODY_PHOTO": False,
     "APPLE_SIGN_IN_ENABLED": True,
 }
 STAGING_SUPABASE_REF = "rvysencgtomkzwgdjaqh"

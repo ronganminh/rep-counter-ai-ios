@@ -25,6 +25,7 @@ Map<String, String> _valid() => {
       'ENABLE_BILLING': 'false',
       'ENABLE_PUSH': 'false',
       'ENABLE_AI_FEEDBACK': 'false',
+      'ENABLE_BODY_PHOTO': 'false',
       'SUPABASE_URL': 'https://abcdefghijklmnopqrst.supabase.co',
       'SUPABASE_ANON_KEY': 'sb_publishable_test_only',
       'SUPABASE_REDIRECT_URL': 'com.ronganminh.repcoach://login-callback',
