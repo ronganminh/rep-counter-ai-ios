@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../core/config/feature_flags.dart';
 import '../../../exercise.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_typography.dart';
@@ -34,7 +35,8 @@ class _TargetsEditorPageState extends State<TargetsEditorPage> {
         context: context,
         builder: (c) => SafeArea(
               child: ListView(shrinkWrap: true, children: [
-                for (final e in allExercises) ...[
+                for (final e in allExercises
+                    .where((e) => FeatureFlags.showsExercise(e.id))) ...[
                   ListTile(
                       key: Key('add-${e.id}-reps'),
                       title: Text(c.exerciseName(e.id)),

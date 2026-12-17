@@ -832,6 +832,14 @@
   "@overheadSetupHint": {
     "description": "Existing shipping string S.overheadSetupHint [source: repo lib/core/i18n/app_strings.dart; status: existing]"
   },
+  "squatName": "Squat",
+  "@squatName": {
+    "description": "Squat exercise name (plan 11 PR C squat profile)"
+  },
+  "squatSetupHint": "Place the phone at hip height 2–3 m away, with your whole body from head to feet in frame.",
+  "@squatSetupHint": {
+    "description": "Camera setup hint for squat (plan 11 PR C)"
+  },
   "pullUpName": "Pull-up",
   "@pullUpName": {
     "description": "Existing shipping string S.pullUpName [source: repo lib/core/i18n/app_strings.dart; status: existing]"
