@@ -42,27 +42,28 @@ Play Console → **RepCoach AI → Release → Production → Create new release
 ### English (en-US)
 ```
 Version 2.0
-- Accounts: sign in with email, Google or Apple; your workouts sync across devices.
-- My plan: a weekly plan with friendly session reminders.
-- AI Coach (optional, opt-in): a daily pick, workout reviews and a next-week suggestion, with free weekly AI credits.
-- The camera now counts dumbbell curls too. Log any other exercise by hand.
+- Optional account: sign in with Apple, Google or email to sync your workouts across devices. You can still train without one.
+- My plan: a weekly plan with friendly reminders for the sessions you schedule.
+- AI Coach (opt-in, needs an account): a daily pick, short workout reviews and a next-week suggestion, with free weekly AI credits.
+- The camera now counts dumbbell curls as well as push-ups. Log any other exercise by hand.
 - XP and levels for your training.
-- More accurate push-up counting while you rest between sets.
 ```
 
 ### Vietnamese (vi) — keep the existing language too
 ```
 Phiên bản 2.0
-- Tài khoản: đăng nhập bằng email, Google hoặc Apple; buổi tập đồng bộ giữa các máy.
-- Kế hoạch của tôi: lịch tập theo tuần, kèm lời nhắc thân mật.
-- HLV AI (tuỳ chọn, cần bạn đồng ý): gợi ý mỗi ngày, nhận xét buổi tập và gợi ý tuần sau, có lượt AI miễn phí mỗi tuần.
-- Camera đếm thêm bài cuốn tạ đơn. Các bài khác bạn tự ghi lại.
-- XP và cấp độ cho quá trình tập.
-- Đếm hít đất chính xác hơn khi bạn nghỉ giữa các set.
+- Tài khoản tuỳ chọn: đăng nhập bằng Apple, Google hoặc email để đồng bộ buổi tập giữa các máy. Không có tài khoản vẫn tập được.
+- Kế hoạch: lịch tập theo tuần, kèm lời nhắc thân mật cho các buổi bạn đã lên lịch.
+- HLV AI (tuỳ chọn, cần tài khoản): gợi ý mỗi ngày, nhận xét ngắn sau buổi tập và gợi ý tuần sau, có lượt AI miễn phí mỗi tuần.
+- Camera đếm thêm bài cuốn tạ đơn, ngoài hít đất. Các bài khác bạn tự ghi lại.
+- XP và cấp cho quá trình tập.
 ```
 
-> Draft for build 20 (QA-28), written against DN-1 = A: no friends, inbox, Pro or push
-> notifications in 2.0, so none are mentioned. PM/owner reviews the wording before
+> Build 20 notes (QA-28), PM wording from `docs/product/05_STORE_COPY_REVIEW.md`, written
+> against DN-1 = A: no friends, inbox, Pro or push notifications in 2.0, so none are mentioned.
+> The push-up rest fix is not listed: it shipped in v1 1.0.1 (10), #107. If dumbbell curl is
+> held back from the camera in 2.0 (see #134), drop the curl line in both languages.
+> App Store Connect uses the same text: `APP_STORE_CONNECT_SUBMISSION.md` §3b. PM/owner reviews the wording before
 > submission; VI needs native review (D-41). Keep under 500 characters per language.
 
 > Enter notes for **every** active language, or Play warns. If only VI is configured,
