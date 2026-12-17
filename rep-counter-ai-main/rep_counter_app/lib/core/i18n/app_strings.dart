@@ -56,6 +56,8 @@ class S {
     required this.squatSetupHint,
     required this.situpName,
     required this.situpSetupHint,
+    required this.jumpingJackName,
+    required this.jumpingJackSetupHint,
     required this.pullUpName,
     required this.pullUpSetupHint,
     required this.placeNoPose,
@@ -287,6 +289,8 @@ class S {
   final String squatSetupHint;
   final String situpName;
   final String situpSetupHint;
+  final String jumpingJackName;
+  final String jumpingJackSetupHint;
   final String pullUpName;
   final String pullUpSetupHint;
 
@@ -557,6 +561,8 @@ class S {
     squatSetupHint: 'Đặt máy ngang hông, cách 2–3 m, thấy trọn người từ đầu tới chân.',
     situpName: 'Gập bụng',
     situpSetupHint: 'Nằm nghiêng so với máy, cách 1,5–2 m, thấy trọn người từ đầu tới chân.',
+    jumpingJackName: 'Bật nhảy dang tay',
+    jumpingJackSetupHint: 'Đứng đối diện máy, cách 2,5–3 m, máy ngang ngực, chừa khoảng trống trên đầu và thấy trọn người.',
     pullUpName: 'Kéo xà',
     pullUpSetupHint: 'Đặt máy cách xà 2–3 m, thấy cả xà và hai bàn tay khi treo.',
     placeNoPose: 'Chưa thấy người — bước vào khung',
@@ -831,6 +837,8 @@ class S {
     squatSetupHint: 'Place the phone at hip height 2–3 m away, with your whole body from head to feet in frame.',
     situpName: 'Sit-up',
     situpSetupHint: 'Lie side-on to the phone 1.5–2 m away, with your whole body from head to feet in frame.',
+    jumpingJackName: 'Jumping jack',
+    jumpingJackSetupHint: 'Face the phone 2.5–3 m away at chest height, with room above your head and your whole body in frame.',
     pullUpName: 'Pull-up',
     pullUpSetupHint: 'Place the phone 2–3 m from the bar so the bar and both hands stay in frame.',
     placeNoPose: 'No one detected — step into the frame',

@@ -29,7 +29,7 @@ void main() {
         clips.keys,
         containsAll(
             ['clip-pull-up-l02', 'clip-curl-b01', 'clip-real-curl-img0967']));
-    expect(clips.keys.where((k) => k.startsWith('clip-pexels-')).length, 12);
+    expect(clips.keys.where((k) => k.startsWith('clip-pexels-')).length, 13);
     final ids = allExercises.map((p) => p.id).toSet();
     for (final entry in clips.entries) {
       final c = entry.value as Map<String, dynamic>;
@@ -80,7 +80,7 @@ void main() {
           // Plan 11 PR B: whole-body Pexels clips, kept out of the repo.
           final id = c['pexels_id'] as String;
           expect(entry.key, endsWith('-$id'));
-          expect(c['exercise'], anyOf('push_up', 'curl', 'squat', 'situp'));
+          expect(c['exercise'], anyOf('push_up', 'curl', 'squat', 'situp', 'jumping_jack'));
           expect(c['loops'], 1);
           expect(c['license'], 'Pexels License');
           expect(c['credit'], 'pexels.com/video/$id');

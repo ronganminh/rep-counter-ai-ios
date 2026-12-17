@@ -647,6 +647,46 @@
       "counted_by": "eye (Claude) on a numbered rep sheet (tool/clip_rep_sheet.py, MediaPipe pose signal as a pointer); times are the deepest point of each rep, +-0.3 s",
       "human_reviewed": false,
       "notes": "Crunches, not full sit-ups. 0-11 s: 4 reps; 11-19 s: legs out, lying flat; 19-26 s: sits up with straight legs and stays (not a rep)."
+    },
+    "clip-pexels-jumping-jack-5025960": {
+      "kind": "pexels",
+      "exercise": "jumping_jack",
+      "pexels_id": "5025960",
+      "page": "https://www.pexels.com/video/5025960/",
+      "download": "https://www.pexels.com/download/video/5025960/",
+      "url": "https://videos.pexels.com/video-files/5025960/5025960-hd_1080_1920_25fps.mp4",
+      "license": "Pexels License",
+      "credit": "pexels.com/video/5025960",
+      "bytes": 16296717,
+      "sha256": "1caf0b6f4096b7c61894746ae6a3b21e55b26beb6ad4119843734a21f7133e98",
+      "duration_ms": 23040,
+      "video": "H.264 1080x1920, 25 fps",
+      "view": "front view, whole body, portrait; park, bright daylight",
+      "fit": "exact",
+      "transcode": {
+        "fps": 5,
+        "width": 720,
+        "height": 1280
+      },
+      "loops": 1,
+      "reps_per_loop": 10,
+      "partial_reps_per_loop": 0,
+      "human_ground_truth": 10,
+      "rep_times_ms": [
+        2600,
+        4600,
+        6700,
+        8800,
+        11000,
+        13100,
+        15200,
+        17400,
+        19500,
+        21700
+      ],
+      "counted_by": "eye (Claude) on a numbered rep sheet (tool/clip_rep_sheet.py, MediaPipe pose signal as a pointer); times are the deepest point of each rep, +-0.3 s",
+      "human_reviewed": false,
+      "notes": "Slow motion, about 2.1 s a rep (a real jack takes about 1 s). Opens mid-jack with the arms rising (not counted)."
     }
   }
 }

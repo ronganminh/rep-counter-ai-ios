@@ -848,6 +848,14 @@
   "@situpSetupHint": {
     "description": "Camera setup hint for sit-up (plan 11 PR C)"
   },
+  "jumpingJackName": "Jumping jack",
+  "@jumpingJackName": {
+    "description": "Jumping jack exercise name (plan 11 PR C jumping jack profile)"
+  },
+  "jumpingJackSetupHint": "Face the phone 2.5–3 m away at chest height, with room above your head and your whole body in frame.",
+  "@jumpingJackSetupHint": {
+    "description": "Camera setup hint for jumping jack (plan 11 PR C)"
+  },
   "pullUpName": "Pull-up",
   "@pullUpName": {
     "description": "Existing shipping string S.pullUpName [source: repo lib/core/i18n/app_strings.dart; status: existing]"
