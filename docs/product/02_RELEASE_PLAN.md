@@ -41,6 +41,8 @@ Hiện trạng:
 7. Tài khoản demo seed trên **production**, đăng nhập thử thành công.
 8. Lời văn D-34 đã được duyệt.
 
+**Curl chưa đạt (QA, comment trên #126):** CI smoke run 45482940261 (24/11) đo video thật của owner: 61/65 = **93,8 %**, **2 rep thừa** (ngoài các set). Bộ clip CC0 b01: 9/10, 0 thừa. Vì vậy curl vào 2.0 **có điều kiện** (LIB-09): đo lại trên `main` mới và owner xác nhận ground truth; không đạt M1/M2 thì 2.0 chỉ đếm push-up bằng camera (đổi một dòng `cameraExerciseIds`), curl ghi tay. Push-up cũng cần ground truth do người đếm cho M1 (baseline 25/30/21 hiện chỉ là regression baseline, R-02).
+
 **Ghi chú về M1 và M2:** fixture hiện có ground truth do agent đếm bằng mắt (`human_reviewed: false`, L-D37). Trước khi dùng M1/M2 làm cổng chính thức, owner hoặc QA xác nhận lại các số đếm này.
 
 ### 2.1

@@ -11,6 +11,7 @@ Tạo ngày 2026-12-17. **Cập nhật cùng ngày: DN-1..DN-5 đã chốt.** Ow
 | DN-3 | **B** | Tuần tới = 1 credit | #137 |
 | DN-4 | **A** | Chỉ GroqCloud | — (giữ nguyên) |
 | DN-5 | **A** | Không bán trước 2.2; 10 request/tuần miễn phí | — (giữ nguyên) |
+| DN-2 bổ sung (2026-12-17, sau QA) | **chờ xác nhận** | Curl đang 93,8 % / 2 rep thừa, chưa đạt gate do chính DN-2 đặt. PM đề xuất: curl vào 2.0 **có điều kiện** đạt M1/M2 lúc RC (LIB-09), không đạt thì chỉ push-up | LIB-09 |
 | Thêm | — | Đổi "sit-up" thành **Crunch** (VI "Gập bụng"). Body check-in ẩn sau cờ `ENABLE_BODY_PHOTO` (off) | việc mới LIB-08, BC-00 trong `01_BACKLOG.md` |
 
 Phần dưới giữ nguyên các lựa chọn lúc đề xuất, để tra lại.

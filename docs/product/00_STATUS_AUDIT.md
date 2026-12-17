@@ -181,3 +181,5 @@ Các phát hiện mới trong lần kiểm kê này (chưa có trong QA report):
 | Docs PM | #126 | Đợt 1 + đợt 2 (file này, L-D58, 04, 05, BR-04) |
 
 Việc P0 chưa có PR: ON-01 (BR-04), LIB-08 (Crunch), BC-00 (ẩn dòng Body check-in).
+
+**Bổ sung 16:30 UTC:** QA (comment trên #126) chỉ ra curl chưa đạt gate: CI run 45482940261 cho 61/65 = 93,8 %, 2 rep thừa. PM đã kiểm log CI, số khớp. Việc mới LIB-09 (P0). Sit-up → Crunch đã có trong #132 (`e7741ae`).
