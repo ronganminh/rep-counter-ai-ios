@@ -1,4 +1,4 @@
-/// Movement demo (plan 07, PR A): a muted looping clip and three cues, on the
+/// Movement demo (plan 07 PR A, plan 11 PR A): a muted looping clip and three cues, on the
 /// exercise detail page and in the Train sheet before a workout starts.
 /// UI only; the camera, pose detection and rep engine are not involved.
 library;
@@ -13,9 +13,7 @@ import '../../../theme/app_colors.dart';
 import '../../../theme/app_typography.dart';
 import '../data/exercise_guide_clips.dart';
 
-/// Title, clip, the "shown with a barbell" note when the clip only shows a
-/// similar movement, and the three cues. Nothing for exercises without a
-/// clip (push-up, overhead extension), so their pages stay as they were.
+/// Title, clip and the three cues. Nothing for an exercise without a clip.
 class ExerciseGuideCard extends StatelessWidget {
   const ExerciseGuideCard({super.key, required this.exerciseId});
 
@@ -41,17 +39,6 @@ class ExerciseGuideCard extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         GuideClipPlayer(clip: clip),
-        if (clip.fit == GuideClipFit.similar) ...[
-          const SizedBox(height: 8),
-          Row(key: const Key('guide-similar-note'), children: [
-            const Icon(LucideIcons.info, size: 16, color: AppColors.text2),
-            const SizedBox(width: 6),
-            Expanded(
-                child: Text(l.guideClipBarbellNote,
-                    style:
-                        AppTypography.body14.copyWith(color: AppColors.text2))),
-          ]),
-        ],
         const SizedBox(height: 12),
         for (var i = 0; i < cues.length; i++)
           Padding(
