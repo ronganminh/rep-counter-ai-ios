@@ -41,8 +41,7 @@ class _RoutineListSectionState extends State<RoutineListSection> {
 
   ExerciseProfile? _profileFor(String id) {
     for (final profile in allExercises) {
-      if (profile.id == id &&
-          FeatureFlags.visibleExerciseIds.contains(profile.id)) {
+      if (profile.id == id && FeatureFlags.usesCamera(profile.id)) {
         return profile;
       }
     }
@@ -124,8 +123,7 @@ class _RoutineListSectionState extends State<RoutineListSection> {
               for (final routine in routines) ...[
                 _RoutineCard(
                   routine: routine,
-                  exerciseName:
-                      exerciseNameFor(routine.exerciseId, context.s),
+                  exerciseName: exerciseNameFor(routine.exerciseId, context.s),
                   onStart: () => _start(routine),
                   onEdit: () => _edit(routine),
                   onDelete: () => _delete(routine),

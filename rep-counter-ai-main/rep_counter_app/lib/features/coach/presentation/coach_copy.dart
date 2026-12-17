@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/i18n/l10n.dart';
 import '../../credits/ai_credits.dart';
+import '../../plan/application/tracking_gate.dart';
 import '../../plan/domain/local_date.dart';
 import '../../plan/domain/workout_plan.dart';
 import '../../plan/presentation/plan_copy.dart';
@@ -23,16 +24,17 @@ extension CoachCopy on BuildContext {
     return '${t.sets} × ${t.reps}';
   }
 
-  /// "Camera count" / "Manual log" / "Guided timer" (reused keys).
+  /// "Camera count" / "Manual log" / "Guided timer" (reused keys). An
+  /// exercise without a released camera engine reads "Manual log" (LIB-01).
   String coachTracking(ExerciseTarget t) => t.isDuration
       ? l10n.commonHomeGuidedTimer
-      : t.tracking == TrackingMode.camera
+      : effectiveTracking(t) == TrackingMode.camera
           ? l10n.commonHomeCameraCount
           : l10n.commonHomeManualLog;
 
   IconData coachTrackingIcon(ExerciseTarget t) => t.isDuration
       ? LucideIcons.timer
-      : t.tracking == TrackingMode.camera
+      : effectiveTracking(t) == TrackingMode.camera
           ? LucideIcons.camera
           : LucideIcons.check;
 

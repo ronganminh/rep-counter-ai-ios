@@ -41,9 +41,23 @@ class FeatureFlags {
   static bool get enablePullUp =>
       const bool.fromEnvironment('ENABLE_PULL_UP') || appFlavor == 'diag';
 
-  /// Id các bài hiện trên màn hình chính.
-  static Set<String> get visibleExerciseIds => {
+  /// Bài được chọn trực tiếp và đếm bằng camera trong bản store (DN-2 = B,
+  /// LIB-01): hít đất và cuốn tạ đơn. Kéo xà chỉ khi [enablePullUp] (gate A8).
+  ///
+  /// Đây là nguồn duy nhất cho mọi đường vào camera (danh sách bài, Train,
+  /// kế hoạch, Coach, deep link, phục hồi buổi dở). Bài ngoài tập này vẫn có
+  /// trong kế hoạch nhưng chạy chế độ ghi tay, xem [usesCamera].
+  static Set<String> get cameraExerciseIds => {
         mvpExerciseId,
+        'curl',
         if (enablePullUp) 'pull_up',
       };
+
+  /// Id các bài hiện trên màn hình chính (cùng tập với [cameraExerciseIds]).
+  static Set<String> get visibleExerciseIds => cameraExerciseIds;
+
+  /// Bài [id] có được mở camera đếm rep không. `ENABLE_ALL_EXERCISES` mở
+  /// camera cho mọi bài như trước.
+  static bool usesCamera(String id) =>
+      enableAllExercises || cameraExerciseIds.contains(id);
 }

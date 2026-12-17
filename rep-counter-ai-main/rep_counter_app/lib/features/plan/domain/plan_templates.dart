@@ -30,7 +30,6 @@ class PlanTemplates {
       ExerciseTarget(exerciseId: 'overhead_extension', sets: 2, reps: 10),
     ]),
     WorkoutTemplate(id: fullBodyB, name: 'Full Body B', targets: [
-      ExerciseTarget(exerciseId: 'pull_up', sets: 3, reps: 3),
       ExerciseTarget(exerciseId: 'push_up', sets: 2, reps: 6),
       ExerciseTarget(exerciseId: 'curl', sets: 2, reps: 10),
     ]),
@@ -38,7 +37,6 @@ class PlanTemplates {
       // A timed effort: as many good push-ups as feel right in 45 s.
       ExerciseTarget(exerciseId: 'push_up', sets: 1, seconds: 45),
       ExerciseTarget(exerciseId: 'overhead_extension', sets: 3, reps: 10),
-      ExerciseTarget(exerciseId: 'pull_up', sets: 2, reps: 3),
     ]),
   ];
 
