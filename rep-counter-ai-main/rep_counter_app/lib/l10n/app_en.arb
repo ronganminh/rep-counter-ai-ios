@@ -840,7 +840,7 @@
   "@squatSetupHint": {
     "description": "Camera setup hint for squat (plan 11 PR C)"
   },
-  "situpName": "Sit-up",
+  "situpName": "Crunch",
   "@situpName": {
     "description": "Sit-up exercise name (plan 11 PR C sit-up profile)"
   },
@@ -17952,7 +17952,7 @@
   "@guideClipSquatLabel": {
     "description": "[source: plan 11 PR A, Pexels demo clips; status: new]"
   },
-  "guideClipSitUpLabel": "Looping demo video: sit-up (crunch), seen from the side",
+  "guideClipSitUpLabel": "Looping demo video: crunch, seen from the side",
   "@guideClipSitUpLabel": {
     "description": "[source: plan 11 PR A, Pexels demo clips; status: new]"
   },
@@ -18036,7 +18036,7 @@
   "@guideCueSitUp1": {
     "description": "[source: plan 11 PR A, own cue for the Pexels demo clip; status: new; vi: own translation, needs review]"
   },
-  "guideCueSitUp2": "Curl the shoulders up off the floor",
+  "guideCueSitUp2": "Curl the shoulders up; don't sit all the way up",
   "@guideCueSitUp2": {
     "description": "[source: plan 11 PR A, own cue for the Pexels demo clip; status: new; vi: own translation, needs review]"
   },

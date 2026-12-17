@@ -22,7 +22,7 @@ void main() {
     expect(FeatureFlags.showsExercise('situp'), isFalse);
     expect(ciVideoProfile('situp'), same(situp));
     expect(situp.localizedName(S.vi), 'Gập bụng');
-    expect(situp.localizedName(S.en), 'Sit-up');
+    expect(situp.localizedName(S.en), 'Crunch');
     expect(situp.localizedHint(S.vi), isNotEmpty);
   });
 

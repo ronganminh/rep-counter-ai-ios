@@ -829,7 +829,7 @@ class S {
     overheadSetupHint: 'Leave headroom above you so the weight stays in frame at full extension.',
     squatName: 'Squat',
     squatSetupHint: 'Place the phone at hip height 2–3 m away, with your whole body from head to feet in frame.',
-    situpName: 'Sit-up',
+    situpName: 'Crunch',
     situpSetupHint: 'Lie side-on to the phone 1.5–2 m away, with your whole body from head to feet in frame.',
     pullUpName: 'Pull-up',
     pullUpSetupHint: 'Place the phone 2–3 m from the bar so the bar and both hands stay in frame.',

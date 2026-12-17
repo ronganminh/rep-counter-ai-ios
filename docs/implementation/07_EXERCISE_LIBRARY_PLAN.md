@@ -173,7 +173,7 @@ Approved by the owner on 2026-11-10 (proposals 1–3 from the owner recording ab
 - **Cut:** `--auto` finds one rep with MediaPipe pose landmarks (a per-exercise difference of two body parts, from start position to start position, the two ends most alike) and pins `in`/`out` in the manifest. Pull-up was set by hand (29.35–31.10 s): the auto cut started mid-pull. A rep shorter than 4 s is slowed down (frame blending) to about 4.4 s; the factor is recorded as `speed` (max 3×).
 - **Format:** MP4 H.264 1280×720, 30 fps, no audio, `faststart`, bit-exact flags (a re-run gives the same bytes); portrait sources sit on a blurred copy of themselves; `crop` zooms curl and pull-up. Poster: first frame, 640 px.
 - **Where it shows:** exercise page and the Train sheet opened from it. The Train button sheet (today's plan + free push-up) shows no clip, so the main flow keeps its length.
-- **Clip notes for review:** the sit-up clip (8026878) is a crunch: no clip in the shortlist shows a full sit-up. Overhead extension (6286166) is one-arm, chest up. Squat and lunge are slow reps (7.4 s and 7.8 s at real speed).
+- **Clip notes for review:** the sit-up clip (8026878) is a crunch: no clip in the shortlist shows a full sit-up. PM decision (2026-12-17): the app counts crunches; the card is "Crunch" in EN and keeps "Gập bụng" in VI, and the guide says the shoulders lift without sitting all the way up (id stays `situp`). Overhead extension (6286166) is one-arm, chest up. Squat and lunge are slow reps (7.4 s and 7.8 s at real speed).
 
 ### Strings to review (EN and VI are our own)
 
@@ -187,7 +187,7 @@ Approved by the owner on 2026-11-10 (proposals 1–3 from the owner recording ab
 | `guideClipCurlLabel` | Looping demo video: standing dumbbell curl | Video mẫu lặp lại: đứng cuốn tạ đơn |
 | `guideClipOverheadLabel` | Looping demo video: one-arm overhead dumbbell extension, seen from the side | Video mẫu lặp lại: duỗi tay sau qua đầu với tạ đơn một tay, nhìn từ bên cạnh |
 | `guideClipSquatLabel` | Looping demo video: bodyweight squat, seen from the side | Video mẫu lặp lại: ngồi xổm không tạ, nhìn từ bên cạnh |
-| `guideClipSitUpLabel` | Looping demo video: sit-up (crunch), seen from the side | Video mẫu lặp lại: gập bụng, nhìn từ bên cạnh |
+| `guideClipSitUpLabel` | Looping demo video: crunch, seen from the side | Video mẫu lặp lại: gập bụng kiểu crunch (không ngồi dậy hết), nhìn từ bên cạnh |
 | `guideClipJumpingJackLabel` | Looping demo video: jumping jack, seen from the front | Video mẫu lặp lại: bật nhảy dang tay, nhìn từ phía trước |
 | `guideClipLungeLabel` | Looping demo video: lunge, seen from the side | Video mẫu lặp lại: chùng chân, nhìn từ bên cạnh |
 | `guideCuePullUp1` | Start from a dead hang | Bắt đầu từ tư thế treo thẳng tay |
@@ -206,7 +206,7 @@ Approved by the owner on 2026-11-10 (proposals 1–3 from the owner recording ab
 | `guideCueSquat2` | Sit back and down until the thighs are level | Đẩy hông ra sau, hạ đến khi đùi song song sàn |
 | `guideCueSquat3` | Push through the heels to stand tall | Dồn lực xuống gót chân để đứng thẳng lên |
 | `guideCueSitUp1` | Lie on your back, knees bent, feet flat | Nằm ngửa, co gối, bàn chân đặt sát sàn |
-| `guideCueSitUp2` | Curl the shoulders up off the floor | Cuộn vai lên khỏi sàn |
+| `guideCueSitUp2` | Curl the shoulders up; don't sit all the way up | Cuộn vai lên, không ngồi dậy hết |
 | `guideCueSitUp3` | Lower slowly, without pulling on the neck | Hạ xuống chậm, không kéo cổ |
 | `guideCueJumpingJack1` | Start with feet together, arms by the sides | Bắt đầu chụm chân, tay xuôi hai bên |
 | `guideCueJumpingJack2` | Jump the feet wide as the arms go overhead | Bật dang chân, đồng thời đưa tay lên quá đầu |
