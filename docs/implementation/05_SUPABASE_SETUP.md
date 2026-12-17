@@ -241,6 +241,30 @@ Google sign-in works on the Play build, because Play App Signing's SHA-1 is regi
       EOF
   ```
 
+### Building the production app (ST-02)
+
+There is no production project yet. Do these steps once it exists (§1); this repo holds no production values.
+
+1. Copy the template and fill in the real values. The copy is git-ignored.
+   ```bash
+   cp dart_defines.production.example.json dart_defines.production.json
+   ```
+   Flags follow decision DN-1 = A (`docs/product/03_DECISIONS_NEEDED.md`): accounts, cloud sync, XP, AI credits and AI Coach v2 on; social, inbox, billing and push off. The matrix lives in one place, `PRODUCTION_FLAGS` in `tool/check_app_store_readiness.py`.
+2. Run the release gate on the file. It fails on the staging ref, a URL that is not `https://<ref>.supabase.co`, billing or push on, any flag that differs from DN-1, a `<…>` placeholder left in, or Google on iOS without Apple.
+   ```bash
+   python3 tool/check_app_store_readiness.py --production-defines=dart_defines.production.json
+   ```
+3. Build. `tool/build_ios.sh` runs the same gate whenever the defines file name contains `production`, and stops before `flutter build` if it fails.
+   ```bash
+   tool/build_ios.sh --ipa --release --build-number=<N> --dart-define-from-file=dart_defines.production.json
+   ```
+   Android has no wrapper script, so run step 2 first, then:
+   ```bash
+   flutter build appbundle --release --flavor store --build-number=<N> --dart-define-from-file=dart_defines.production.json
+   ```
+
+CI checks the committed template on every run (placeholders allowed).
+
 ## 10. Values to send back (status 2026-10-31, staging)
 
 | # | Value | Status |

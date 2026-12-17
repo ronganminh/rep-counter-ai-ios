@@ -1,0 +1,18 @@
+{
+  "ENABLE_ACCOUNTS": "true",
+  "ENABLE_CLOUD_SYNC": "true",
+  "ENABLE_AI_CREDITS": "true",
+  "ENABLE_XP": "true",
+  "ENABLE_AI_COACH_V2": "true",
+  "ENABLE_SOCIAL": "false",
+  "ENABLE_INBOX": "false",
+  "ENABLE_BILLING": "false",
+  "ENABLE_PUSH": "false",
+  "ENABLE_AI_FEEDBACK": "false",
+  "SUPABASE_URL": "https://<production-project-ref>.supabase.co",
+  "SUPABASE_ANON_KEY": "<production publishable key from the Supabase dashboard>",
+  "SUPABASE_REDIRECT_URL": "com.ronganminh.repcoach://login-callback",
+  "GOOGLE_WEB_CLIENT_ID": "<production Google web client ID>",
+  "GOOGLE_IOS_CLIENT_ID": "<production Google iOS client ID>",
+  "APPLE_SIGN_IN_ENABLED": "true"
+}
