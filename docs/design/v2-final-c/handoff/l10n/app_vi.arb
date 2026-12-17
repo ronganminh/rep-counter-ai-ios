@@ -4506,7 +4506,7 @@
   "ptApplyAll": "Áp dụng tất cả ({n} thay đổi)",
   "ptKeepWeek": "Giữ kế hoạch hiện tại",
   "ptWeekMade": "Tạo {date} · đã dùng {credits} lượt AI",
-  "coachWeekMadeCredits": "Tạo {date} · đã dùng {credits, plural, other{{credits} lượt AI}}",
+  "coachWeekMadeCredits": "Tạo {date} · đã dùng {credits, plural, =1{1 lượt AI} other{{credits} lượt AI}}",
   "ptApplied": "Đã áp dụng",
   "ptAppliedToast": "Đã cập nhật {weekday}",
   "ptApplyAllTitle": "Áp dụng {n} thay đổi cho tuần {week}?",
