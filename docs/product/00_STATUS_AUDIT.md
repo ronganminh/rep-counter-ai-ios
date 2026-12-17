@@ -163,3 +163,21 @@ Các phát hiện mới trong lần kiểm kê này (chưa có trong QA report):
 |---|---|---|
 | #125 | Ghi chú reviewer khớp danh sách bài trên store | Docs. Phụ thuộc quyết định DN-2 (bài nào chạy camera trong 2.0) |
 | #103 | L-D40 giữ 2.5 s tín hiệu lúc đặt vị trí | Đổi code đếm; stack trên #102/#99 (đã merge). Cần owner xem lại |
+
+## 12. Cập nhật 2026-12-17 (lần 2, sau L-D58)
+
+`main` vẫn ở `9b02d53`: chưa merge PR nào mới. Các việc dưới đây đều là **PR mở**, nên trạng thái ở §2–§10 chưa đổi cho tới khi merge.
+
+| Phát hiện / việc | PR | Ghi chú PM |
+|---|---|---|
+| F-1 plan mở camera cho bài bị khoá | #134 (BR-01, L-D54) | Tập camera = push-up + curl; plan seed bỏ pull-up. Sau PR này #125 không còn cần |
+| F-2 / QA-09 / QA-10 | #135 (BR-02, L-D55) | — |
+| F-3 next-week 2 vs 1 | #137 (QA-22, L-D57) | `CoachCost.weekPlan` = 1 |
+| F-4 cấu hình production | #136 (BR-03, L-D56) | — |
+| QA-21/23/24/28 | #137 | Build `2.0.0+20`. What's New: PM góp ý ở `05_STORE_COPY_REVIEW.md` |
+| QA report + checklist build 20 | #127 | QA-20 trùng F-1 |
+| Thư viện 8 bài | #128 (clip Pexels), #129 (smoke), #130 (doc 11), #131 squat, #132 sit-up, #133 jumping jack (draft) | Squat 16/17 = **94,1 %**, 0 rep thừa → chưa đạt gate ≥ 95 %. Sit-up đổi tên Crunch (LIB-08). Lunge, pull-up, overhead → 2.1 |
+| L-D40 | #103 | QA báo replay đỏ (#127). Không vào 2.0 |
+| Docs PM | #126 | Đợt 1 + đợt 2 (file này, L-D58, 04, 05, BR-04) |
+
+Việc P0 chưa có PR: ON-01 (BR-04), LIB-08 (Crunch), BC-00 (ẩn dòng Body check-in).

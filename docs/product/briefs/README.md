@@ -4,9 +4,10 @@ Mỗi item P0 có hai file. `*_DEV.md` dành cho phiên Dev: phạm vi, AC, test
 
 | Brief | Backlog | Trạng thái | Chờ quyết định |
 |---|---|---|---|
-| BR-01 Camera chỉ mở bài đã qua gate | LIB-01 | sẵn sàng | DN-2 (mặc định A) |
-| BR-02 Không hứa tính năng chưa có + link membership | ST-01, NT-01 | sẵn sàng | DN-2 (nhãn curl) |
-| BR-03 Cấu hình production + gate | ST-02 | sẵn sàng | DN-1 (mặc định A) |
+| BR-01 Camera chỉ mở bài đã qua gate | LIB-01 | PR #134 | — |
+| BR-02 Không hứa tính năng chưa có + link membership | ST-01, NT-01 | PR #135 | — |
+| BR-03 Cấu hình production + gate | ST-02 | PR #136 | — |
+| BR-04 Onboarding 60 giây | ON-01 | sẵn sàng | — |
 
 Quy tắc chung cho Dev:
 - Mỗi brief là một PR nhỏ, base `main`.

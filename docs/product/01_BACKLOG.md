@@ -1,6 +1,6 @@
 # 01 · Backlog theo epic
 
-Ngày **2026-12-17** · Nguồn trạng thái: `00_STATUS_AUDIT.md`.
+Ngày **2026-12-17** (cập nhật sau L-D58 cùng ngày) · Nguồn trạng thái: `00_STATUS_AUDIT.md`.
 
 **Quy ước**
 - **Ưu tiên**
@@ -11,12 +11,28 @@ Ngày **2026-12-17** · Nguồn trạng thái: `00_STATUS_AUDIT.md`.
 - **Ước lượng:** S ≤ 1 PR nhỏ (≤ ~300 dòng, 1 phiên) · M 1–2 PR · L ≥ 3 PR hoặc cần owner/backend.
 - **Rủi ro store:** guideline Apple / chính sách Play có thể bị đụng tới; "—" là không thấy rủi ro.
 - **ID:** `<epic>-<số>`. Brief cho Dev/QA nằm trong `briefs/`.
-- Ưu tiên P0 giả định owner chọn **phương án đề xuất** ở `03_DECISIONS_NEEDED.md`. Nếu owner chọn khác, các mục đánh dấu ⚑ phải xếp lại ưu tiên.
+- Ưu tiên theo quyết định đã chốt ở L-D58 (`03_DECISIONS_NEEDED.md`). Mục ⚑ là mục phụ thuộc quyết định; đã xếp lại theo kết quả.
 
-## Thứ tự P0 (bản 2.0)
+## Thứ tự P0 (bản 2.0) · cập nhật 2026-12-17 sau L-D58
 
-| # | ID | Việc | Brief |
-|---|---|---|---|
+| # | ID | Việc | Trạng thái | Brief / PR |
+|---|---|---|---|---|
+| 1 | LIB-01 | Camera chỉ đếm bài đã qua gate (push-up + curl) | PR mở, chờ review | BR-01 · #134 |
+| 2 | ST-01 | Không hứa tính năng chưa có + link membership | PR mở | BR-02 · #135 |
+| 3 | ST-02 | Mẫu cấu hình production + gate | PR mở | BR-03 · #136 |
+| 4 | QA-P2 | Consent nêu GroqCloud, tuần tới 1 credit, nhắc AI cần consent, build 20, What's New | PR mở; PM đã góp ý câu chữ | #137 |
+| 5 | **ON-01** | Onboarding 60 giây: mở app → rep đầu ≤ 60 s | **brief mới** | BR-04 |
+| 6 | LIB-08 | Đổi tên "sit-up" → **Crunch** / "Gập bụng" ở mọi nơi hiển thị | chưa giao | brief đợt sau |
+| 7 | BC-00 | Ẩn hẳn dòng Body check-in khi `ENABLE_BODY_PHOTO` tắt | chưa giao | brief đợt sau |
+| 8 | Q-01 | Checklist máy thật trên build 2.0.0 (20) | QA đang làm | #127 |
+| 9 | ST-03 | Hồ sơ nộp 2.0 (Age rating, App Privacy, Data safety, review notes, ảnh) | chờ các mục trên | `02_RELEASE_PLAN.md` §4 |
+| 10 | AIC-02 | Duyệt lời văn D-34 (báo đau) | chờ owner | — |
+
+Đã chuyển khỏi P0:
+- AIC-01 (giá theo kind) → **P2**, làm cùng billing (DN-3 = B).
+- Social (SOC-01/02) → P1 cho 2.1 (DN-1 = A).
+
+---|---|---|---|
 | 1 | LIB-01 | Một nguồn duy nhất cho "bài được đếm bằng camera": plan, Train sheet, AI Coach không mở được bài bị khoá | `briefs/BR-01_*` |
 | 2 | ST-01 | Gói sửa "không hứa tính năng chưa có" + link membership (QA-09, QA-10, F-2) | `briefs/BR-02_*` |
 | 3 | ST-02 | Cấu hình production + gate chặn build production trỏ vào staging | `briefs/BR-03_*` |
@@ -31,33 +47,42 @@ Ngày **2026-12-17** · Nguồn trạng thái: `00_STATUS_AUDIT.md`.
 
 | ID | User story | Acceptance criteria | Ưu tiên | Ước lượng | Phụ thuộc | Rủi ro store |
 |---|---|---|---|---|---|---|
-| AIC-01 | Là người dùng, tôi bị trừ đúng số credits mà app đã hiện trước khi tôi bấm. | (1) `ai-request` có bảng giá theo kind/horizon: `plan_suggestion` + `next_week` = 2, các kind khác = 1, lỗi/không hợp lệ = 0 (D-29). (2) Response trả `charged`; app hiện số đó. (3) Hết credits giữa chừng (còn 1, cần 2) → 402/không trừ, app báo rõ. (4) Test Deno cho mỗi kind; test idempotency theo `requestId` (D-09) vẫn pass | P0 ⚑ | M | migration mới; owner deploy | Apple 3.1.1 (tiền ảo phải nhất quán), 2.3.1 |
-| AIC-02 | Là người dùng báo đau, tôi nhận câu trả lời an toàn đã được người có chuyên môn duyệt. | Lời văn AC-03e EN/VI được owner ký duyệt (D-34 chuyển từ DRAFT → CONFIRMED); danh sách từ khoá đau EN/VI được review; test hiện có cập nhật theo câu chữ mới | P0 ⚑ | S | owner / chuyên gia | Apple 1.4.1 (an toàn sức khoẻ) |
+| AIC-01 | Là người dùng, tôi bị trừ đúng số credits mà app đã hiện trước khi tôi bấm (giá theo kind, làm cùng billing; 2.0 dùng 1 credit cho mọi kind, #137). | (1) `ai-request` có bảng giá theo kind/horizon: `plan_suggestion` + `next_week` = 2, các kind khác = 1, lỗi/không hợp lệ = 0 (D-29). (2) Response trả `charged`; app hiện số đó. (3) Hết credits giữa chừng (còn 1, cần 2) → 402/không trừ, app báo rõ. (4) Test Deno cho mỗi kind; test idempotency theo `requestId` (D-09) vẫn pass | P2 | M | migration mới; owner deploy; BIL-02 | Apple 3.1.1 (tiền ảo phải nhất quán), 2.3.1 |
+| AIC-02 | Là người dùng báo đau, tôi nhận câu trả lời an toàn đã được người có chuyên môn duyệt. | Lời văn AC-03e EN/VI được owner ký duyệt (D-34 chuyển từ DRAFT → CONFIRMED); danh sách từ khoá đau EN/VI được review; test hiện có cập nhật theo câu chữ mới | P0 | S | owner / chuyên gia | Apple 1.4.1 (an toàn sức khoẻ) |
 | AIC-03 | Là người dùng, tôi nhận "Coach's pick" miễn phí mỗi ngày có lý do do AI viết. | Kind `daily_pick` cost 0, tối đa 1 lần/người/ngày UTC (lần 2 trả bản đã lưu); app dùng khi online, rơi về lựa chọn trên máy khi lỗi; D-31 (không chạy nền) | P1 | M | AIC-01 | — |
 | AIC-04 | Là người dùng, tôi thấy điểm làm tốt, xu hướng và icon cho từng lỗi trong review. | `workout_review` v2 trả `strengths[]`, `fixes[].icon` (enum), `trend[]`; schema validate; app ưu tiên dữ liệu server, giữ phép tính trên máy làm fallback | P1 | M | — | — |
 | AIC-05 | Là người dùng chat, tôi thấy thẻ buổi tập và "dựa trên buổi ngày…" | `coach_chat` trả `workout_card?`, `evidence[]` (ngày), `safety` (bool); app hiện thẻ + dòng bằng chứng; `safety=true` → không có thẻ tăng tải | P1 | M | — | 1.4.1 |
 | AIC-06 | Là người dùng, "tuần tới" có thể dời buổi và ngày nghỉ, không chỉ đổi target. | Kind `week_plan` (per-day current/suggested/moves), cost 2; Accept chỉ đổi buổi đã lên lịch (D-35); Undo | P1 | L | AIC-01 | — |
-| AIC-07 | Là owner, tôi đổi provider sang Anthropic mà không vi phạm policy đã công bố. | Policy §8/§10/§11/§12 bản Anthropic đăng cùng ngày đổi secret; consent coach có key mới; quyết định về người dùng 13–17 (08 §5) được ghi lại | P2 | M | DN-4 | 5.1.1(i), 5.1.2(i) |
+| AIC-07 | Là owner, tôi đổi provider sang Anthropic mà không vi phạm policy đã công bố. | Policy §8/§10/§11/§12 bản Anthropic đăng cùng ngày đổi secret; consent coach có key mới (`ai_coach_consent_v2` phải tăng version, #137); quyết định về người dùng 13–17 (08 §5) được ghi lại | P2 | M | DN-4 = A (2.0 chỉ Groq) | 5.1.1(i), 5.1.2(i) |
 | AIC-08 | Là người dùng hết credits, tôi biết khi nào được cộng lại và có lựa chọn khác. | Thẻ hết credits ghi ngày reset (thứ Hai UTC); khi billing bật: nút sang màn Pro (AI-2 paywall), không chặn tập luyện | P1 (text) / P2 (paywall) | S / M | P-1 | 3.1.1, 3.1.2 |
 | AIC-09 | Là người Việt, tôi đọc lời coach tự nhiên. | 158 khoá `pt*` + 54 câu nhắc được người bản ngữ review (L-2, D-41); cột trạng thái trong `VI_REVIEW_STATUS.csv` cập nhật | P1 | M | owner thuê người review | — |
 | AIC-10 | Là owner, tôi biết chi phí AI. | Báo cáo hằng tuần số request theo kind/provider/outcome từ log (không nội dung); ngưỡng `AI_MONTHLY_LIMIT_TOTAL` được xem lại | P2 | S | — | — |
+
+## E0 · Onboarding và kích hoạt (xem `04_PRODUCT_STRATEGY.md`)
+
+| ID | User story | Acceptance criteria | Ưu tiên | Ước lượng | Phụ thuộc | Rủi ro store |
+|---|---|---|---|---|---|---|
+| ON-01 | Là người mới, tôi đếm được rep đầu tiên trong 60 giây mà không phải đăng ký. | Xem `briefs/BR-04_DEV.md` | **P0** | M | #134, #135 | 5.1.1(iv) (không đổi màn quyền), 5.1.1(v) (không ép đăng ký) |
+| ON-02 | Là owner, tôi đo được North Star mà không gửi dữ liệu ra ngoài. | Số buổi tập có đếm rep/người/tuần tính từ dữ liệu đã sync (người có tài khoản), báo cáo tổng hợp trên Supabase, không SDK analytics; nếu cần đo cả khách thì là quyết định riêng (App Privacy) | P1 | M | ACC-01 | 5.1.1, 5.1.2 |
 
 ## E2 · Thư viện bài tập và engine
 
 | ID | User story | Acceptance criteria | Ưu tiên | Ước lượng | Phụ thuộc | Rủi ro store |
 |---|---|---|---|---|---|---|
-| LIB-01 | Là người dùng, mọi nơi cho tôi bấm "Start" bằng camera chỉ mở bài app đếm được đáng tin. | Xem `briefs/BR-01_DEV.md` | **P0** | S–M | DN-2 | 2.1 (tính năng hỏng khi review), 2.3.1 |
-| LIB-02 | Là người dùng, tôi xem clip hướng dẫn cho 8 bài. | Clip Pexels: giấy phép ghi trong notices; bundle hay stream theo doc 11; reduce motion = poster; test size/SHA-256 | P1 | M | doc 11 (Dev) | 5.2.x (quyền nội dung) nếu thiếu ghi nguồn |
-| LIB-03 | Là người dùng, app đếm rep cho 6 bài mới. | Mỗi bài có release gate riêng như pull-up A8: ground truth do người đếm (`human_reviewed: true`), replay CI, kiểm trên máy thật; bài chưa qua gate thì chỉ ghi tay | P1 | L | LIB-01, doc 11 | 2.1 |
+| LIB-01 | Là người dùng, mọi nơi cho tôi bấm "Start" bằng camera chỉ mở bài app đếm được đáng tin. | Xem `briefs/BR-01_DEV.md`; tập camera 2.0 = push-up + curl (L-D58). PR #134 | **P0** | S–M | — | 2.1 (tính năng hỏng khi review), 2.3.1 |
+| LIB-02 | Là người dùng, tôi xem clip hướng dẫn cho 8 bài. | Clip Pexels: giấy phép ghi trong notices; bundle hay stream theo doc 11; reduce motion = poster; test size/SHA-256. PR #128 (clip), #129 (smoke) | P1 | M | doc 11 (Dev) | 5.2.x (quyền nội dung) nếu thiếu ghi nguồn |
+| LIB-03 | Là người dùng, app đếm rep cho 6 bài mới. | Gate phát hành mỗi bài (L-D58): replay **≥ 95 % rep đúng, 0 rep thừa**, ground truth do người đếm được owner xác nhận, thử trên máy thật. Bài chưa qua thì chỉ ghi tay. Hiện tại: squat #131 = 94,1 % (chưa qua); sit-up/Crunch #132; jumping jack #133 (draft); lunge, pull-up, overhead hoãn sang 2.1 (doc 11, #130) | P1 | L | LIB-01, doc 11 | 2.1 |
 | LIB-04 | Là owner, tôi biết độ chính xác thật của engine. | R-02: thêm ground truth do người đếm cho 3 video tham chiếu; báo cáo đúng/thiếu/thừa theo bài | P1 | M | owner quay/đếm | — |
 | LIB-05 | Là người dùng, rep đầu tiên không bị mất khi tôi bắt đầu trước khi app sẵn sàng. | PR #103 (L-D40) được owner review; replay baseline không đổi hoặc thay đổi có giải thích | P1 | S | owner | — |
 | LIB-06 | Là người dùng, pull-up được mở cho tôi. | Gate A8 pass (fixture có chú thích từng rep, replay CameraPage, máy thật) | P2 | L | LIB-03 | 2.1 |
+| LIB-08 | Là người dùng, tên bài khớp động tác trong clip. | "Sit-up" đổi thành **Crunch** (EN) / **Gập bụng** (VI) ở picker, plan, lịch sử, clip, store, AI prompt; `id` lưu trữ giữ nguyên `situp` (không migration). Test l10n parity | **P0** | S | #132 | 2.3.1 (tên đúng nội dung) |
 | LIB-07 | Voice coach thời gian thực (Phase 6) | Thiết kế 35 frame; chỉ bắt đầu sau khi engine 8 bài ổn định | P3 | L | LIB-03 | — |
 
 ## E3 · Body check-in (AC-05, D-37..D-40)
 
 | ID | User story | Acceptance criteria | Ưu tiên | Ước lượng | Phụ thuộc | Rủi ro store |
 |---|---|---|---|---|---|---|
+| BC-00 | Là reviewer 2.0, tôi không thấy tính năng chưa có. | Thêm cờ `ENABLE_BODY_PHOTO` (mặc định off). Khi off: Settings › AI privacy **không có** dòng Body check-in (hiện L-D45(2) hiện dòng OFF, không bấm được). Gate `check_flag_defaults` bao cờ mới | **P0** | S | — | 2.1, 2.3.1 |
 | BC-01 | Là owner, tôi có câu trả lời pháp lý trước khi build. | Văn bản: điều khoản lưu trữ ảnh của Anthropic API (D-38), quy trình khi phát hiện CSAM (D-40), lời văn kết quả (D-39), cách tự xác nhận 18+ (D-37) | P2 | M | owner + luật sư | 1.1.4, 1.4.1, 5.1.1, 5.1.2 |
 | BC-02 | Là người dùng 18+, tôi đồng ý riêng trước khi chụp. | Màn consent riêng (`body_photo_consent_v1`), hai lựa chọn ngang nhau, tự xác nhận 18+; "Not now" luôn có | P2 | S | BC-01 | 5.1.1(iv) (màn trước prompt camera/ảnh) |
 | BC-03 | Là người dùng, ảnh của tôi bị kiểm duyệt trước khi phân tích và không bị lưu. | Edge Function `body-check`: moderation → analysis; ảnh chỉ trong bộ nhớ; log chỉ outcome; ảnh bị chặn không trừ credits | P2 | L | BC-01, AIC-01 (cost 3) | 1.1.4, 5.1.2 |

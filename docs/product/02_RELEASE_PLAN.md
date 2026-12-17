@@ -6,32 +6,45 @@ Hiện trạng:
 - Store: **v1.0.0** (App Store id 6820999304). Nhánh `release/v1` có bản sửa 1.0.1 (10) (#107).
 - `main`: v2, `pubspec` `2.0.0+8`. Owner đang test build staging 2.0.0 (20).
 
-## 1. Phạm vi từng bản (theo phương án đề xuất ở `03_DECISIONS_NEEDED.md`)
+## 1. Phạm vi từng bản (theo quyết định đã chốt, L-D58)
 
 | | **2.0** "Plan + Coach" | **2.1** "Library + Friends" | **2.2** "Pro" |
 |---|---|---|---|
-| Tập luyện | Push-up bằng camera. Bài chưa qua gate chỉ ghi tay/timer (LIB-01). Kế hoạch nhiều ngày, nhắc lịch, khôi phục buổi | Thư viện 8 bài: clip (LIB-02); đếm camera cho các bài qua gate (LIB-03); L-D40 (#103) | Pull-up nếu A8 pass (LIB-06) |
+| Tập luyện | Camera đếm **push-up + dumbbell curl**. Bài khác ghi tay/timer (LIB-01, #134). Sit-up đổi tên Crunch (LIB-08). Kế hoạch nhiều ngày, nhắc lịch, khôi phục buổi. Onboarding 60 giây (ON-01) | Thư viện 8 bài: clip (LIB-02); camera cho bài nào đạt gate ≥ 95 % và 0 rep thừa (LIB-03); L-D40 (#103) | Pull-up, overhead, lunge nếu đạt gate (LIB-06) |
 | Tài khoản | Email, Apple, Google, sync, xoá tài khoản, XP | Gia hạn secret Apple (ACC-05) | Export cloud, universal links |
-| AI Coach | v1 miễn phí; v2 (review, chat, pick trên máy, tuần tới) với credits đúng D-29 (AIC-01) và D-34 đã duyệt (AIC-02); Groq | Kind server: `daily_pick`, review đầy đủ, chat có thẻ, `week_plan` (AIC-03..06); review tiếng Việt (AIC-09) | Body check-in (BC-01..05); paywall (AIC-08); Anthropic nếu DN-4 |
+| AI Coach | v1 miễn phí; v2 (review, chat, pick trên máy, tuần tới) với 1 credit mỗi request (DN-3 = B, #137) và D-34 đã duyệt (AIC-02); chỉ Groq. Body check-in ẩn hẳn (BC-00) | Kind server: `daily_pick`, review đầy đủ, chat có thẻ, `week_plan` (AIC-03..06); review tiếng Việt (AIC-09) | Body check-in (BC-01..05); paywall (AIC-08); Anthropic nếu DN-4 |
 | Social | **Tắt** (`ENABLE_SOCIAL=false`); inbox tắt | Bật bạn bè + bảng xếp hạng sau SOC-01/02; inbox | Thử thách (SOC-03) |
-| Credits/Pro | 10/tuần miễn phí, không bán (D-08 tạm) | Như 2.0 | IAP / Play Billing (BIL-01..03) |
+| Credits/Pro | 10/tuần miễn phí, không bán (D-08 tạm) | Như 2.0 | IAP / Play Billing (BIL-01..03); giá theo kind (AIC-01) |
 | Thông báo | Local + câu nhắc thân mật; lớp AI sau cờ v2 | — | Push từ xa (NT-02) |
 
 ## 2. Tiêu chí phát hành
 
 ### 2.0 — mọi dòng phải đạt
-1. Mọi mục P0 trong `01_BACKLOG.md` ở trạng thái done (PR đã merge, CI xanh).
-2. `DEVICE_CHECKLIST_v2.md`: mọi mục ★ pass trên ≥ 1 iPhone và ≥ 1 Android 13+, chạy **trên đúng build sẽ nộp** (cấu hình production).
-3. Không còn bug mức CHẶN hoặc NGHIÊM TRỌNG đang mở trong `docs/qa/`.
-4. Replay CI (`ios-ci`, `android-replay`): baseline của push-up không đổi.
-5. `python3 tool/check_app_store_readiness.py` pass với defines production (kèm gate mới ở BR-03).
-6. Backend production đã tạo, `supabase migration list` Local == Remote, `ai-request` và `delete-account` đã deploy với JWT bật, smoke test 401 khi không đăng nhập (08 §6).
-7. Web `privacy-policy.html`, `support.html`, `delete-account.html` bản v2 trả 200.
-8. Tài khoản demo đã seed trên **production**, đăng nhập thử thành công trên máy thật.
-9. Owner ký duyệt lời văn D-34 và danh sách tính năng trong review notes.
+
+**Tiêu chí đo được.** Định nghĩa và cách đo ở `04_PRODUCT_STRATEGY.md` §6.
+
+| # | Chỉ số | Ngưỡng | Đo ở đâu |
+|---|---|---|---|
+| M1 | Rep đúng trên bộ replay của mỗi bài đếm bằng camera (push-up, curl) | **≥ 95 %** | CI replay + `clip_smoke_set.json`, ground truth do người đếm |
+| M2 | Rep thừa (app đếm mà người không đếm) | **0** trên toàn bộ fixture | như M1 |
+| M3 | Mở app (cài mới) → rep đầu tiên được đếm | **≤ 60 s** (trung vị 5 lần thử, mỗi máy) trên ≥ 1 iPhone và ≥ 1 Android | máy thật, BR-04 QA |
+| M4 | Bug P0 (CHẶN) đang mở | **0** | `docs/qa/` |
+| M5 | Crash | **0 crash** trong toàn bộ lượt QA máy thật; build TestFlight/Play internal không có crash trong bảng crash của App Store Connect / Play Console trong ≥ 3 ngày test | console, QA |
+
+**Điều kiện kèm theo:**
+1. Mọi mục P0 trong `01_BACKLOG.md` đã done (PR đã merge, CI xanh).
+2. `DEVICE_CHECKLIST_v2.md` + `DEVICE_CHECKLIST_v2_staging.md` (#127): mọi mục ★ pass trên đúng build sẽ nộp (cấu hình production).
+3. Replay CI: baseline push-up không đổi, hoặc thay đổi có giải thích và M1/M2 vẫn đạt.
+4. `check_app_store_readiness.py` pass với defines production (#136).
+5. Backend production đã tạo, `migration list` Local == Remote, `ai-request` và `delete-account` deploy với JWT bật, smoke 401 (08 §6).
+6. Web `privacy-policy.html`, `support.html`, `delete-account.html` bản v2 trả 200.
+7. Tài khoản demo seed trên **production**, đăng nhập thử thành công.
+8. Lời văn D-34 đã được duyệt.
+
+**Ghi chú về M1 và M2:** fixture hiện có ground truth do agent đếm bằng mắt (`human_reviewed: false`, L-D37). Trước khi dùng M1/M2 làm cổng chính thức, owner hoặc QA xác nhận lại các số đếm này.
 
 ### 2.1
-1. Bài mới chỉ được đếm bằng camera khi qua gate của bài đó (ground truth do người đếm, replay, máy thật). Bài chưa qua gate thì chỉ có clip + ghi tay.
+1. Bài mới chỉ được đếm bằng camera khi đạt M1 (≥ 95 %) và M2 (0 rep thừa) trên bộ replay của bài đó, và thử trên máy thật. Bài chưa đạt thì chỉ có clip + ghi tay.
 2. Bật social khi SOC-01 (lọc tên) và SOC-02 (quy trình report, ghi trong policy) đã xong. Sau đó trả lời lại Age rating.
 3. Kind AI mới có schema test, đúng giá D-29, có fallback trên máy.
 4. Nếu clip stream từ CDN: policy và App Privacy đã ghi việc này.
@@ -44,12 +57,14 @@ Hiện trạng:
 ## 3. Thứ tự làm cho 2.0
 
 ```
-DN-1, DN-2 (owner) ─► BR-01 LIB-01 ─┐
-                    ─► BR-02 ST-01 ─┼─► build RC production ─► Q-01 (QA máy thật) ─► ST-03 hồ sơ ─► owner nộp
-DN-1 ──────────────► BR-03 ST-02 ─┘        ▲
-DN-3 (owner) ─► AIC-01 (server cost) ──────┤
-AIC-02 (owner duyệt D-34) ─────────────────┤
-ACC-01 (owner tạo production) ─────────────┘
+#134 BR-01 ─┐
+#135 BR-02 ─┤
+#136 BR-03 ─┼─► build RC production ─► Q-01 + BR-04 QA (máy thật, M1–M5) ─► ST-03 hồ sơ ─► owner nộp
+#137 QA-P2 ─┤        ▲
+BR-04 ON-01 ┤        │
+LIB-08, BC-00 ┘      │
+AIC-02 (owner duyệt D-34) ─┤
+ACC-01 (owner tạo production) ┘
 ```
 
 ## 4. Checklist nộp App Store / Google Play cho 2.0
@@ -87,7 +102,7 @@ Người làm: **owner** (thao tác trên console). PM soạn nội dung, QA đ�
 ### 4.5 Demo account (Apple 2.1, Play App access)
 - [ ] Chạy `tool/seed_demo_accounts.py` với `REPCOACH_ENV=prod` ngay trước khi nộp (mật khẩu mới chỉ in một lần).
 - [ ] Dán username/password vào ASC › App Review Information và Play › App access.
-- [ ] Review notes: dùng mục "Reviewer notes" trong `DEMO_ACCOUNTS.md` (sau khi #125 được merge). Danh sách bài tập phải khớp kết quả DN-2.
+- [ ] Review notes: dùng mục "Reviewer notes" trong `DEMO_ACCOUNTS.md`. Sau #134, câu "choose Push-up or Dumbbell curl" đã đúng, nên #125 không còn cần. Ghi rõ: camera đếm push-up và curl; bài khác ghi tay.
 - [ ] Backend production chạy suốt thời gian review; không đặt `AI_MONTHLY_LIMIT_TOTAL` quá thấp.
 
 ### 4.6 Apple 4.8 Login Services
@@ -102,7 +117,7 @@ Người làm: **owner** (thao tác trên console). PM soạn nội dung, QA đ�
 - [ ] Không yêu cầu đăng nhập để tập luyện cơ bản (D-11).
 
 ### 4.8 Metadata
-- [ ] What's New 2.0 (EN/VI) viết theo build thật; không nhắc tính năng đang tắt (QA-12).
+- [ ] What's New 2.0 (EN/VI) viết theo build thật; không nhắc tính năng đang tắt (QA-12). Bản nháp ở #137; góp ý của PM ở `05_STORE_COPY_REVIEW.md`. Dùng cùng nội dung cho App Store Connect.
 - [ ] Mô tả store không hứa bài tập chưa đếm được (khớp DN-2).
 - [ ] Ảnh chụp theo UI 5 tab (ST-05).
 - [ ] Support URL và email liên hệ được (L-D23).

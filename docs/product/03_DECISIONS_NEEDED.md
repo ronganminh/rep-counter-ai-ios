@@ -1,6 +1,19 @@
-# 03 · Quyết định owner cần chốt ngay (tối đa 5)
+# 03 · Quyết định owner cần chốt (tối đa 5)
 
-Ngày **2026-12-17**. Mỗi quyết định có 2–3 lựa chọn và một đề xuất của PM. Owner chỉ cần trả lời theo dạng **"DN-1: A, DN-2: B, …"**. Khi có câu trả lời, PM ghi vào decision log (L-D mới) trong PR docs kế tiếp.
+Tạo ngày 2026-12-17. **Cập nhật cùng ngày: DN-1..DN-5 đã chốt.** Owner uỷ quyền toàn bộ quyết định sản phẩm cho PM. Bản ghi chính thức: **L-D58** trong `docs/implementation/03_DECISION_LOG.md`.
+
+## Kết quả
+
+| ID | Chốt | Nội dung | PR thực hiện |
+|---|---|---|---|
+| DN-1 | **A** | 2.0 bật accounts, sync, credits, XP, AI Coach v2. Tắt social, inbox, billing, push | #136 (BR-03) |
+| DN-2 | **Biến thể** | Camera đếm **push-up + dumbbell curl**; bài khác ghi tay, kể cả trong plan. Một bài chỉ được thêm vào nhóm đếm bằng camera khi replay **≥ 95 % rep đúng và 0 rep thừa**: squat 94,1 % → chưa. Onboarding không hứa "sắp có" | #134 (BR-01), #135 (BR-02) |
+| DN-3 | **B** | Tuần tới = 1 credit | #137 |
+| DN-4 | **A** | Chỉ GroqCloud | — (giữ nguyên) |
+| DN-5 | **A** | Không bán trước 2.2; 10 request/tuần miễn phí | — (giữ nguyên) |
+| Thêm | — | Đổi "sit-up" thành **Crunch** (VI "Gập bụng"). Body check-in ẩn sau cờ `ENABLE_BODY_PHOTO` (off) | việc mới LIB-08, BC-00 trong `01_BACKLOG.md` |
+
+Phần dưới giữ nguyên các lựa chọn lúc đề xuất, để tra lại.
 
 ---
 
