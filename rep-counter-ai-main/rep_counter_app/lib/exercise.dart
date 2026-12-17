@@ -409,6 +409,46 @@ bool _standingLegs(Landmarks lm, double ml) {
       ankleY - hp.dy > 0.5 * torso;
 }
 
+/// Góc hông vai–hông–gối, từng bên (độ). Nằm gập gối ≈ 120–155°, đỉnh
+/// gập bụng (crunch) ≈ 70–90°, ngồi dậy hẳn (sit-up) ≈ 50°.
+({double? left, double? right}) _hipAngle(Landmarks lm, double ml) => (
+      left: _angleAt(
+        lm.pt(PoseLandmarkType.leftShoulder, minLikelihood: ml),
+        lm.pt(PoseLandmarkType.leftHip, minLikelihood: ml),
+        lm.pt(PoseLandmarkType.leftKnee, minLikelihood: ml),
+      ),
+      right: _angleAt(
+        lm.pt(PoseLandmarkType.rightShoulder, minLikelihood: ml),
+        lm.pt(PoseLandmarkType.rightHip, minLikelihood: ml),
+        lm.pt(PoseLandmarkType.rightKnee, minLikelihood: ml),
+      ),
+    );
+
+/// Nằm gập gối: gối gập dưới 110°, gối cao hơn hông trên ảnh, và cổ chân
+/// không thấp hơn hông quá nửa thân (bàn chân đặt trên sàn ngang hông).
+///
+/// Loại đứng, squat, và ngồi duỗi chân lúc nghỉ (clip 8026878, 20–24 s: góc
+/// hông 70–98° như đỉnh rep nhưng gối duỗi 140–158°).
+bool _lyingKneesBent(Landmarks lm, double ml) {
+  final sh = lm.mid(
+      PoseLandmarkType.leftShoulder, PoseLandmarkType.rightShoulder,
+      minLikelihood: ml);
+  final hp = lm.mid(PoseLandmarkType.leftHip, PoseLandmarkType.rightHip,
+      minLikelihood: ml);
+  if (sh == null || hp == null) return false;
+  final torso = (sh - hp).distance;
+  if (torso < 1e-3) return false;
+  final knees = _kneeAngle(lm, ml);
+  final k = [knees.left, knees.right].whereType<double>().toList();
+  if (k.isEmpty || k.reduce((a, b) => a + b) / k.length >= 110) return false;
+  final kneeY = _meanY(
+      lm, const [PoseLandmarkType.leftKnee, PoseLandmarkType.rightKnee], ml);
+  if (kneeY == null || kneeY >= hp.dy) return false;
+  final ankleY = _meanY(
+      lm, const [PoseLandmarkType.leftAnkle, PoseLandmarkType.rightAnkle], ml);
+  return ankleY == null || ankleY - hp.dy < 0.5 * torso;
+}
+
 const _upperBody = [
   PoseLandmarkType.leftShoulder,
   PoseLandmarkType.rightShoulder,
@@ -561,12 +601,54 @@ const squat = ExerciseProfile(
   setupHint: 'Đặt máy ngang hông, cách 2–3 m, thấy trọn người từ đầu tới chân.',
 );
 
+/// Gập bụng — plan 11 PR C (docs/implementation/11_EXERCISE_ENGINES.md).
+///
+/// Cả ba clip Pexels đều là crunch (vai nhấc lên, lưng dưới nằm yên), nên
+/// ngưỡng đặt theo crunch: nằm 120–132°, đỉnh 72–88° trên clip 8026878. Ngồi
+/// dậy hẳn (≈ 50°) cũng qua được các ngưỡng này.
+///
+/// Thân người đi từ nằm ngang tới gần đứng, nên tắt kiểm tra trục thân (dung
+/// sai 90°). Quay nghiêng nên bỏ mức "quá xa" theo vai. `startFromTop`: chỉ
+/// đếm sau khi đã thấy tư thế nằm.
+///
+/// Chưa mở ở bản store: chỉ hiện khi build với ENABLE_ALL_EXERCISES.
+const situp = ExerciseProfile(
+  id: 'situp',
+  name: 'Gập bụng',
+  signal: _hipAngle,
+  signalLabel: 'góc hông (độ)',
+  repHi: 110,
+  repLo: 90,
+  minAmplitude: 20,
+  orientation: BodyOrientation.horizontal,
+  minLikelihood: 0.5,
+  combineArms: CombineArms.mean,
+  minPeriod: Duration(milliseconds: 900),
+  requiredLandmarks: [
+    PoseLandmarkType.leftShoulder,
+    PoseLandmarkType.rightShoulder,
+    PoseLandmarkType.leftHip,
+    PoseLandmarkType.rightHip,
+    PoseLandmarkType.leftKnee,
+    PoseLandmarkType.rightKnee,
+  ],
+  torsoAngleTolerance: 90,
+  shoulderWidthFraction: (min: 0.0, max: 0.60),
+  countGate: _lyingKneesBent,
+  countGateGrace: Duration(seconds: 1),
+  smoothDuration: Duration(milliseconds: 350),
+  startFromTop: true,
+  setupHint:
+      'Nằm nghiêng so với máy, cách 1,5–2 m, thấy trọn người từ đầu tới chân.',
+);
+
 const allExercises = [
   pushUp,
   pullUp,
   dumbbellCurl,
   overheadExtension,
   squat,
+  situp,
 ];
 
 /// Tên và câu hướng dẫn theo ngôn ngữ.
@@ -580,6 +662,7 @@ String exerciseNameFor(String id, S s) => switch (id) {
       'curl' => s.curlName,
       'overhead_extension' => s.overheadName,
       'squat' => s.squatName,
+      'situp' => s.situpName,
       _ => id,
     };
 
@@ -589,6 +672,7 @@ String exerciseHintFor(String id, S s) => switch (id) {
       'curl' => s.curlSetupHint,
       'overhead_extension' => s.overheadSetupHint,
       'squat' => s.squatSetupHint,
+      'situp' => s.situpSetupHint,
       _ => '',
     };
 

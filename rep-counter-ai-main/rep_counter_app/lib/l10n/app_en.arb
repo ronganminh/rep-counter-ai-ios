@@ -840,6 +840,14 @@
   "@squatSetupHint": {
     "description": "Camera setup hint for squat (plan 11 PR C)"
   },
+  "situpName": "Crunch",
+  "@situpName": {
+    "description": "Sit-up exercise name (plan 11 PR C sit-up profile)"
+  },
+  "situpSetupHint": "Lie side-on to the phone 1.5–2 m away, with your whole body from head to feet in frame.",
+  "@situpSetupHint": {
+    "description": "Camera setup hint for sit-up (plan 11 PR C)"
+  },
   "pullUpName": "Pull-up",
   "@pullUpName": {
     "description": "Existing shipping string S.pullUpName [source: repo lib/core/i18n/app_strings.dart; status: existing]"
@@ -17944,7 +17952,7 @@
   "@guideClipSquatLabel": {
     "description": "[source: plan 11 PR A, Pexels demo clips; status: new]"
   },
-  "guideClipSitUpLabel": "Looping demo video: sit-up (crunch), seen from the side",
+  "guideClipSitUpLabel": "Looping demo video: crunch, seen from the side",
   "@guideClipSitUpLabel": {
     "description": "[source: plan 11 PR A, Pexels demo clips; status: new]"
   },
@@ -18028,7 +18036,7 @@
   "@guideCueSitUp1": {
     "description": "[source: plan 11 PR A, own cue for the Pexels demo clip; status: new; vi: own translation, needs review]"
   },
-  "guideCueSitUp2": "Curl the shoulders up off the floor",
+  "guideCueSitUp2": "Curl the shoulders up; don't sit all the way up",
   "@guideCueSitUp2": {
     "description": "[source: plan 11 PR A, own cue for the Pexels demo clip; status: new; vi: own translation, needs review]"
   },

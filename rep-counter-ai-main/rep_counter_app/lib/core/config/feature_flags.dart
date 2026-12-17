@@ -45,7 +45,10 @@ class FeatureFlags {
   /// profile nhưng chưa phát hành: không hiện ở bất kỳ màn nào của bản store
   /// (thêm mục tiêu kế hoạch, hiệu chỉnh trong Cài đặt) cho tới khi chủ dự án
   /// mở. Danh sách bài tập vẫn hiện thẻ "Sắp ra mắt" như trước.
-  static const Set<String> preReleaseExerciseIds = {'squat'};
+  static const Set<String> preReleaseExerciseIds = {
+    'squat',
+    'situp',
+  };
 
   /// Bài [id] có được hiện ở các màn ngoài danh sách bài tập không.
   static bool showsExercise(String id) =>
