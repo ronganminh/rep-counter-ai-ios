@@ -7,7 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// fails a production defines file that points at staging, turns on billing
 /// or push, leaves the DN-1 matrix, keeps placeholders or offers Google on
 /// iOS without Apple. The committed template passes with placeholders, and
-/// `tool/build_ios.sh` stops before `flutter build` on a bad file.
+/// `tool/build_ios.sh` and `tool/build_android.sh` stop before `flutter build`
+/// on a bad file.
 
 Future<ProcessResult> _gate(List<String> args) =>
     Process.run('python3', ['tool/check_app_store_readiness.py', ...args]);
@@ -124,6 +125,35 @@ void main() {
           environment: {'FLUTTER_BIN': '/nonexistent/flutter'});
       expect(r.exitCode, 1);
       expect(r.stderr as String, contains('not building'));
+    }, skip: !hasPython || !Platform.isLinux && !Platform.isMacOS);
+
+    test('build_android.sh stops before flutter build on a bad file', () async {
+      final f = defines({..._valid(), 'ENABLE_PUSH': 'true'});
+      final r = await Process.run('bash', [
+        'tool/build_android.sh',
+        '--release',
+        '--dart-define-from-file=${f.path}'
+      ], environment: {
+        'FLUTTER_BIN': '/nonexistent/flutter'
+      });
+      expect(r.exitCode, 1);
+      expect(r.stderr as String, contains('not building'));
+    }, skip: !hasPython || !Platform.isLinux && !Platform.isMacOS);
+
+    test('any file named *prod* is gated, in both flag forms', () async {
+      final f = File('${dir.path}/prod.json')
+        ..writeAsStringSync(jsonEncode(
+            {..._valid(), 'SUPABASE_URL': 'https://$_staging.supabase.co'}));
+      for (final args in [
+        ['--dart-define-from-file=${f.path}'],
+        ['--dart-define-from-file', f.path],
+      ]) {
+        final r = await Process.run(
+            'bash', ['tool/build_android.sh', '--release', ...args],
+            environment: {'FLUTTER_BIN': '/nonexistent/flutter'});
+        expect(r.exitCode, 1, reason: '$args');
+        expect(r.stderr as String, contains('not building'));
+      }
     }, skip: !hasPython || !Platform.isLinux && !Platform.isMacOS);
   });
 }

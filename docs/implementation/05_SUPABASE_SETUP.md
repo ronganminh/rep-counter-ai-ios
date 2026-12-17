@@ -254,14 +254,14 @@ There is no production project yet. Do these steps once it exists (§1); this re
    ```bash
    python3 tool/check_app_store_readiness.py --production-defines=dart_defines.production.json
    ```
-3. Build. `tool/build_ios.sh` runs the same gate whenever the defines file name contains `production`, and stops before `flutter build` if it fails.
+3. Build with the wrapper scripts. `tool/build_ios.sh` and `tool/build_android.sh` run the same gate whenever the defines file name contains `prod` (`production.json`, `prod.json`, …), and stop before `flutter build` if it fails.
    ```bash
    tool/build_ios.sh --ipa --release --build-number=<N> --dart-define-from-file=dart_defines.production.json
    ```
-   Android has no wrapper script, so run step 2 first, then:
    ```bash
-   flutter build appbundle --release --flavor store --build-number=<N> --dart-define-from-file=dart_defines.production.json
+   tool/build_android.sh --release --build-number=<N> --dart-define-from-file=dart_defines.production.json
    ```
+   `build_android.sh` adds `--flavor store`. Do not call `flutter build` directly for a production build: it skips the gate.
 
 CI checks the committed template on every run (placeholders allowed).
 
