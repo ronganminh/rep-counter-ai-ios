@@ -47,8 +47,8 @@ void main() {
         supportedLocales: testSupportedLocales,
         localizationsDelegates: testLocalizationsDelegates,
         navigatorObservers: [appRouteObserver],
-        home: AppShell(
-            links: links.stream, initialLink: () async => initialLink),
+        home:
+            AppShell(links: links.stream, initialLink: () async => initialLink),
       ),
     ));
     await settle(tester);
@@ -62,7 +62,8 @@ void main() {
   Finder tab(String label) =>
       find.descendant(of: find.byType(AppTabBar), matching: find.text(label));
 
-  testWidgets('account-only links show "needs an account" while accounts are off',
+  testWidgets(
+      'account-only links show "needs an account" while accounts are off',
       (tester) async {
     await pumpShell(tester);
     for (final link in [
@@ -85,18 +86,21 @@ void main() {
     await closeApp(tester);
   });
 
-  testWidgets('stale plan session and deleted workout links fall back with a notice',
+  testWidgets(
+      'stale plan session and deleted workout links fall back with a notice',
       (tester) async {
     await pumpShell(tester);
     await open(tester, 'repcoach://plan/session/missing');
-    expect(find.text('That session is no longer in your plan.'), findsOneWidget);
+    expect(
+        find.text('That session is no longer in your plan.'), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
     await settle(tester);
     await open(tester, 'repcoach://workouts/w9/feedback');
     expect(find.text('That workout was deleted.'), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
     await settle(tester);
-    // Unknown and membership links never crash; membership lands on Profile.
+    // Unknown and membership links never crash; without billing, membership
+    // is ignored like an unknown link (QA-10).
     await open(tester, 'repcoach://unknown');
     await open(tester, 'repcoach://membership');
     expect(tester.takeException(), isNull);
@@ -132,7 +136,8 @@ void main() {
 
   testWidgets('the launch link is handled once', (tester) async {
     await pumpShell(tester, initialLink: 'repcoach://plan/session/missing');
-    expect(find.text('That session is no longer in your plan.'), findsOneWidget);
+    expect(
+        find.text('That session is no longer in your plan.'), findsOneWidget);
     await closeApp(tester);
   });
 }
