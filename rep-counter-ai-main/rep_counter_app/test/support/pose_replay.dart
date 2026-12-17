@@ -57,6 +57,32 @@ class PoseFixture {
   final int groundTruth;
   final List<int> tMs;
   final List<Landmarks?> frames;
+
+  /// The same frames played [factor] times faster (a faster performer;
+  /// the frame rate rises by the same factor, as on a phone camera).
+  PoseFixture speedUp(double factor, {required int groundTruth}) =>
+      PoseFixture._('$name x$factor', view, groundTruth,
+          [for (final t in tMs) (t / factor).round()], frames);
+
+  /// A derived clip: the frames of each segment (`fromMs`..`toMs` of this
+  /// clip, played backwards when `reverse`), joined one after another at
+  /// the clip's own frame step. Used to build negative cases from real
+  /// poses (standing, shallow knee bends) without a new video.
+  PoseFixture stitch(
+      String name, List<({int fromMs, int toMs, bool reverse})> segments,
+      {int groundTruth = 0}) {
+    final step = tMs.length > 1 ? tMs[1] - tMs[0] : 133;
+    final out = <Landmarks?>[];
+    for (final seg in segments) {
+      final idx = [
+        for (var i = 0; i < tMs.length; i++)
+          if (tMs[i] >= seg.fromMs && tMs[i] <= seg.toMs) i
+      ];
+      out.addAll((seg.reverse ? idx.reversed : idx).map((i) => frames[i]));
+    }
+    return PoseFixture._(name, view, groundTruth,
+        [for (var i = 0; i < out.length; i++) i * step], out);
+  }
 }
 
 class ReplayResult {

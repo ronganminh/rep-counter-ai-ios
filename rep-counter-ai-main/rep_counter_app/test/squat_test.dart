@@ -66,6 +66,40 @@ void main() {
     });
   });
 
+  group('negative and fast cases (PM, QA review #131)', () {
+    // Built from the real poses of 8837118 (side view): standing, plus two
+    // shallow knee bends (down to about 150 deg, i.e. a 25-30 deg bend, then
+    // played back up). A bend that stays above repLo (140) must not count.
+    // Limit: the clip has no walking and no sitting down on a chair, and a
+    // bend to 140 deg or deeper WOULD count; that case still needs its own
+    // clip (docs/implementation/11_EXERCISE_ENGINES.md, squat).
+    test('standing and shallow bends from 8837118: 0 reps', () {
+      final src = PoseFixture.load('squat_pexels_8837118');
+      final neg = src.stitch('squat_negative_8837118', [
+        (fromMs: 12700, toMs: 14700, reverse: false), // standing
+        (fromMs: 14800, toMs: 16000, reverse: false), // bend to ~152 deg
+        (fromMs: 14800, toMs: 16000, reverse: true), // back up
+        (fromMs: 21100, toMs: 23600, reverse: false), // standing
+        (fromMs: 7000, toMs: 7700, reverse: false), // bend to ~149 deg
+        (fromMs: 7000, toMs: 7700, reverse: true), // back up
+        (fromMs: 5500, toMs: 7000, reverse: false), // standing
+      ]);
+      expect(neg.tMs.length, greaterThan(60));
+      final r = replay(squat, neg);
+      expect(r.reps, 0, reason: 'reps at ${r.repMs} ms');
+    });
+
+    // The Pexels clips are all slow (4-9 s a rep). 6980132 (front, far)
+    // played 4x faster is about 1.1 s a rep, near minPeriod (900 ms) and
+    // countGateGrace (1 s): both squats must still count, nothing extra.
+    test('6980132 at 4x speed (~1.1 s a rep): 2 of 2', () {
+      final fast =
+          PoseFixture.load('squat_pexels_6980132').speedUp(4, groundTruth: 2);
+      final r = replay(squat, fast);
+      expect(r.reps, 2, reason: 'reps at ${r.repMs} ms');
+    });
+  });
+
   group('count gate (standing on both legs)', () {
     Landmarks lm(Map<PoseLandmarkType, Offset> pts) => Landmarks({
           for (final e in pts.entries)
