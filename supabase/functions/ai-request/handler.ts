@@ -17,6 +17,10 @@
 // monthly total limits (Edge Function settings) apply on top of credits.
 // Logs carry the kind, outcome and provider only, never content.
 //
+// BR-05 PR B (L-D66): workout_review answers are review v3 (three sentences,
+// docs/product/06_COACH_REVIEW_STANDARD.md), checked by review.ts before
+// delivery; one repair call on failure, then refund and 422 invalid_answer.
+//
 // Pure request handling with injected dependencies (handler_test.ts);
 // index.ts wires Supabase and the providers (providers.ts). Shapes:
 // supabase/contracts/credits.json.
@@ -28,7 +32,14 @@ import {
   parseJsonText,
   type StructuredAnswer,
   validateAnswer,
+  validTarget,
+  type WorkoutReview,
 } from "./schema.ts";
+import {
+  namesDroppedTarget,
+  type ReviewRule,
+  reviewViolations,
+} from "./review.ts";
 
 export const KINDS = [
   "coach_chat",
@@ -65,6 +76,11 @@ export interface ProviderPrompt {
   context: Record<string, unknown> | null;
   /** 1 (default) free text; 2 the virtual PT with a JSON answer. */
   version?: 1 | 2;
+  /**
+   * BR-05 workout_review: the one repair call. The previous answer goes back
+   * as the assistant turn, followed by the names of the broken rules.
+   */
+  repair?: { answer: string; rules: ReviewRule[] };
 }
 
 export interface UsageCounts {
@@ -119,10 +135,14 @@ export const LIMITS = {
   historyDays: 28,
 } as const;
 
-const json = (status: number, body: unknown) =>
+const json = (
+  status: number,
+  body: unknown,
+  extra: Record<string, string> = {},
+) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", ...extra },
   });
 
 type Parsed = {
@@ -133,6 +153,8 @@ type Parsed = {
   context: Record<string, unknown> | null;
   version: 1 | 2;
   memory: string | null;
+  /** BR-05: 3 when the app asks for review v3 (the answer is v3 either way). */
+  reviewVersion: 3 | null;
 };
 
 export function parseBody(text: string): Parsed | null {
@@ -197,6 +219,13 @@ export function parseBody(text: string): Parsed | null {
     : null;
   if (memory !== null && memory.length > LIMITS.memoryChars) return null;
 
+  // BR-05: optional "review_version": 3, workout_review on v2 only.
+  const reviewVersion = b["review_version"] ?? null;
+  if (
+    reviewVersion !== null &&
+    (reviewVersion !== 3 || version !== 2 || kind !== "workout_review")
+  ) return null;
+
   // Coach chat needs the user's question last; v1 analyses need the data
   // (v2 analyses also read the user's synced history).
   if (kind === "coach_chat") {
@@ -219,6 +248,7 @@ export function parseBody(text: string): Parsed | null {
     context,
     version,
     memory,
+    reviewVersion,
   };
 }
 
@@ -323,25 +353,68 @@ export async function handleAiRequest(
     };
   }
 
-  let raw: string;
-  let provider: string | undefined;
-  let fallback = false;
-  try {
+  const ask = async (repair?: ProviderPrompt["repair"]) => {
     const out = await deps.complete({
       kind: parsed.kind,
       locale: parsed.locale,
       messages: parsed.messages,
       context,
       version: parsed.version,
+      ...(repair ? { repair } : {}),
     });
-    if (typeof out === "string") raw = out;
-    else ({ text: raw, provider, fallback } = out);
-    raw = raw.trim();
-    if (raw.length === 0) throw new Error("empty answer");
+    const answer = typeof out === "string"
+      ? { raw: out, provider: undefined, fallback: false }
+      : { raw: out.text, provider: out.provider, fallback: out.fallback };
+    answer.raw = answer.raw.trim();
+    if (answer.raw.length === 0) throw new Error("empty answer");
+    return answer;
+  };
+
+  let answer: Awaited<ReturnType<typeof ask>>;
+  try {
+    answer = await ask();
   } catch {
     return await refundAndFail();
   }
 
+  // BR-05 review v3: every review is checked (06 §6) before it is delivered.
+  // A failing answer gets ONE repair call (no extra charge); still failing,
+  // the credit is refunded and the app shows its on-phone summary.
+  if (parsed.version === 2 && parsed.kind === "workout_review") {
+    let check = checkReview(answer.raw, parsed.context, parsed.locale);
+    const firstRules = check.rules;
+    if (firstRules.length > 0) {
+      try {
+        answer = await ask({
+          answer: answer.raw.slice(0, LIMITS.answerChars),
+          rules: firstRules,
+        });
+      } catch {
+        return await refundAndFail();
+      }
+      check = checkReview(answer.raw, parsed.context, parsed.locale);
+    }
+    const review = check.review;
+    if (check.rules.length > 0 || !review) {
+      return await refundAndInvalid(firstRules, check.rules);
+    }
+    log("ai_request", {
+      ...fields,
+      outcome: "ok",
+      provider: answer.provider,
+      fallback: answer.fallback,
+      attempts: firstRules.length > 0 ? 2 : 1,
+      ...(firstRules.length > 0 ? { rules: firstRules } : {}),
+    });
+    return json(200, {
+      request_id: parsed.requestId,
+      text: answerText(parsed.kind, review).slice(0, LIMITS.answerChars),
+      balance: charge.balance,
+      data: review,
+    }, reviewHeaders(firstRules.length > 0 ? 2 : 1, firstRules));
+  }
+
+  const { raw, provider, fallback } = answer;
   let text = raw;
   let data: StructuredAnswer | null = null;
   let outcome = "ok";
@@ -370,16 +443,79 @@ export async function handleAiRequest(
   }
   return json(200, body);
 
-  async function refundAndFail(reason = "provider_error") {
-    const uid = userId!, requestId = parsed!.requestId;
-    let balance = charge.balance;
+  async function refund(): Promise<number> {
     try {
-      balance = (await deps.refund(uid, requestId)).balance;
+      return (await deps.refund(userId!, parsed!.requestId)).balance;
     } catch {
       // The refund is retried by support from the log; never charge twice.
       log("ai_request", { ...fields, outcome: "refund_failed" });
+      return charge.balance;
     }
+  }
+
+  /** BR-05: the answer failed the review check twice (AC6: refunded). */
+  async function refundAndInvalid(first: ReviewRule[], rules: ReviewRule[]) {
+    const balance = await refund();
+    // Rule names only: never the answer, its numbers or the user (AC9).
+    log("ai_request", { ...fields, outcome: "invalid", rules });
+    return json(
+      422,
+      { error: "invalid_answer", balance },
+      reviewHeaders(2, first, rules),
+    );
+  }
+
+  async function refundAndFail(reason = "provider_error") {
+    const balance = await refund();
     log("ai_request", { ...fields, outcome: reason });
     return json(502, { error: "provider_error", balance });
   }
+}
+
+/**
+ * BR-05: parses and checks a workout_review answer. Rules are names only;
+ * the review is null when the answer is not the v3 JSON at all.
+ */
+export function checkReview(
+  raw: string,
+  appContext: Record<string, unknown> | null,
+  locale: Locale,
+): { review: WorkoutReview | null; rules: ReviewRule[] } {
+  const parsed = parseJsonText(raw);
+  const review = validateAnswer("workout_review", parsed) as
+    | WorkoutReview
+    | null;
+  if (!review) return { review: null, rules: ["invalid_json"] };
+  const rules = reviewViolations(review, appContext, locale);
+  if (review.next_action === null && !rules.includes("next_action_unknown")) {
+    // The schema requires it; the shared check lets a missing one pass.
+    rules.push("next_action_unknown");
+  }
+  // The target guard: targets outside the plan limits were dropped, and
+  // sentence 3 must not still name one.
+  const rawTargets = (parsed as Record<string, unknown>)["next_session"];
+  const dropped = Array.isArray(rawTargets)
+    ? rawTargets.filter((t) => validTarget(t) === null)
+    : [];
+  if (namesDroppedTarget(review.next, dropped, review.next_session)) {
+    rules.push("dropped_target");
+  }
+  return { review, rules };
+}
+
+/**
+ * BR-05 eval (tool/eval_coach_review.ts): how many provider calls the review
+ * took, the rule names the first answer broke and, on 422, the ones the
+ * repaired answer still broke. Names only, no content.
+ */
+function reviewHeaders(
+  attempts: 1 | 2,
+  first: ReviewRule[],
+  final?: ReviewRule[],
+) {
+  return {
+    "x-review-attempts": String(attempts),
+    "x-review-rules": first.join(","),
+    ...(final ? { "x-review-final-rules": final.join(",") } : {}),
+  };
 }

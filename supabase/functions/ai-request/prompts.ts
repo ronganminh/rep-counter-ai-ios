@@ -11,6 +11,7 @@
 // caching on the system block).
 import type { ChatMessage, Kind, Locale, ProviderPrompt } from "./handler.ts";
 import { outputShape } from "./schema.ts";
+import { repairMessage, RULES } from "./review.ts";
 
 // v1: general fitness guidance only; the same safety rules as the free
 // feedback prompt (backend/ai_provider.py).
@@ -102,14 +103,6 @@ export const PT_RULES = {
 } as const;
 
 const TASK_V2: Record<string, Record<Locale, string>> = {
-  workout_review: {
-    en: "Review the workout in context.workout against context.history and " +
-      "context.plan: a short summary, 2 or 3 concrete fixes, and the next " +
-      "session (exercise, sets, reps or seconds, rest, change).",
-    vi: "Nhận xét buổi tập trong context.workout so với context.history và " +
-      "context.plan: tóm tắt ngắn, 2–3 điểm cần sửa cụ thể, và buổi kế tiếp " +
-      "(bài, set, rep hoặc giây, nghỉ, mức thay đổi).",
-  },
   plan_suggestion: {
     en: "Suggest the training for context.horizon (tomorrow or next week), " +
       "building on context.plan and its progressive overload and on " +
@@ -148,6 +141,130 @@ const TASK_V2: Record<string, Record<Locale, string>> = {
   },
 };
 
+// BR-05 PR B: workout_review v3, "like a real PT"
+// (docs/product/06_COACH_REVIEW_STANDARD.md). Three sentences, one job each,
+// the banned list of the shared rules file, numbers from the context only,
+// and T1 (06 §4) as the one example. PT_RULES above stay as they are.
+const BANNED_LIST = [...RULES.banned.en, ...RULES.banned.vi].map((p) =>
+  `"${p}"`
+).join(", ");
+
+const T1_TARGET = {
+  exercise_id: "push_up",
+  sets: 3,
+  reps: 13,
+  seconds: null,
+  rest_seconds: 75,
+  change: "increase",
+  note: "",
+} as const;
+
+/** 06 §4 T1, the one few-shot example (review_test.ts checks it passes). */
+export const REVIEW_EXAMPLE = {
+  context: {
+    en: "workout: 3 sets, set_reps [13, 12, 11] = 36 reps, avg_rep_sec " +
+      "2.1, rest_avg_sec 75, flagged_reps 1; previous (Monday): set_reps " +
+      "[12, 11, 9] = 32 reps, avg_rep_sec 2.4, rest_avg_sec 90, " +
+      "flagged_reps 3; next_session 3 × 13, rest 75 s.",
+    vi: "workout: 3 set, set_reps [13, 12, 11] = 36 rep, avg_rep_sec 2.1, " +
+      "rest_avg_sec 75, flagged_reps 1; previous (thứ Hai): set_reps " +
+      "[12, 11, 9] = 32 rep, avg_rep_sec 2.4, rest_avg_sec 90, " +
+      "flagged_reps 3; next_session 3 × 13, nghỉ 75 giây.",
+  },
+  answer: {
+    en: {
+      compare: "36 push-ups, 4 more than Monday, at 2.1 s per rep instead " +
+        "of 2.4, with 75 s rest instead of 90.",
+      good: "Your last set held 11 reps where Monday's dropped to 9, so the " +
+        "end of the workout is getting stronger.",
+      next: "Next time do 3 × 13 with 75 s rest, and end a set when a rep " +
+        "no longer reaches full depth.",
+      next_action: "add_rep",
+      next_session: [T1_TARGET],
+    },
+    vi: {
+      compare: "36 rep hít đất, hơn thứ Hai 4 rep, nhịp 2,1 giây/rep thay " +
+        "vì 2,4, nghỉ 75 giây thay vì 90.",
+      good: "Set cuối giữ được 11 rep trong khi thứ Hai tụt còn 9, phần " +
+        "cuối buổi của bạn đang khoẻ lên.",
+      next: "Buổi sau làm 3 × 13, nghỉ 75 giây, và dừng set khi rep không " +
+        "còn xuống đủ sâu.",
+      next_action: "add_rep",
+      next_session: [T1_TARGET],
+    },
+  },
+} as const;
+
+export const REVIEW_V3: Record<Locale, string> = {
+  en: [
+    "Task: review the workout in context.workout like a personal trainer " +
+    "talking to the user, comparing it with context.previous (the last " +
+    "workout of the same exercise; null means this is the first one) and " +
+    "context.plan. Write exactly three sentences, one job each:",
+    "- compare: this workout against the previous one: reps (total or per " +
+    "set from set_reps), pace (avg_rep_sec, seconds per rep), and rest " +
+    "between sets (rest_avg_sec) only if it is in context.workout. At least " +
+    "one number of this workout. With no previous workout, say it is the " +
+    "first one, with this workout's numbers.",
+    "- good: ONE thing done well, backed by a number (last set held, fewer " +
+    "flagged reps, target reached, steady pace).",
+    "- next: ONE concrete step for next time: sets × reps (or seconds), " +
+    "rest, or one measurable technique point; increase by about 10% at " +
+    "most. It must match next_session and next_action.",
+    "Each sentence: one sentence, at most 160 characters, no emoji, no " +
+    'exclamation mark, say "you", no generic praise, nothing beyond the ' +
+    "numbers, no comments on body, weight or looks. Use the app's words: " +
+    "rep, set, pace, rest.",
+    `Never use these words or phrases: ${BANNED_LIST}.`,
+    "Numbers: use only numbers that are in context.workout or " +
+    "context.previous, their differences, their % change (rounded), the " +
+    "targets in next_session, or 0; no other number. Do not repeat " +
+    "quality_score or other raw scores. If rest_avg_sec is missing, do not " +
+    "talk about rest at all in compare. Use previous.day for the weekday; " +
+    'when previous.days_ago is more than 7, say "last time" instead.',
+    'next_action: "same" (keep the target), "add_rep", "add_set", ' +
+    '"less_rest", "more_rest", or a technique point "depth", "pace" or ' +
+    '"placement" (camera placement). next_session: the next target for ' +
+    "the exercise, within the plan limits.",
+    `Example. Context: ${REVIEW_EXAMPLE.context.en} Answer: ${
+      JSON.stringify(REVIEW_EXAMPLE.answer.en)
+    }`,
+  ].join("\n"),
+  vi: [
+    "Nhiệm vụ: nhận xét buổi tập trong context.workout như một PT nói trực " +
+    "tiếp với người tập, so với context.previous (buổi trước cùng bài; null " +
+    "là buổi đầu tiên) và context.plan. Viết đúng ba câu, mỗi câu một việc:",
+    "- compare: buổi này so với buổi trước: số rep (tổng hoặc theo set từ " +
+    "set_reps), nhịp (avg_rep_sec, giây/rep), và thời gian nghỉ giữa set " +
+    "(rest_avg_sec) chỉ khi có trong context.workout. Ít nhất một con số " +
+    "của buổi này. Nếu chưa có buổi trước, nói đây là buổi đầu tiên kèm số " +
+    "của buổi này.",
+    "- good: MỘT điều làm tốt, có căn cứ bằng con số (set cuối không tụt, " +
+    "ít rep bị đánh dấu hơn, đạt mục tiêu, nhịp đều).",
+    "- next: MỘT việc cụ thể cho buổi sau: set × rep (hoặc giây), nghỉ, " +
+    "hoặc một điểm kỹ thuật đo được; tăng tối đa khoảng 10%. Phải khớp " +
+    "next_session và next_action.",
+    "Mỗi câu: đúng một câu, tối đa 160 ký tự, không emoji, không dấu chấm " +
+    'than, xưng "bạn", không khen chung chung, không suy diễn ngoài số ' +
+    "liệu, không bình luận cơ thể, cân nặng hay ngoại hình. Dùng thuật ngữ " +
+    "của app: rep, set, nhịp, nghỉ, hít đất, cuốn tạ đơn.",
+    `Không bao giờ dùng các từ hoặc cụm sau: ${BANNED_LIST}.`,
+    "Con số: chỉ dùng số có trong context.workout hoặc context.previous, " +
+    "hiệu của chúng, phần trăm thay đổi (làm tròn), mục tiêu trong " +
+    "next_session, hoặc 0; không dùng số nào khác. Không nhắc lại " +
+    "quality_score hay điểm thô khác. Nếu thiếu rest_avg_sec thì câu " +
+    "compare không nói gì về nghỉ. Dùng previous.day cho thứ trong tuần; " +
+    'khi previous.days_ago lớn hơn 7 thì nói "lần trước".',
+    'next_action: "same" (giữ mục tiêu), "add_rep", "add_set", ' +
+    '"less_rest", "more_rest", hoặc một điểm kỹ thuật "depth", "pace" hay ' +
+    '"placement" (vị trí đặt máy). next_session: mục tiêu buổi sau của bài, ' +
+    "trong giới hạn của kế hoạch.",
+    `Ví dụ. Ngữ cảnh: ${REVIEW_EXAMPLE.context.vi} Trả lời: ${
+      JSON.stringify(REVIEW_EXAMPLE.answer.vi)
+    }`,
+  ].join("\n"),
+};
+
 const JSON_RULE = {
   en: "Reply with ONE JSON object only, no markdown, matching this shape:",
   vi: "Chỉ trả về MỘT đối tượng JSON, không markdown, đúng dạng sau:",
@@ -161,7 +278,7 @@ export function systemPrompt(
   if (version === 1) return `${SAFETY_V1[locale]} ${TASK_V1[kind][locale]}`;
   return [
     ...PT_RULES[locale],
-    TASK_V2[kind][locale],
+    kind === "workout_review" ? REVIEW_V3[locale] : TASK_V2[kind][locale],
     `${JSON_RULE[locale]} ${outputShape(kind)}`,
   ].join("\n");
 }
@@ -197,6 +314,16 @@ export function neutralPrompt(prompt: ProviderPrompt): NeutralPrompt {
       role: "user",
       content: prompt.locale === "vi" ? "Hãy trả lời." : "Please answer.",
     });
+  }
+  if (prompt.repair) {
+    // BR-05: the one repair call after an answer failed the review check.
+    messages.push(
+      { role: "assistant", content: prompt.repair.answer },
+      {
+        role: "user",
+        content: repairMessage(prompt.repair.rules, prompt.locale),
+      },
+    );
   }
   return {
     system: systemPrompt(version, prompt.kind, prompt.locale),
