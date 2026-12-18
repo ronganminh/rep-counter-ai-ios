@@ -1,5 +1,7 @@
 # 07 · Exercise library (workout-free-videos): plan for PR A and PR B
 
+> **2026-12-17, plan 11 PR A (L-D48):** the two CC0 demo clips of PR A are replaced by Pexels clips for all 8 library exercises (`tool/fetch_guide_clips.py`, `docs/licenses/GUIDE_CLIPS.md`); the barbell note is gone. The PR B smoke clips below (CC0, downloaded in CI) are unchanged. The strings to review for the new clips are at the end of this page.
+
 Status: PLAN — owner decisions recorded (see the end). The owner asked for this on 2026-11-05. Each part becomes its own small PR in a new session. Rules: open PRs only; no merge, deploy or release; no secrets; CI must be green.
 
 ## Source
@@ -163,3 +165,53 @@ Approved by the owner on 2026-11-10 (proposals 1–3 from the owner recording ab
 
   Rest frames that still pass: walking out right after a set, and standing close to the camera while stretching. No placement rule can tell these from a set.
 - **Results:** in the PR description, from the smoke run and the reference replays.
+
+## Plan 11 PR A: Pexels clips for all 8 exercises (L-D48)
+
+- **Clips:** one repetition each, cut by `tool/fetch_guide_clips.py` from `tool/guide_clips_manifest.json`. Sources, cuts and checksums: `docs/licenses/GUIDE_CLIPS.md` (generated).
+- **Download:** the official Free download link `https://www.pexels.com/download/video/<id>/` (tries `?w=1920&h=1080`, then portrait sizes, then the original), with a normal browser User-Agent and retries. No API, no key, no page scraping. With `--offline` the script only reads `<source-dir>/<id>.mp4`, for files downloaded by hand.
+- **Cut:** `--auto` finds one rep with MediaPipe pose landmarks (a per-exercise difference of two body parts, from start position to start position, the two ends most alike) and pins `in`/`out` in the manifest. Pull-up was set by hand (29.35–31.10 s): the auto cut started mid-pull. A rep shorter than 4 s is slowed down (frame blending) to about 4.4 s; the factor is recorded as `speed` (max 3×).
+- **Format:** MP4 H.264 1280×720, 30 fps, no audio, `faststart`, bit-exact flags (a re-run gives the same bytes); portrait sources sit on a blurred copy of themselves; `crop` zooms curl and pull-up. Poster: first frame, 640 px.
+- **Where it shows:** exercise page and the Train sheet opened from it. The Train button sheet (today's plan + free push-up) shows no clip, so the main flow keeps its length.
+- **Clip notes for review:** the sit-up clip (8026878) is a crunch: no clip in the shortlist shows a full sit-up. Overhead extension (6286166) is one-arm, chest up. Squat and lunge are slow reps (7.4 s and 7.8 s at real speed).
+
+### Strings to review (EN and VI are our own)
+
+| Key | EN | VI |
+|---|---|---|
+| `overheadName` | Overhead extension | Duỗi tay sau qua đầu |
+| `legacyExercisePickerSquat` | Squat | Ngồi xổm |
+| `legacyExercisePickerJumpingJack` | Jumping jack | Bật nhảy dang tay |
+| `guideClipPushUpLabel` | Looping demo video: push-up, seen from the front at an angle | Video mẫu lặp lại: hít đất, nhìn chéo phía trước |
+| `guideClipPullUpLabel` | Looping demo video: pull-up, seen from the front | Video mẫu lặp lại: kéo xà, nhìn từ phía trước |
+| `guideClipCurlLabel` | Looping demo video: standing dumbbell curl | Video mẫu lặp lại: đứng cuốn tạ đơn |
+| `guideClipOverheadLabel` | Looping demo video: one-arm overhead dumbbell extension, seen from the side | Video mẫu lặp lại: duỗi tay sau qua đầu với tạ đơn một tay, nhìn từ bên cạnh |
+| `guideClipSquatLabel` | Looping demo video: bodyweight squat, seen from the side | Video mẫu lặp lại: ngồi xổm không tạ, nhìn từ bên cạnh |
+| `guideClipSitUpLabel` | Looping demo video: sit-up (crunch), seen from the side | Video mẫu lặp lại: gập bụng, nhìn từ bên cạnh |
+| `guideClipJumpingJackLabel` | Looping demo video: jumping jack, seen from the front | Video mẫu lặp lại: bật nhảy dang tay, nhìn từ phía trước |
+| `guideClipLungeLabel` | Looping demo video: lunge, seen from the side | Video mẫu lặp lại: chùng chân, nhìn từ bên cạnh |
+| `guideCuePullUp1` | Start from a dead hang | Bắt đầu từ tư thế treo thẳng tay |
+| `guideCuePullUp2` | Pull the chest toward the bar | Kéo ngực về phía xà |
+| `guideCuePullUp3` | Lower all the way each rep | Mỗi rep đều hạ người xuống hết |
+| `guideCueCurl1` | Elbows stay pinned to the sides | Khuỷu tay giữ sát hai bên người |
+| `guideCueCurl2` | Curl without leaning back | Cuốn lên mà không ngả người ra sau |
+| `guideCueCurl3` | Lower all the way to full extension | Hạ xuống đến khi duỗi thẳng tay |
+| `guideCuePushUp1` | Hands under the shoulders, body in one straight line | Tay đặt dưới vai, người thẳng một đường |
+| `guideCuePushUp2` | Lower the chest until the elbows pass 90° | Hạ ngực đến khi khuỷu tay gập quá 90° |
+| `guideCuePushUp3` | Push back up to straight arms | Đẩy lên đến khi duỗi thẳng tay |
+| `guideCueOverhead1` | Hold the dumbbell overhead, arms straight | Giữ tạ trên đầu, tay duỗi thẳng |
+| `guideCueOverhead2` | Bend only at the elbows, lowering behind the head | Chỉ gập khuỷu tay, hạ tạ ra sau đầu |
+| `guideCueOverhead3` | Elbows point up and stay close to the head | Khuỷu tay hướng lên, giữ sát đầu |
+| `guideCueSquat1` | Feet shoulder-width apart, chest up | Hai chân rộng bằng vai, ngực mở |
+| `guideCueSquat2` | Sit back and down until the thighs are level | Đẩy hông ra sau, hạ đến khi đùi song song sàn |
+| `guideCueSquat3` | Push through the heels to stand tall | Dồn lực xuống gót chân để đứng thẳng lên |
+| `guideCueSitUp1` | Lie on your back, knees bent, feet flat | Nằm ngửa, co gối, bàn chân đặt sát sàn |
+| `guideCueSitUp2` | Curl the shoulders up off the floor | Cuộn vai lên khỏi sàn |
+| `guideCueSitUp3` | Lower slowly, without pulling on the neck | Hạ xuống chậm, không kéo cổ |
+| `guideCueJumpingJack1` | Start with feet together, arms by the sides | Bắt đầu chụm chân, tay xuôi hai bên |
+| `guideCueJumpingJack2` | Jump the feet wide as the arms go overhead | Bật dang chân, đồng thời đưa tay lên quá đầu |
+| `guideCueJumpingJack3` | Jump back to the start and land softly | Bật về tư thế đầu, tiếp đất nhẹ nhàng |
+| `guideCueLunge1` | Step one foot forward, torso upright | Bước một chân lên trước, giữ thân thẳng |
+| `guideCueLunge2` | Lower until both knees bend about 90° | Hạ người đến khi hai gối gập khoảng 90° |
+| `guideCueLunge3` | Push through the front heel to come up | Dồn lực gót chân trước để đứng lên |
+| `settingsDemoVideosBody` | The exercise demo videos are cut from videos on Pexels (pexels.com), used under the Pexels License. No credit is required; we credit the source anyway. | Video mẫu động tác được cắt từ các video trên Pexels (pexels.com), dùng theo Giấy phép Pexels. Nguồn này không yêu cầu ghi công; chúng tôi vẫn ghi nguồn. |
