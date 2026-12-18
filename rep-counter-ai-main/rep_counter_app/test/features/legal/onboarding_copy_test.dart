@@ -9,12 +9,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../support/l10n.dart';
 
 /// QA-09 / BR-02: the first onboarding page says what the camera counts
-/// today (DN-2 = B) and promises nothing that is not in the app.
+/// today (DN-2, L-D58: push-ups only in 2.0) and promises nothing that is not in the app.
 
 const _expected = {
-  AppLanguage.en: 'Push-ups and dumbbell curls are counted by your camera. '
-      'Log any other exercise by hand.',
-  AppLanguage.vi: 'Hít đất và cuốn tạ đơn được camera đếm giúp bạn. '
+  AppLanguage.en: 'Push-ups are counted by your camera. '
+      'Log other exercises by hand.',
+  AppLanguage.vi: 'Hít đất được camera đếm giúp bạn. '
       'Các bài khác bạn tự ghi lại.',
 };
 
@@ -50,7 +50,14 @@ void main() {
             .widgetList<Text>(find.byType(Text))
             .map((t) => (t.data ?? '').toLowerCase())
             .join('\n');
-        for (final word in ['coming', 'sắp có', 'squat', 'gập bụng']) {
+        for (final word in [
+          'coming',
+          'sắp có',
+          'squat',
+          'gập bụng',
+          'curl',
+          'cuốn tạ'
+        ]) {
           expect(shown, isNot(contains(word)), reason: word);
         }
       });
