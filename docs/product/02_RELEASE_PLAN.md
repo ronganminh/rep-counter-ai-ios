@@ -76,6 +76,7 @@ Người làm: **owner** (thao tác trên console). PM soạn nội dung, QA đ�
 ### 4.1 Build
 - [ ] Version 2.0.0, build mới hơn mọi build đã tải lên (cả iOS và Android).
 - [ ] Build bằng defines production (BR-03). Gate CI pass.
+- [ ] Owner đã đặt required checks trên `main` theo `docs/qa/CI_POLICY.md` (CI-1): Analyze/tests, App Store build, App Store contracts, Android replay ×2. Token CI không sửa được branch protection.
 - [ ] `ITSAppUsesNonExemptEncryption` = false vẫn đúng (chỉ có HTTPS / crypto chuẩn của hệ điều hành).
 
 ### 4.2 Age Ratings

@@ -1,0 +1,37 @@
+name: RepCoach iOS replay on label
+
+# CI-1 (docs/qa/CI_POLICY.md): adding the `needs-ios-replay` label to a PR
+# dispatches the full RepCoach CI (ios-ci.yml) on the PR branch, iOS replay
+# included. The dispatched run reports real results for every job on the head
+# commit; a label event never creates "skipped" runs of the required checks.
+
+on:
+  pull_request:
+    types: [labeled]
+
+permissions:
+  actions: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  dispatch:
+    name: Dispatch iOS replay
+    if: >-
+      github.event.label.name == 'needs-ios-replay' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Dispatch ios-ci.yml on the PR branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          set -euo pipefail
+          gh api -X POST "repos/$REPO/actions/workflows/ios-ci.yml/dispatches" \
+            -f ref="$BRANCH"
+          echo "Dispatched RepCoach CI on $BRANCH (iOS replay included)."
