@@ -247,6 +247,8 @@ def main() -> int:
                      f"{len(samples)} timeline samples; "
                      + (f"{clip['loops']} loops x {clip['reps_per_loop']} rep(s), "
                         if clip.get("kind") == "sample" else
+                        f"Pexels {clip['pexels_id']} ({clip['view']}), "
+                        if clip.get("kind") == "pexels" else
                         f"{len(clip.get('sets', []))} sets, ")
                      + f"counted by {clip['counted_by']}"
                      + ("" if clip.get("human_reviewed", True)
