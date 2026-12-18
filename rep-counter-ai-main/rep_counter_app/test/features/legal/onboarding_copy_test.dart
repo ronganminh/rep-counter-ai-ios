@@ -9,7 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../support/l10n.dart';
 
 /// QA-09 / BR-02: the first onboarding page says what the camera counts
-/// today (DN-2, L-D58: push-ups only in 2.0) and promises nothing that is not in the app.
+/// today (DN-2, L-D59: push-ups only in 2.0) and promises nothing that is not in the app.
 
 const _expected = {
   AppLanguage.en: 'Push-ups are counted by your camera. '

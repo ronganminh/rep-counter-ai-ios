@@ -8,7 +8,7 @@ filling the Play Console.
 > Current live release: **versionCode 3 (1.0.1)**. New upload is **versionCode 20**
 > (codes 7 and 8 were uploaded earlier; 20 matches the staging build and supersedes them),
 > which is higher than any uploaded code → Play will accept it. The camera counts push-ups only
-> (BR-01, L-D58); do not advertise other exercises as camera-counted.
+> (BR-01, L-D59); do not advertise other exercises as camera-counted.
 
 ---
 
@@ -62,7 +62,7 @@ Phiên bản 2.0
 > Build 20 notes (QA-28), PM wording from `docs/product/05_STORE_COPY_REVIEW.md`, written
 > against DN-1 = A: no friends, inbox, Pro or push notifications in 2.0, so none are mentioned.
 > The push-up rest fix is not listed: it shipped in v1 1.0.1 (10), #107. Dumbbell curl is
-> held back from the camera in 2.0 (DN-2, L-D58: behind `ENABLE_CURL_CAMERA`), so the notes
+> held back from the camera in 2.0 (DN-2, L-D59: behind `ENABLE_CURL_CAMERA`), so the notes
 > mention push-ups only. Add curl back only in the build that turns the flag on.
 > App Store Connect uses the same text: `APP_STORE_CONNECT_SUBMISSION.md` §3b. PM/owner reviews the wording before
 > submission; VI needs native review (D-41). Keep under 500 characters per language.

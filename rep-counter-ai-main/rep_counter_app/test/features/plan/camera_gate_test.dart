@@ -26,7 +26,7 @@ import '../../support/l10n.dart';
 /// LIB-01 (BR-01): the camera opens only for exercises with a released
 /// counting engine (push-up in 2.0). Every other exercise is logged by hand,
 /// also when started from a plan, and the plan data is untouched.
-/// Default store build: ENABLE_CURL_CAMERA (DN-2, L-D58), ENABLE_PULL_UP and
+/// Default store build: ENABLE_CURL_CAMERA (DN-2, L-D59), ENABLE_PULL_UP and
 /// ENABLE_ALL_EXERCISES are off.
 
 final _plan = PlanTemplates.beginnerPlan(
