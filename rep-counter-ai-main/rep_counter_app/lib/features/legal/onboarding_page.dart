@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../onboarding/application/activation_timer.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_typography.dart';
 import '../../widgets/product_ui.dart';
@@ -27,12 +29,14 @@ class _OnboardingPageState extends State<OnboardingPage> {
       if (!await prefs.setBool('onboarding_v1', true)) {
         throw StateError('Could not save');
       }
+      ActivationTimer.instance.mark(ActivationMark.onboardingDone);
       if (mounted) widget.onDone();
     } catch (_) {
       if (mounted) {
         setState(() => _saving = false);
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(context.l10n.legacyOnboardingPageCouldNotSavePlease)));
+            content:
+                Text(context.l10n.legacyOnboardingPageCouldNotSavePlease)));
       }
     }
   }
@@ -84,8 +88,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
                   ]),
                   title: context.tr('Điện thoại đếm rep.\nAI chấm và nhận xét.',
                       'Your phone counts.\nAI coaches.'),
-                  body: Text(
-                      context.l10n.legacyOnboardingPageStartPushUpsSquats,
+                  // QA-09 / BR-02 (DN-2 = B): what the camera counts today.
+                  body: Text(context.l10n.onboardingCameraCountsBody,
                       style: AppTypography.body16
                           .copyWith(color: AppColors.text2))),
               _IntroPage(
@@ -109,7 +113,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
                             top: 100,
                             right: 12,
                             child: Text(
-                                context.l10n.legacyOnboardingPageFrontCameraPortrait,
+                                context.l10n
+                                    .legacyOnboardingPageFrontCameraPortrait,
                                 style: const TextStyle(
                                     fontSize: 12, color: AppColors.accent))),
                         const Positioned(
@@ -121,15 +126,14 @@ class _OnboardingPageState extends State<OnboardingPage> {
                   title: context.l10n.legacyOnboardingPagePlacePhoneFrontFront,
                   titleSize: 34,
                   body: Column(children: [
-                    _Tip(
-                        LucideIcons.smartphone,
+                    _Tip(LucideIcons.smartphone,
                         context.l10n.legacyOnboardingPagePhoneUprightAboutM),
-                    _Tip(
-                        LucideIcons.userRound,
+                    _Tip(LucideIcons.userRound,
                         context.l10n.legacyOnboardingPageKeepShouldersArmsHips),
                     _Tip(
                         LucideIcons.sun,
-                        context.l10n.legacyOnboardingPageGoodLightingClearBackground),
+                        context.l10n
+                            .legacyOnboardingPageGoodLightingClearBackground),
                   ])),
               _IntroPage(
                   art: const PrivacyArt(),
@@ -142,22 +146,26 @@ class _OnboardingPageState extends State<OnboardingPage> {
                             child: Column(children: [
                           _Tip(
                               LucideIcons.videoOff,
-                              context.l10n.legacyOnboardingPageCameraImagesProcessedDevice,
+                              context.l10n
+                                  .legacyOnboardingPageCameraImagesProcessedDevice,
                               privacy: true),
                           const Divider(),
                           _Tip(
                               LucideIcons.wifiOff,
-                              context.l10n.legacyOnboardingPageCountRepsWithoutInternet,
+                              context.l10n
+                                  .legacyOnboardingPageCountRepsWithoutInternet,
                               privacy: true),
                           const Divider(),
                           _Tip(
                               LucideIcons.sparkles,
-                              context.l10n.legacyOnboardingPageAiReceivesWorkoutStatistics,
+                              context.l10n
+                                  .legacyOnboardingPageAiReceivesWorkoutStatistics,
                               privacy: true),
                         ])),
                         const SizedBox(height: 8),
                         Text(
-                            context.l10n.legacyOnboardingPageExerciseWithinLimitsStop,
+                            context.l10n
+                                .legacyOnboardingPageExerciseWithinLimitsStop,
                             style: const TextStyle(
                                 color: AppColors.text3, fontSize: 12)),
                         Wrap(alignment: WrapAlignment.center, children: [

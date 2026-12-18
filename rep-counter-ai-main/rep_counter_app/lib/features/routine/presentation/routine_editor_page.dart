@@ -139,11 +139,15 @@ class _RoutineEditorPageState extends State<RoutineEditorPage> {
             DropdownButtonFormField<String>(
               key: const Key('routine-exercise'),
               initialValue: _exerciseId,
+              // Curl joined push-up here (LIB-01); its name is long enough
+              // to overflow the closed field at 2x text without this.
+              isExpanded: true,
               items: [
                 for (final exercise in _availableExercises)
                   DropdownMenuItem(
                     value: exercise.id,
-                    child: Text(exercise.localizedName(context.s)),
+                    child: Text(exercise.localizedName(context.s),
+                        overflow: TextOverflow.ellipsis),
                   ),
               ],
               onChanged: (value) {

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../../camera_page.dart';
 import '../../../exercise.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_typography.dart';
@@ -46,8 +45,11 @@ Future<void> showPlanTodaySheet(BuildContext context, ExerciseProfile profile,
                                     sessionId: sessionId,
                                     repository: repository)));
                           }),
-                    // The movement before it starts (plan 07 PR A).
-                    if (ExerciseGuideClip.forExercise(profile.id) != null) ...[
+                    // The movement before it starts (plan 07 PR A), when
+                    // the sheet is for one exercise. The Train button's
+                    // sheet (today's plan + free push-up) stays short.
+                    if (!showPlan &&
+                        ExerciseGuideClip.forExercise(profile.id) != null) ...[
                       ExerciseGuideCard(exerciseId: profile.id),
                       const SizedBox(height: 20),
                     ],
@@ -58,12 +60,8 @@ Future<void> showPlanTodaySheet(BuildContext context, ExerciseProfile profile,
                               Navigator.of(context, rootNavigator: true);
                           Navigator.of(sheetContext).pop();
                           navigator.push(MaterialPageRoute(
-                              builder: (_) => CameraPage(
-                                    profile: profile,
-                                    targetReps: config.targetReps,
-                                    timedChallenge: config.timedChallenge,
-                                    challengeBestReps: config.previousBestReps,
-                                  )));
+                              builder: (_) =>
+                                  freeWorkoutPage(profile, config)));
                         }),
                   ]),
             )));

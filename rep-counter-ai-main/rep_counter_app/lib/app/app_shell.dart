@@ -103,6 +103,8 @@ class _AppShellState extends State<AppShell> with RouteAware {
         await openFriends(context, inviteCode: inviteCode);
       case OpenInbox():
         await openInbox(context);
+      case IgnoreLink():
+        break;
       case LinkFallback(:final tab, :final notice):
         setState(() => _tab = tab);
         final text = switch (notice) {

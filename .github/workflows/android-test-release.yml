@@ -10,6 +10,12 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  # CI-1 (docs/qa/CI_POLICY.md): one run per workflow + PR/ref. A newer push to a
+  # PR cancels the older run; runs on main queue instead of cancelling.
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   FLUTTER_VERSION: "3.47.5"
 

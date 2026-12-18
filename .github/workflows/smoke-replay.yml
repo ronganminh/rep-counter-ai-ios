@@ -16,20 +16,24 @@ name: RepCoach clip smoke replay
 
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - ".github/workflows/smoke-replay.yml"
-      - "rep-counter-ai-main/rep_counter_app/test/fixtures/clip_smoke_set.json"
-      - "rep-counter-ai-main/rep_counter_app/tool/report_clip_smoke.py"
-      - "rep-counter-ai-main/rep_counter_app/tool/ci_ios_clip_replay.sh"
-      - "rep-counter-ai-main/rep_counter_app/lib/camera_page.dart"
+    inputs:
+      clips:
+        description: "Clip keys or prefixes to replay, comma-separated (empty = all)"
+        required: false
+        default: ""
+  # CI-1: the full set (~2 h of macOS + Linux) runs nightly or on demand only,
+  # never on a PR. Dispatch with `clips` to replay a subset for a PR branch.
+  schedule:
+    - cron: "41 18 * * *" # 01:41 ICT
 
 permissions:
   contents: read
 
 concurrency:
-  group: repcoach-smoke-replay-${{ github.ref }}
-  cancel-in-progress: true
+  # CI-1 (docs/qa/CI_POLICY.md): one run per workflow + PR/ref. A newer push to a
+  # PR cancels the older run; runs on main queue instead of cancelling.
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   FLUTTER_VERSION: "3.47.5"
@@ -51,6 +55,8 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Download, verify and loop each clip
         id: list
+        env:
+          ONLY: ${{ github.event.inputs.clips }}
         run: |
           set -euo pipefail
           out="$RUNNER_TEMP/clips"; mkdir -p "$out"
@@ -59,26 +65,42 @@ jobs:
           manifest, out = sys.argv[1], sys.argv[2]
           clips = json.load(open(manifest, encoding="utf-8"))["clips"]
           keys = []
+          only = [k.strip() for k in os.environ.get("ONLY", "").split(",") if k.strip()]
+          if only:
+              clips = {k: c for k, c in clips.items()
+                       if any(k.startswith(o) for o in only)}
+              assert clips, f"no clip matches {only}"
           def fetch(url, dst, size, digest):
               h = hashlib.sha256(); n = 0
-              with urllib.request.urlopen(url) as r, open(dst, "wb") as fh:
+              # A normal browser User-Agent: the Pexels CDN may refuse the
+              # urllib default.
+              req = urllib.request.Request(url, headers={"User-Agent": (
+                  "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+                  "(KHTML, like Gecko) Chrome/131.0 Safari/537.36")})
+              with urllib.request.urlopen(req) as r, open(dst, "wb") as fh:
                   while chunk := r.read(1 << 20):
                       h.update(chunk); fh.write(chunk); n += len(chunk)
               assert n == size, (dst, n)
               assert h.hexdigest() == digest, dst
           for key, c in clips.items():
               dst = os.path.join(out, key + ".mp4")
-              if c["kind"] == "owner_recording":
+              if c["kind"] in ("owner_recording", "pexels"):
                   # Owner video: not in the repo. Download, verify, then
                   # re-encode all-intra at the replay sampling rate (the
                   # replay reads one frame every 200 ms, at most 480 px
                   # wide), so every sample is an exact frame on iOS and
                   # Android and the fixture is ~300 MB instead of ~2 GB.
+                  # Pexels clips (plan 11 PR B) are handled the same way,
+                  # after cutting `trim` (one camera shot of a multi-shot clip).
                   src = os.path.join(out, "source-" + key)
                   fetch(c["url"], src, c["bytes"], c["sha256"])
                   t = c["transcode"]
                   vf = f"fps={t['fps']},scale={t['width']}:{t['height']}"
-                  subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-an",
+                  cut = []
+                  if "trim" in c:
+                      a, b = c["trim"]["start_ms"], c["trim"]["end_ms"]
+                      cut = ["-ss", f"{a / 1000:.3f}", "-t", f"{(b - a) / 1000:.3f}"]
+                  subprocess.run(["ffmpeg", "-v", "error", "-y", *cut, "-i", src, "-an",
                                   "-vf", vf, "-c:v", "libx264", "-preset", "veryfast",
                                   "-crf", "20", "-g", "1", "-pix_fmt", "yuv420p",
                                   "-movflags", "+faststart", dst], check=True)

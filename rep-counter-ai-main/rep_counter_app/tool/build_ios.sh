@@ -3,6 +3,10 @@
 # Keep Xcode selection local to this build, even when xcode-select points to CLT.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# ST-02: a build from a production defines file (name contains "prod") runs
+# the release gate first and stops before `flutter build` if it fails.
+source tool/production_defines_gate.sh
+repcoach_production_gate "$@"
 repcoach_developer_dir="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
 if [[ ! -d "$repcoach_developer_dir/Platforms/iPhoneOS.platform" ]]; then
   echo "Set DEVELOPER_DIR to a full Xcode installation." >&2

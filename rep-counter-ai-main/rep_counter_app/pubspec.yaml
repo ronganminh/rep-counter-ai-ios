@@ -1,7 +1,7 @@
 name: rep_counter_app
 description: Đếm rep tập luyện thời gian thực bằng camera và MediaPipe Pose.
 publish_to: "none"
-version: 2.0.0+8
+version: 2.0.0+20
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
@@ -64,12 +64,24 @@ flutter:
   assets:
     - assets/audio/
     - assets/vnext/
-    # CC0 demo clips (namnq/workout-free-videos); listed one by one so the
-    # README with their checksums is not bundled.
-    - assets/guide/wide-grip-pull-up.mp4
-    - assets/guide/wide-grip-pull-up.jpg
-    - assets/guide/standing-barbell-curl.mp4
-    - assets/guide/standing-barbell-curl.jpg
+    # Movement demo clips (Pexels License, tool/fetch_guide_clips.py); listed
+    # one by one so the README with their checksums is not bundled.
+    - assets/guide/push-up.mp4
+    - assets/guide/push-up.jpg
+    - assets/guide/dumbbell-curl.mp4
+    - assets/guide/dumbbell-curl.jpg
+    - assets/guide/pull-up.mp4
+    - assets/guide/pull-up.jpg
+    - assets/guide/overhead-extension.mp4
+    - assets/guide/overhead-extension.jpg
+    - assets/guide/squat.mp4
+    - assets/guide/squat.jpg
+    - assets/guide/sit-up.mp4
+    - assets/guide/sit-up.jpg
+    - assets/guide/jumping-jack.mp4
+    - assets/guide/jumping-jack.jpg
+    - assets/guide/lunge.mp4
+    - assets/guide/lunge.jpg
   fonts:
     - family: Inter
       fonts:

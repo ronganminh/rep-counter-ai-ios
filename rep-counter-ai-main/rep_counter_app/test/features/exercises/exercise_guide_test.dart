@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rep_counter_app/core/i18n/app_strings.dart';
 import 'package:rep_counter_app/core/i18n/locale_controller.dart';
 import 'package:rep_counter_app/exercise.dart';
+import 'package:rep_counter_app/l10n/app_localizations.dart';
 import 'package:rep_counter_app/features/exercises/data/exercise_guide_clips.dart';
 import 'package:rep_counter_app/features/exercises/presentation/exercise_detail_page.dart';
 import 'package:rep_counter_app/features/exercises/presentation/exercise_guide_card.dart';
@@ -110,56 +111,102 @@ void main() {
     VideoPlayerPlatform.instance = player;
   });
 
-  test('only pull-up and curl have a clip; curl is a similar movement', () {
-    expect(ExerciseGuideClip.forExercise(pushUp.id), isNull);
-    expect(ExerciseGuideClip.forExercise(overheadExtension.id), isNull);
-    final pull = ExerciseGuideClip.forExercise(pullUp.id)!;
-    final curl = ExerciseGuideClip.forExercise(dumbbellCurl.id)!;
-    expect((pull.sourceId, pull.slug, pull.fit),
-        ('l02', 'wide-grip-pull-up', GuideClipFit.exact));
-    expect((curl.sourceId, curl.slug, curl.fit),
-        ('b01', 'standing-barbell-curl', GuideClipFit.similar));
-    for (final clip in ExerciseGuideClip.all) {
-      expect(clip.cuesEn, hasLength(3));
-      // VI cues are our own translation, still waiting for review.
-      expect(clip.cuesViReviewed, isFalse);
+  test('all 8 library exercises have a Pexels clip with 3 cues', () {
+    expect([
+      for (final c in ExerciseGuideClip.all) c.appId
+    ], [
+      'push_up',
+      'curl',
+      'pull_up',
+      'overhead_extension',
+      'squat',
+      'situp',
+      'jumping_jack',
+      'lunge',
+    ]);
+    // Every engine profile has one.
+    for (final profile in allExercises) {
+      expect(ExerciseGuideClip.forExercise(profile.id), isNotNull,
+          reason: profile.id);
     }
+    expect(ExerciseGuideClip.forExercise('curl')!.pexelsId, 34957899,
+        reason: 'owner: dumbbell curl, not the barbell clip');
+    for (final clip in ExerciseGuideClip.all) {
+      expect(clip.file.seconds, inInclusiveRange(4, 8), reason: clip.slug);
+      expect(clip.file.speed, inInclusiveRange(1, 3), reason: clip.slug);
+      expect(clip.sourceUrl, 'https://www.pexels.com/video/${clip.pexelsId}/');
+    }
+    expect(ExerciseGuideClip.cuesReviewed, isFalse);
   });
 
   test('bundled clips match the recorded size and SHA-256', () {
     final pubspec = File('pubspec.yaml').readAsStringSync();
+    final licences =
+        File('../../docs/licenses/GUIDE_CLIPS.md').readAsStringSync();
+    final manifest = jsonDecode(
+            File('../../tool/guide_clips_manifest.json').readAsStringSync())
+        as Map<String, dynamic>;
+    final entries = {
+      for (final e in manifest['clips'] as List) e['app_id'] as String: e
+    };
+    expect(
+        entries.keys.toSet(), {for (final c in ExerciseGuideClip.all) c.appId});
     for (final clip in ExerciseGuideClip.all) {
       final video = File(clip.videoAsset);
       expect(video.existsSync(), isTrue, reason: clip.videoAsset);
       final bytes = video.readAsBytesSync();
       expect(bytes.length, clip.bytes, reason: clip.slug);
       expect(sha256.convert(bytes).toString(), clip.sha256, reason: clip.slug);
-      expect(File(clip.posterAsset).existsSync(), isTrue);
+      final poster = File(clip.posterAsset).readAsBytesSync();
+      expect(poster.length, clip.file.posterBytes, reason: clip.slug);
+      expect(sha256.convert(poster).toString(), clip.file.posterSha256);
       expect(pubspec, contains('- ${clip.videoAsset}'));
       expect(pubspec, contains('- ${clip.posterAsset}'));
-      // The asset README records the same checksum and the licence.
-      final readme = File('assets/guide/README.md').readAsStringSync();
-      expect(readme, contains(clip.sha256));
-      expect(readme, contains('CC0 1.0'));
+      // The licence page records the source, the credit and the checksum.
+      expect(licences, contains('pexels.com/video/${clip.pexelsId}'));
+      expect(licences, contains(clip.sha256));
+      final e = entries[clip.appId] as Map<String, dynamic>;
+      expect((e['pexels_id'], e['slug']), (clip.pexelsId, clip.slug));
+      expect(e['files']['video_sha256'], clip.sha256);
     }
+    expect(licences, contains('Pexels License'));
+    // Nothing else is bundled from assets/guide/.
+    final listed = RegExp(r'- assets/guide/(\S+)')
+        .allMatches(pubspec)
+        .map((m) => m.group(1))
+        .toSet();
+    expect(listed, {
+      for (final c in ExerciseGuideClip.all) ...[
+        '${c.slug}.mp4',
+        '${c.slug}.jpg'
+      ]
+    });
   });
 
-  test('EN ARB cues are the library cues, and VI cues exist', () {
+  test('EN and VI ARB have every cue and label', () {
     final en = _arb('en');
     final vi = _arb('vi');
-    final keys = {
-      'pull_up': ['guideCuePullUp1', 'guideCuePullUp2', 'guideCuePullUp3'],
-      'curl': ['guideCueCurl1', 'guideCueCurl2', 'guideCueCurl3'],
-    };
+    final l = lookupAppLocalizations(const Locale('en'));
+    final v = lookupAppLocalizations(const Locale('vi'));
     for (final clip in ExerciseGuideClip.all) {
-      final k = keys[clip.appId]!;
-      expect([for (final key in k) en[key]], clip.cuesEn);
-      for (final key in k) {
-        expect(vi[key], isA<String>());
-        expect(vi[key], isNot(en[key]));
-        expect((en['@$key'] as Map)['description'], contains('needs review'));
+      final enCues = clip.cues(l);
+      final viCues = clip.cues(v);
+      expect(enCues, hasLength(3));
+      expect(viCues, hasLength(3));
+      for (var i = 0; i < 3; i++) {
+        expect(viCues[i], isNot(enCues[i]), reason: '${clip.appId} $i');
       }
+      expect(clip.semanticLabel(l), startsWith('Looping demo video'));
+      expect(clip.semanticLabel(v), startsWith('Video mẫu lặp lại'));
     }
+    for (final key in en.keys.where((k) => k.startsWith('guideCue'))) {
+      expect(vi[key], isA<String>(), reason: key);
+      expect((en['@$key'] as Map)['description'], contains('needs review'));
+    }
+    expect(en.containsKey('guideClipBarbellNote'), isFalse);
+    expect(vi['overheadName'], 'Duỗi tay sau qua đầu');
+    expect(vi['legacyExercisePickerSquat'], 'Ngồi xổm');
+    expect(vi['legacyExercisePickerJumpingJack'], 'Bật nhảy dang tay');
   });
 
   for (final language in AppLanguage.values) {
@@ -181,16 +228,18 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('curl detail notes the barbell ($language)', (tester) async {
+    testWidgets(
+        'curl detail shows the dumbbell clip, no barbell note ($language)',
+        (tester) async {
       await _pump(tester, const ExerciseDetailPage(profile: dumbbellCurl),
           language: language);
       expect(find.byKey(const Key('guide-clip-curl')), findsOneWidget);
       expect(find.byKey(const Key('guide-cue-2')), findsOneWidget);
+      expect(find.byKey(const Key('guide-similar-note')), findsNothing);
       expect(
-          find.text(language == AppLanguage.vi
-              ? 'Minh hoạ với tạ đòn'
-              : 'Shown with a barbell'),
-          findsOneWidget);
+          find.textContaining(
+              language == AppLanguage.vi ? 'tạ đòn' : 'barbell'),
+          findsNothing);
       expect(tester.takeException(), isNull);
     });
   }
@@ -206,26 +255,37 @@ void main() {
     });
   }
 
-  testWidgets('push-up and overhead extension show no clip and no error',
+  testWidgets('push-up and overhead extension now show their clip',
       (tester) async {
     for (final profile in [pushUp, overheadExtension]) {
       await _pump(tester, ExerciseDetailPage(profile: profile));
-      expect(find.byKey(Key('guide-card-${profile.id}')), findsNothing);
-      expect(find.byKey(const Key('guide-cue-0')), findsNothing);
-      expect(find.byKey(const Key('exercise-start')), findsOneWidget);
+      expect(find.byKey(Key('guide-card-${profile.id}')), findsOneWidget);
+      expect(find.byKey(const Key('guide-cue-2')), findsOneWidget);
       expect(tester.takeException(), isNull);
     }
-    expect(player.created, isEmpty);
+    expect(player.created,
+        ['assets/guide/push-up.mp4', 'assets/guide/overhead-extension.mp4']);
+  });
+
+  testWidgets('the guide card works for exercises without an engine yet',
+      (tester) async {
+    for (final id in ['squat', 'situp', 'jumping_jack', 'lunge']) {
+      await _pump(tester, ExerciseGuideCard(exerciseId: id));
+      expect(find.byKey(Key('guide-card-$id')), findsOneWidget);
+      expect(find.byKey(const Key('guide-cue-2')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }
   });
 
   testWidgets('the clip autoplays muted, looping and mixed with other audio',
       (tester) async {
     await _pump(tester, const ExerciseDetailPage(profile: pullUp));
-    expect(player.created, ['assets/guide/wide-grip-pull-up.mp4']);
+    expect(player.created, ['assets/guide/pull-up.mp4']);
     expect(player.calls,
         containsAll(['mix:true', 'loop:true', 'volume:0.0', 'play']));
     expect(find.byKey(const Key('fake-video-view')), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp('wide-grip pull-up')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('pull-up, seen from the front')),
+        findsOneWidget);
 
     await tester.tap(find.byKey(const Key('guide-play-toggle')));
     await tester.pump();
@@ -243,7 +303,7 @@ void main() {
 
     await tester.tap(find.byKey(const Key('guide-play-toggle')));
     await tester.pumpAndSettle();
-    expect(player.created, ['assets/guide/standing-barbell-curl.mp4']);
+    expect(player.created, ['assets/guide/dumbbell-curl.mp4']);
     expect(player.calls, contains('play'));
     expect(find.byTooltip('Pause demo video'), findsOneWidget);
   });
@@ -268,6 +328,21 @@ void main() {
     expect(find.byKey(const Key('guide-play-toggle')), findsNothing);
     expect(find.byKey(const Key('guide-cue-2')), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the Train button sheet (with the plan) shows no guide',
+      (tester) async {
+    await _pump(
+        tester,
+        Scaffold(
+            body: Builder(
+                builder: (context) => TextButton(
+                    onPressed: () => showPlanTodaySheet(context, pushUp),
+                    child: const Text('open')))));
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('guide-card-push_up')), findsNothing);
+    expect(player.created, isEmpty);
   });
 
   testWidgets('the Train sheet shows the guide before Start', (tester) async {

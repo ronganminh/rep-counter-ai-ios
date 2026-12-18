@@ -3,7 +3,11 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rep_counter_app/core/i18n/app_strings.dart';
+import 'package:rep_counter_app/core/i18n/locale_controller.dart';
+import 'package:rep_counter_app/core/config/feature_flags.dart';
 import 'package:rep_counter_app/features/coach/coach_v2.dart';
+import 'package:rep_counter_app/features/legal/legal_page.dart';
 import 'package:rep_counter_app/features/coach/presentation/coach_consent_page.dart';
 import 'package:rep_counter_app/features/coach/presentation/coach_privacy_rows.dart';
 import 'package:rep_counter_app/features/coach/presentation/coach_widgets.dart';
@@ -53,7 +57,7 @@ void main() {
     expect(CoachCost.review, 1);
     expect(CoachCost.chatMessage, 1);
     expect(CoachCost.safetyReply, 0);
-    expect(CoachCost.weekPlan, 2);
+    expect(CoachCost.weekPlan, 1);
     expect(CoachMinimum.pickWorkouts, 3);
     expect(CoachMinimum.weekHistoryDays, 14);
   });
@@ -86,6 +90,12 @@ void main() {
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
       expect(find.text('Turn on AI Coach?'), findsOneWidget);
+      // QA-21: the processor is named and the policy is one tap away.
+      expect(find.textContaining('uses GroqCloud as its AI model provider'),
+          findsOneWidget);
+      expect(find.byKey(const Key('coach-consent-privacy')), findsOneWidget);
+      await tester.dragUntilVisible(find.text('Name or contacts'),
+          find.byKey(const Key('coach-consent')), const Offset(0, -200));
       expect(find.text('Video or photos'), findsOneWidget);
       expect(find.text('Name or contacts'), findsOneWidget);
       await tester.tap(find
@@ -95,6 +105,17 @@ void main() {
       expect(await const CoachConsentStore().given(), agree);
     });
   }
+
+  testWidgets('QA-21: consent links to the Privacy policy', (tester) async {
+    final locale = LocaleController(AppLanguage.en);
+    addTearDown(locale.dispose);
+    await tester.pumpWidget(
+        LocaleScope(controller: locale, child: _app(const CoachConsentPage())));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('coach-consent-privacy')));
+    await tester.pumpAndSettle();
+    expect(find.byType(LegalPage), findsOneWidget);
+  });
 
   testWidgets('consent: guest who stays a guest never sees the consent',
       (tester) async {
@@ -126,16 +147,18 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('AI privacy: coach switch withdraws, body check-in is off',
+  testWidgets('AI privacy: coach switch withdraws, body check-in is hidden',
       (tester) async {
     SharedPreferences.setMockInitialValues({AiCoachV2.consentKey: true});
     await tester.pumpWidget(_app(
         Scaffold(body: CoachPrivacyRows(requireAccount: (_) async => true))));
     await tester.pumpAndSettle();
-    expect(find.text('Body check-in'), findsOneWidget);
-    expect(find.text('LATER'), findsOneWidget);
-    expect(tester.getSemantics(find.byKey(const Key('settings-body-check-in'))),
-        isSemantics(hasEnabledState: true, isEnabled: false));
+    // 2.0 promises nothing: the body check-in row is hidden by default
+    // (ENABLE_BODY_PHOTO off).
+    expect(FeatureFlags.enableBodyPhoto, isFalse);
+    expect(find.text('Body check-in'), findsNothing);
+    expect(find.text('LATER'), findsNothing);
+    expect(find.byKey(const Key('settings-body-check-in')), findsNothing);
     final sw = find.byKey(const Key('settings-ai-coach-switch'));
     expect(tester.widget<Switch>(sw).value, isTrue);
     await tester.tap(sw);

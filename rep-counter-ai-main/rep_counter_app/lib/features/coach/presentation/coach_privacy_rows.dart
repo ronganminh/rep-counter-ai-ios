@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../core/config/feature_flags.dart';
 import '../../../core/i18n/l10n.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_radius.dart';
@@ -63,30 +64,34 @@ class _CoachPrivacyRowsState extends State<CoachPrivacyRows> {
               value: _on ?? false,
               onChanged: _on == null ? null : _set),
         ),
-        Semantics(
-          key: const Key('settings-body-check-in'),
-          enabled: false,
-          child: SettingsRow(
-            icon: LucideIcons.scanFace,
-            title: l.ptBodyRow,
-            subtitle: l.ptBodyRowSub,
-            trailing: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: AppColors.surface2,
-                borderRadius: BorderRadius.circular(AppRadius.r6),
+        // Not shown or promised in 2.0 (ENABLE_BODY_PHOTO, default off).
+        if (FeatureFlags.enableBodyPhoto) ...[
+          Semantics(
+            key: const Key('settings-body-check-in'),
+            enabled: false,
+            child: SettingsRow(
+              icon: LucideIcons.scanFace,
+              title: l.ptBodyRow,
+              subtitle: l.ptBodyRowSub,
+              trailing: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: AppColors.surface2,
+                  borderRadius: BorderRadius.circular(AppRadius.r6),
+                ),
+                child: Text(l.ptBodyBeta,
+                    style: AppTypography.caption12.copyWith(
+                        color: AppColors.text2, fontWeight: FontWeight.w700)),
               ),
-              child: Text(l.ptBodyBeta,
-                  style: AppTypography.caption12.copyWith(
-                      color: AppColors.text2, fontWeight: FontWeight.w700)),
             ),
           ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-          child: Text(l.ptBodyRowNote,
-              style: AppTypography.caption12.copyWith(color: AppColors.text2)),
-        ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            child: Text(l.ptBodyRowNote,
+                style:
+                    AppTypography.caption12.copyWith(color: AppColors.text2)),
+          ),
+        ],
       ],
     );
   }

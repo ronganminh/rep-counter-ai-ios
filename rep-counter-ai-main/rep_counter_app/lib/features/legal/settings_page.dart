@@ -9,6 +9,8 @@ import '../ai/presentation/ai_consent.dart';
 import '../coach/coach_v2.dart';
 import '../coach/presentation/coach_privacy_rows.dart';
 import '../history/export/export_data_sheet.dart';
+import '../onboarding/application/activation_timer.dart';
+import '../onboarding/presentation/activation_timer_row.dart';
 import '../achievements/achievement_service.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/i18n/app_strings.dart';
@@ -167,6 +169,7 @@ class _SettingsPageState extends State<SettingsPage> {
       await WorkoutHistoryStore().clear();
       await const CalibrationStore().clearAll();
       await AchievementService.clearAll();
+      await ActivationTimer.clear();
       if (!mounted) return;
       setState(() {
         _count = _loadCount();
@@ -198,7 +201,10 @@ class _SettingsPageState extends State<SettingsPage> {
       return;
     }
     try {
-      if (scope != DeleteScope.account) await WorkoutHistoryStore().clear();
+      if (scope != DeleteScope.account) {
+        await WorkoutHistoryStore().clear();
+        await ActivationTimer.clear();
+      }
     } catch (_) {
       if (mounted) {
         AppToast.show(context, l.legacySettingsPageCouldNotDeleteData,
@@ -385,6 +391,8 @@ class _SettingsPageState extends State<SettingsPage> {
               icon: LucideIcons.info,
               title: s.versionLabel,
               trailing: AppVersionText(style: TextStyle(color: p.text2))),
+          // ON-01 A: diag / SHOW_ACTIVATION_TIMER only; on-device timings.
+          if (ActivationTimer.visible) const ActivationTimerRow(),
           SettingsRow(
               key: const Key('settings-website'),
               icon: LucideIcons.globe,
@@ -401,7 +409,7 @@ class _SettingsPageState extends State<SettingsPage> {
               key: const Key('settings-demo-videos'),
               icon: LucideIcons.film,
               title: context.l10n.settingsDemoVideosTitle,
-              subtitle: 'workout-free-videos · ${ExerciseGuideClip.license}',
+              subtitle: ExerciseGuideClip.license,
               onTap: () => showDialog<void>(
                   context: context,
                   builder: (context) => AlertDialog(
@@ -409,11 +417,11 @@ class _SettingsPageState extends State<SettingsPage> {
                         content: SingleChildScrollView(
                             child: Text(
                                 '${context.l10n.settingsDemoVideosBody}\n\n'
-                                '${ExerciseGuideClip.source}')),
+                                '${ExerciseGuideClip.licenseUrl}')),
                         actions: [
                           TextButton(
                               onPressed: () =>
-                                  AppLinks.open(ExerciseGuideClip.source),
+                                  AppLinks.open(ExerciseGuideClip.licenseUrl),
                               child: Text(context.l10n.settingsDemoVideosOpen)),
                           TextButton(
                               onPressed: () => Navigator.pop(context),
