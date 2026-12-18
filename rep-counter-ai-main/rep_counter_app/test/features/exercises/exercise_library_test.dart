@@ -108,6 +108,10 @@ void main() {
             of: find.byKey(const Key('exercise-workouts')),
             matching: find.text('2')),
         findsOneWidget);
+    // The push-up demo clip (plan 11 PR A) sits above Start.
+    await tester.scrollUntilVisible(
+        find.byKey(const Key('exercise-start')), 200,
+        scrollable: find.byType(Scrollable).first);
     await tester.tap(find.byKey(const Key('exercise-start')));
     await tester.pumpAndSettle();
     expect(

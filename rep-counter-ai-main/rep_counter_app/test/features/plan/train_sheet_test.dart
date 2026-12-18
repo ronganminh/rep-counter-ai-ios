@@ -139,7 +139,10 @@ void main() {
         .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('train-today-plan')), findsNothing);
-    await tester.tapAt(const Offset(10, 10));
+    // The exercise sheet shows the push-up demo clip (plan 11 PR A) and can
+    // fill the screen, so close it with the navigator, not the barrier.
+    expect(find.byKey(const Key('guide-card-push_up')), findsOneWidget);
+    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
     await tester.pumpAndSettle();
     await tester.tap(find.text('train'));
     await tester

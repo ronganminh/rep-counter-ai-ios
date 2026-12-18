@@ -1,0 +1,152 @@
+{
+  "note": "Movement demo clips (plan 07 PR A). Edited by hand (pexels_id, slug, window, crop, crf) and by tool/fetch_guide_clips.py (in, out, speed, seconds, files). in/out are seconds in the original Pexels file; window limits --auto to one shot of a video with several.",
+  "clips": [
+    {
+      "app_id": "push_up",
+      "pexels_id": 4367576,
+      "slug": "push-up",
+      "window": null,
+      "in": 8.067,
+      "out": 14.6,
+      "speed": 1.0,
+      "seconds": 6.53,
+      "files": {
+        "video_bytes": 622663,
+        "video_sha256": "3763988ef7e3928dcf38a6476aa5253f466b5e9cdc7dbbe04981f0aaafebe767",
+        "poster_bytes": 13219,
+        "poster_sha256": "b563d0da1061cab2900afd02895c539dd28ed62bc816f2e588c99c5b39c51a71"
+      }
+    },
+    {
+      "app_id": "curl",
+      "pexels_id": 34957899,
+      "slug": "dumbbell-curl",
+      "window": [
+        0.5,
+        20.0
+      ],
+      "in": 2.033,
+      "out": 4.767,
+      "speed": 1.61,
+      "seconds": 4.4,
+      "files": {
+        "video_bytes": 838788,
+        "video_sha256": "eb0aff53e6fa2635ff7312308cd740af872d33a5af3cc205cea6c63ba442cd07",
+        "poster_bytes": 42313,
+        "poster_sha256": "2f1301c4075a7786a92382e46a9a5f9bc2e4bcb93378059549dce12a7c8a20ec"
+      },
+      "crop": {
+        "x": 0.0,
+        "y": 0.1,
+        "w": 1.0,
+        "h": 0.46
+      },
+      "crf": 28
+    },
+    {
+      "app_id": "pull_up",
+      "pexels_id": 10092608,
+      "slug": "pull-up",
+      "window": null,
+      "in": 29.35,
+      "out": 31.1,
+      "seconds": 4.47,
+      "files": {
+        "video_bytes": 845536,
+        "video_sha256": "0b1602354a6a6c6f6924584d91a12e36a97f61762c5ec90b17f3cc28799d65cf",
+        "poster_bytes": 28770,
+        "poster_sha256": "33037455e534178ed53b5202ffac83f48f8b61f46c7efd559a802bff865fc8ab"
+      },
+      "crop": {
+        "x": 0.05,
+        "y": 0.02,
+        "w": 0.9,
+        "h": 0.6
+      },
+      "speed": 2.51
+    },
+    {
+      "app_id": "overhead_extension",
+      "pexels_id": 6286166,
+      "slug": "overhead-extension",
+      "window": null,
+      "in": 6.067,
+      "out": 10.133,
+      "speed": 1.08,
+      "seconds": 4.4,
+      "files": {
+        "video_bytes": 362877,
+        "video_sha256": "6ba2812f7a891545e804a8528ae5d920c7faf02f3f3039fda22f108f94e8001d",
+        "poster_bytes": 17991,
+        "poster_sha256": "28d99a661a7884ab39c79d8c1c4b86784d78e9a4ac4cc5573d70b83a33e39dce"
+      }
+    },
+    {
+      "app_id": "squat",
+      "pexels_id": 8837118,
+      "slug": "squat",
+      "window": null,
+      "in": 6.2,
+      "out": 13.6,
+      "speed": 1.0,
+      "seconds": 7.4,
+      "files": {
+        "video_bytes": 715347,
+        "video_sha256": "afc41a8d11dec2fc06d0f320646c2d94a099fee8a2700f99830ddb1d207a0951",
+        "poster_bytes": 21332,
+        "poster_sha256": "ba22dd3b9687b369e17c3dd6c18e128ac4f2d0c497eb7279b05480d237791042"
+      }
+    },
+    {
+      "app_id": "situp",
+      "pexels_id": 8026878,
+      "slug": "sit-up",
+      "window": [
+        0.0,
+        11.5
+      ],
+      "in": 5.333,
+      "out": 8.133,
+      "speed": 1.57,
+      "seconds": 4.37,
+      "files": {
+        "video_bytes": 547884,
+        "video_sha256": "1821e77b35e8096b9d1668e9fbe39012e75c54be786cf968fae9e4c82fd43f47",
+        "poster_bytes": 29174,
+        "poster_sha256": "64189e32c2ed88acfcf58739b4ad6dd2336621028f623adaa770c1af3b76d756"
+      }
+    },
+    {
+      "app_id": "jumping_jack",
+      "pexels_id": 5025960,
+      "slug": "jumping-jack",
+      "window": null,
+      "in": 14.267,
+      "out": 16.4,
+      "speed": 2.06,
+      "seconds": 4.33,
+      "files": {
+        "video_bytes": 772494,
+        "video_sha256": "7b6ac516e4539ec9dd99189095fad56326d71909a5c77a5538fad4f74735fe56",
+        "poster_bytes": 31796,
+        "poster_sha256": "b0f2f5aec493218565eeeed80cdf0ec5f892b278c053264de1c3bd124f9332a6"
+      }
+    },
+    {
+      "app_id": "lunge",
+      "pexels_id": 8233047,
+      "slug": "lunge",
+      "window": null,
+      "in": 8.0,
+      "out": 15.8,
+      "speed": 1.0,
+      "seconds": 7.77,
+      "files": {
+        "video_bytes": 845601,
+        "video_sha256": "1b775d2225aed7cf673209f4f5ee43511bab68e832c78fc3ee33930fb878ba26",
+        "poster_bytes": 16164,
+        "poster_sha256": "eb76faa17d9c2a6e8e8f11c1fe66dfad2f050ef3a6581eadb520eee4f34af686"
+      }
+    }
+  ]
+}
