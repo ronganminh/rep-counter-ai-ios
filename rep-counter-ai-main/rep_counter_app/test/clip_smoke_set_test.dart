@@ -45,8 +45,15 @@ void main() {
         case 'owner_recording':
           expect(c['loops'], 1);
           expect(c['counted_by'], startsWith('eye'));
-          expect(c['human_reviewed'], isFalse,
+          // `human_reviewed` may only be true once a named person has
+          // checked the count (IMG_0967: PM, 2026-12-18, see
+          // docs/qa/GROUND_TRUTH_v2.md).
+          expect(c['human_reviewed'], c['reviewed_by'] != null,
               reason: 'flip only after a person checks the count');
+          if (c['human_reviewed'] == true) {
+            expect(c['reviewed_by'], isNotEmpty, reason: entry.key);
+            expect(c['review_evidence'], isNotEmpty, reason: entry.key);
+          }
           expect(c['url'], contains(c['drive_id']));
           expect(c['transcode'], {'fps': 5, 'width': 720, 'height': 1280});
           final duration = c['duration_ms'] as int;
