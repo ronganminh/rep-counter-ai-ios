@@ -7,6 +7,7 @@ import '../../../theme/app_radius.dart';
 import '../../../theme/app_typography.dart';
 import '../../../widgets/app_button.dart';
 import '../../auth/presentation/auth_gate_page.dart';
+import '../../legal/legal_page.dart';
 import '../coach_v2.dart';
 import 'coach_widgets.dart';
 
@@ -89,9 +90,22 @@ class CoachConsentPage extends StatelessWidget {
                     child: Text(l.ptConsentTitle,
                         style: AppTypography.title22.copyWith(fontSize: 26))),
                 const SizedBox(height: 10),
-                Text(l.ptConsentBody,
+                Text(l.ptConsentBodyProvider,
                     style: AppTypography.body16
                         .copyWith(color: AppColors.textMuted)),
+                // QA-21: the policy that names the processor, one tap away.
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    key: const Key('coach-consent-privacy'),
+                    style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                    onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                            builder: (_) =>
+                                const LegalPage(kind: LegalKind.privacy))),
+                    child: Text(l.privacyPolicy),
+                  ),
+                ),
                 const SizedBox(height: 16),
                 list(l.ptSent, [l.ptSent1, l.ptSent2, l.ptSent3], true),
                 const SizedBox(height: 12),

@@ -71,6 +71,7 @@ void main() {
         'ENABLE_AI_COACH_V2',
         'ENABLE_BILLING',
         'ENABLE_PUSH',
+        'ENABLE_CURL_CAMERA',
         'SUPABASE_URL',
         'SUPABASE_ANON_KEY',
         'SUPABASE_REDIRECT_URL',
@@ -114,6 +115,8 @@ void main() {
       }
       expect(d['ENABLE_BILLING'], 'false');
       expect(d['ENABLE_PUSH'], 'false');
+      // L-D58: staging can test the curl camera; store builds leave it off.
+      expect(d['ENABLE_CURL_CAMERA'], 'true');
     });
 
     test('the real staging file is git-ignored, the example is not', () {

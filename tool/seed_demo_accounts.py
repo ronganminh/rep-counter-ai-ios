@@ -70,7 +70,6 @@ TEMPLATES = [
          "tracking": "camera"},
     ]},
     {"id": "full_body_b", "name": "Full Body B", "targets": [
-        {"exercise_id": "pull_up", "sets": 3, "reps": 3, "tracking": "camera"},
         {"exercise_id": "push_up", "sets": 2, "reps": 6, "tracking": "camera"},
         {"exercise_id": "curl", "sets": 2, "reps": 10, "tracking": "camera"},
     ]},
@@ -79,7 +78,6 @@ TEMPLATES = [
          "tracking": "camera"},
         {"exercise_id": "overhead_extension", "sets": 3, "reps": 10,
          "tracking": "camera"},
-        {"exercise_id": "pull_up", "sets": 2, "reps": 3, "tracking": "camera"},
     ]},
 ]
 

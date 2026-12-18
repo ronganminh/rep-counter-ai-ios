@@ -122,6 +122,35 @@ Select build **1.0.0 (6)** after it finishes processing in TestFlight.
 
 ---
 
+## 3b. Version 2.0.0 — What's New in This Version (4000)
+
+Paste the same text as the Play release notes (`PLAY_STORE_V2_UPDATE.md` §2). Fill
+English (U.S.) and Vietnamese if both localizations are active. Select build **2.0.0 (20)**.
+
+### English (U.S.)
+```
+Version 2.0
+- Optional account: sign in with Apple, Google or email to sync your workouts across devices. You can still train without one.
+- My plan: a weekly plan with friendly reminders for the sessions you schedule.
+- AI Coach (opt-in, needs an account): a daily pick, short workout reviews and a next-week suggestion, with free weekly AI credits.
+- Log any exercise by hand, alongside camera-counted push-ups.
+- XP and levels for your training.
+```
+
+### Vietnamese
+```
+Phiên bản 2.0
+- Tài khoản tuỳ chọn: đăng nhập bằng Apple, Google hoặc email để đồng bộ buổi tập giữa các máy. Không có tài khoản vẫn tập được.
+- Kế hoạch: lịch tập theo tuần, kèm lời nhắc thân mật cho các buổi bạn đã lên lịch.
+- HLV AI (tuỳ chọn, cần tài khoản): gợi ý mỗi ngày, nhận xét ngắn sau buổi tập và gợi ý tuần sau, có lượt AI miễn phí mỗi tuần.
+- Ghi lại mọi bài tập bằng tay, bên cạnh hít đất do camera đếm.
+- XP và cấp cho quá trình tập.
+```
+
+> Push-ups only: dumbbell curl is behind `ENABLE_CURL_CAMERA` in 2.0 (DN-2, L-D58). VI needs native review (D-41).
+
+---
+
 ## 4. Screenshots (iPhone 6.7" — 1290 x 2796)
 
 Folder: `store_listing/assets/screenshots/app-store/`

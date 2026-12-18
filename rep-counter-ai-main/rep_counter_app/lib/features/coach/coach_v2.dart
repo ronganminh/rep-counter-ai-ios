@@ -29,8 +29,9 @@ abstract final class CoachCost {
   /// Pain / injury safety reply (D-34).
   static const safetyReply = 0;
 
-  /// Next-week suggestion in My plan.
-  static const weekPlan = 2;
+  /// Next-week suggestion in My plan. The server charges 1 (L-D45 (3));
+  /// QA-22 / DN-3 = B.
+  static const weekPlan = 1;
 }
 
 /// D-32 minimum data before the coach is asked.

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../camera_page.dart';
+import '../../../core/config/feature_flags.dart';
 import '../../../core/i18n/locale_controller.dart';
 import '../../../exercise.dart';
 import '../../../theme/app_colors.dart';
@@ -12,12 +13,25 @@ import '../../../widgets/tap_target.dart';
 import '../domain/workout_mode.dart';
 import '../domain/workout_personal_records.dart';
 import 'exercise_icon.dart';
+import 'manual_log_page.dart';
 import '../../../core/i18n/l10n.dart';
 
 typedef TimedBestLoader = Future<int?> Function(
   String exerciseId,
   int durationSeconds,
 );
+
+/// The workout screen a free workout opens (LIB-01): the camera for an
+/// exercise in [FeatureFlags.cameraExerciseIds], otherwise the manual log.
+Widget freeWorkoutPage(ExerciseProfile profile, WorkoutStartConfig config) =>
+    FeatureFlags.usesCamera(profile.id)
+        ? CameraPage(
+            profile: profile,
+            targetReps: config.targetReps,
+            timedChallenge: config.timedChallenge,
+            challengeBestReps: config.previousBestReps,
+          )
+        : ManualLogPage(profile: profile);
 
 class GoalSetupPage extends StatelessWidget {
   const GoalSetupPage({super.key, required this.profile});
@@ -34,12 +48,7 @@ class GoalSetupPage extends StatelessWidget {
               profile: profile,
               onStart: (config) => Navigator.of(context).pushReplacement(
                 MaterialPageRoute(
-                  builder: (_) => CameraPage(
-                    profile: profile,
-                    targetReps: config.targetReps,
-                    timedChallenge: config.timedChallenge,
-                    challengeBestReps: config.previousBestReps,
-                  ),
+                  builder: (_) => freeWorkoutPage(profile, config),
                 ),
               ),
             ),
