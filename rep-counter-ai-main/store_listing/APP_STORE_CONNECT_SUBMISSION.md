@@ -147,7 +147,7 @@ Phiên bản 2.0
 - XP và cấp cho quá trình tập.
 ```
 
-> Push-ups only: dumbbell curl is behind `ENABLE_CURL_CAMERA` in 2.0 (DN-2, L-D58). VI needs native review (D-41).
+> Push-ups only: dumbbell curl is behind `ENABLE_CURL_CAMERA` in 2.0 (DN-2, L-D59). VI needs native review (D-41).
 
 ---
 

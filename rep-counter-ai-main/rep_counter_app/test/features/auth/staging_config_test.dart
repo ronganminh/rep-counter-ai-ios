@@ -115,7 +115,7 @@ void main() {
       }
       expect(d['ENABLE_BILLING'], 'false');
       expect(d['ENABLE_PUSH'], 'false');
-      // L-D58: staging can test the curl camera; store builds leave it off.
+      // L-D59: staging can test the curl camera; store builds leave it off.
       expect(d['ENABLE_CURL_CAMERA'], 'true');
     });
 

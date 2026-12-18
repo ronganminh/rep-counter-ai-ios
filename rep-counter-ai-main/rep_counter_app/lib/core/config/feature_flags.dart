@@ -47,7 +47,7 @@ class FeatureFlags {
   static bool get enablePullUp =>
       const bool.fromEnvironment('ENABLE_PULL_UP') || appFlavor == 'diag';
 
-  /// Cuốn tạ đơn đếm bằng camera: tắt mặc định ở 2.0 (DN-2, L-D58) vì video
+  /// Cuốn tạ đơn đếm bằng camera: tắt mặc định ở 2.0 (DN-2, L-D59) vì video
   /// thật của owner mới đạt 61/65 (93,8%) với 2 rep thừa, dưới tiêu chí
   /// ≥ 95% và 0 rep thừa. Code đếm giữ nguyên; bật bằng
   /// `--dart-define=ENABLE_CURL_CAMERA=true` (staging) để test. Khi tắt, curl
