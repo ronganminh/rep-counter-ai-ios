@@ -34,7 +34,18 @@ void main() {
     expect(ios, contains("needs.changes.outputs.engine == 'true'"));
     expect(ios, contains("'needs-ios-replay'"));
     expect(ios, contains('schedule:'));
-    expect(ios, contains('types: [opened, synchronize, reopened, labeled]'));
+    // Fail-safe: a broken path check runs the replay instead of skipping it.
+    expect(ios, contains("needs.changes.result != 'success'"));
+  });
+
+  test('a label never creates skipped runs of the required checks', () {
+    final ios = wf('ios-ci.yml');
+    expect(triggers(ios), isNot(contains('labeled')));
+    expect(ios, isNot(contains("github.event.action != 'labeled'")));
+    final label = wf('ios-replay-label.yml');
+    expect(triggers(label), contains('types: [labeled]'));
+    expect(label, contains("github.event.label.name == 'needs-ios-replay'"));
+    expect(label, contains('actions/workflows/ios-ci.yml/dispatches'));
   });
 
   test('the full smoke set never runs on a PR', () {
