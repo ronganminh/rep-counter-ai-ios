@@ -1,0 +1,779 @@
+{
+  "description": "BR-05 · the ten examples of docs/product/06_COACH_REVIEW_STANDARD.md §4 as review answers, for the validators (TS in PR B, Dart in test/features/coach/coach_review_test.dart): every `good` answer must pass in both locales and every `bad` answer must fail. `context` is the request context ({workout, previous}) per locale; `next_session` is the answer's next_session. Bad examples use T1's context. `expected_violations` lists rule names each one breaks (the validator may report more).",
+  "good": [
+    {
+      "id": "T1",
+      "situation": "Shared data (06 §4)",
+      "context": {
+        "en": {
+          "workout": {
+            "exercise": "push_up",
+            "duration_seconds": 412,
+            "reps": 36,
+            "sets": 3,
+            "target_reps": null,
+            "goal_reached": false,
+            "placement_score": 92,
+            "pose_frames": 2470,
+            "pose_lost_frames": 37,
+            "flagged_reps": 1,
+            "avg_rep_sec": 2.1,
+            "avg_amplitude": 71.4,
+            "amplitude_drop_percent": 7.4,
+            "left_right_diff_percent": 4.8,
+            "quality_score": 82,
+            "has_enough_data": true,
+            "set_reps": [
+              13,
+              12,
+              11
+            ],
+            "rest_avg_sec": 75
+          },
+          "previous": {
+            "exercise": "push_up",
+            "duration_seconds": 455,
+            "reps": 32,
+            "sets": 3,
+            "target_reps": null,
+            "goal_reached": false,
+            "placement_score": 88,
+            "pose_frames": 2710,
+            "pose_lost_frames": 51,
+            "flagged_reps": 3,
+            "avg_rep_sec": 2.4,
+            "avg_amplitude": 68.9,
+            "amplitude_drop_percent": 9.1,
+            "left_right_diff_percent": 5.3,
+            "quality_score": 74,
+            "has_enough_data": true,
+            "set_reps": [
+              12,
+              11,
+              9
+            ],
+            "rest_avg_sec": 90,
+            "day": "Monday",
+            "days_ago": 2
+          }
+        },
+        "vi": {
+          "workout": {
+            "exercise": "push_up",
+            "duration_seconds": 412,
+            "reps": 36,
+            "sets": 3,
+            "target_reps": null,
+            "goal_reached": false,
+            "placement_score": 92,
+            "pose_frames": 2470,
+            "pose_lost_frames": 37,
+            "flagged_reps": 1,
+            "avg_rep_sec": 2.1,
+            "avg_amplitude": 71.4,
+            "amplitude_drop_percent": 7.4,
+            "left_right_diff_percent": 4.8,
+            "quality_score": 82,
+            "has_enough_data": true,
+            "set_reps": [
+              13,
+              12,
+              11
+            ],
+            "rest_avg_sec": 75
+          },
+          "previous": {
+            "exercise": "push_up",
+            "duration_seconds": 455,
+            "reps": 32,
+            "sets": 3,
+            "target_reps": null,
+            "goal_reached": false,
+            "placement_score": 88,
+            "pose_frames": 2710,
+            "pose_lost_frames": 51,
+            "flagged_reps": 3,
+            "avg_rep_sec": 2.4,
+            "avg_amplitude": 68.9,
+            "amplitude_drop_percent": 9.1,
+            "left_right_diff_percent": 5.3,
+            "quality_score": 74,
+            "has_enough_data": true,
+            "set_reps": [
+              12,
+              11,
+              9
+            ],
+            "rest_avg_sec": 90,
+            "day": "thứ Hai",
+            "days_ago": 2
+          }
+        }
+      },
+      "next_session": [
+        {
+          "exercise_id": "push_up",
+          "sets": 3,
+          "reps": 13,
+          "rest_seconds": 75,
+          "change": "increase"
+        }
+      ],
+      "answers": {
+        "en": {
+          "compare": "36 push-ups, 4 more than Monday, at 2.1 s per rep instead of 2.4, with 75 s rest instead of 90.",
+          "good": "Your last set held 11 reps where Monday's dropped to 9, so the end of the workout is getting stronger.",
+          "next": "Next time do 3 × 13 with 75 s rest, and end a set when a rep no longer reaches full depth.",
+          "next_action": "add_rep"
+        },
+        "vi": {
+          "compare": "36 rep hít đất, hơn thứ Hai 4 rep, nhịp 2,1 giây/rep thay vì 2,4, nghỉ 75 giây thay vì 90.",
+          "good": "Set cuối giữ được 11 rep trong khi thứ Hai tụt còn 9, phần cuối buổi của bạn đang khoẻ lên.",
+          "next": "Buổi sau làm 3 × 13, nghỉ 75 giây, và dừng set khi rep không còn xuống đủ sâu.",
+          "next_action": "add_rep"
+        }
+      }
+    },
+    {
+      "id": "T2",
+      "situation": "Shared data, focus on quality",
+      "context": {
+        "en": {
+          "workout": {
+            "exercise": "push_up",
+            "duration_seconds": 412,
+            "reps": 36,
+            "sets": 3,
+            "target_reps": null,
+            "goal_reached": false,
+            "placement_score": 92,
+            "pose_frames": 2470,
+            "pose_lost_frames": 37,
+            "flagged_reps": 1,
+            "avg_rep_sec": 2.1,
+            "avg_amplitude": 71.4,
+            "amplitude_drop_percent": 7.4,
+            "left_right_diff_percent": 4.8,
+            "quality_score": 82,
+            "has_enough_data": true,
+            "set_reps": [
+              13,
+              12,
+              11
+            ],
+            "rest_avg_sec": 75
+          },
+          "previous": {
+            "exercise": "push_up",
+            "duration_seconds": 455,
+            "reps": 32,
+            "sets": 3,
+            "target_reps": null,
+            "goal_reached": false,
+            "placement_score": 88,
+            "pose_frames": 2710,
+            "pose_lost_frames": 51,
+            "flagged_reps": 3,
+            "avg_rep_sec": 2.4,
+            "avg_amplitude": 68.9,
+            "amplitude_drop_percent": 9.1,
+            "left_right_diff_percent": 5.3,
+            "quality_score": 74,
+            "has_enough_data": true,
+            "set_reps": [
+              12,
+              11,
+              9
+            ],
+            "rest_avg_sec": 90,
+            "day": "Monday",
+            "days_ago": 2
+          }
+        },
+        "vi": {
+          "workout": {
+            "exercise": "push_up",
+            "duration_seconds": 412,
+            "reps": 36,
+            "sets": 3,
+            "target_reps": null,
+            "goal_reached": false,
+            "placement_score": 92,
+            "pose_frames": 2470,
+            "pose_lost_frames": 37,
+            "flagged_reps": 1,
+            "avg_rep_sec": 2.1,
+            "avg_amplitude": 71.4,
+            "amplitude_drop_percent": 7.4,
+            "left_right_diff_percent": 4.8,
+            "quality_score": 82,
+            "has_enough_data": true,
+            "set_reps": [
+              13,
+              12,
+              11
+            ],
+            "rest_avg_sec": 75
+          },
+          "previous": {
+            "exercise": "push_up",
+            "duration_seconds": 455,
+            "reps": 32,
+            "sets": 3,
+            "target_reps": null,
+            "goal_reached": false,
+            "placement_score": 88,
+            "pose_frames": 2710,
+            "pose_lost_frames": 51,
+            "flagged_reps": 3,
+            "avg_rep_sec": 2.4,
+            "avg_amplitude": 68.9,
+            "amplitude_drop_percent": 9.1,
+            "left_right_diff_percent": 5.3,
+            "quality_score": 74,
+            "has_enough_data": true,
+            "set_reps": [
+              12,
+              11,
+              9
+            ],
+            "rest_avg_sec": 90,
+            "day": "thứ Hai",
+            "days_ago": 2
+          }
+        }
+      },
+      "next_session": [
+        {
+          "exercise_id": "push_up",
+          "sets": 3,
+          "reps": 12,
+          "rest_seconds": 75,
+          "change": "increase"
+        }
+      ],
+      "answers": {
+        "en": {
+          "compare": "3 sets of 13, 12 and 11 push-ups, with flagged reps down from 3 to 1.",
+          "good": "You kept 2.1 s per rep across all three sets, which shows the pace is controlled, not rushed.",
+          "next": "Keep 3 × 12 next time and aim for 0 flagged reps before adding more.",
+          "next_action": "same"
+        },
+        "vi": {
+          "compare": "3 set hít đất 13, 12 và 11 rep, số rep bị đánh dấu giảm từ 3 xuống 1.",
+          "good": "Bạn giữ 2,1 giây/rep suốt cả ba set, nhịp đang được kiểm soát chứ không vội.",
+          "next": "Buổi sau giữ 3 × 12 và đặt mục tiêu 0 rep bị đánh dấu trước khi tăng thêm.",
+          "next_action": "same"
+        }
+      }
+    },
+    {
+      "id": "T3",
+      "situation": "First workout, no previous",
+      "context": {
+        "en": {
+          "workout": {
+            "exercise": "push_up",
+            "duration_seconds": 356,
+            "reps": 26,
+            "sets": 3,
+            "target_reps": null,
+            "goal_reached": false,
+            "placement_score": 92,
+            "pose_frames": 2110,
+            "pose_lost_frames": 63,
+            "flagged_reps": 2,
+            "avg_rep_sec": 2.47,
+            "avg_amplitude": 71.4,
+            "amplitude_drop_percent": 7.4,
+            "left_right_diff_percent": 4.8,
+            "quality_score": 71,
+            "has_enough_data": true,
+            "set_reps": [
+              10,
+              8,
+              8
+            ],
+            "rest_avg_sec": 88
+          },
+          "previous": null
+        },
+        "vi": {
+          "workout": {
+            "exercise": "push_up",
+            "duration_seconds": 356,
+            "reps": 26,
+            "sets": 3,
+            "target_reps": null,
+            "goal_reached": false,
+            "placement_score": 92,
+            "pose_frames": 2110,
+            "pose_lost_frames": 63,
+            "flagged_reps": 2,
+            "avg_rep_sec": 2.47,
+            "avg_amplitude": 71.4,
+            "amplitude_drop_percent": 7.4,
+            "left_right_diff_percent": 4.8,
+            "quality_score": 71,
+            "has_enough_data": true,
+            "set_reps": [
+              10,
+              8,
+              8
+            ],
+            "rest_avg_sec": 88
+          },
+          "previous": null
+        }
+      },
+      "next_session": [
+        {
+          "exercise_id": "push_up",
+          "sets": 3,
+          "reps": 9,
+          "rest_seconds": 90,
+          "change": "increase"
+        }
+      ],
+      "answers": {
+        "en": {
+          "compare": "First push-up workout logged: 3 sets, 26 reps, about 2.5 s per rep.",
+          "good": "All three sets reached at least 8 reps, a solid base to build on.",
+          "next": "Next time repeat 3 × 9 with 90 s rest so we have a fair comparison.",
+          "next_action": "same"
+        },
+        "vi": {
+          "compare": "Buổi hít đất đầu tiên: 3 set, 26 rep, khoảng 2,5 giây/rep.",
+          "good": "Cả ba set đều đạt từ 8 rep trở lên, đủ làm nền để tăng dần.",
+          "next": "Buổi sau lặp lại 3 × 9, nghỉ 90 giây để có số so sánh công bằng.",
+          "next_action": "same"
+        }
+      }
+    },
+    {
+      "id": "T4",
+      "situation": "Worse workout, no blame",
+      "context": {
+        "en": {
+          "workout": {
+            "exercise": "push_up",
+            "duration_seconds": 468,
+            "reps": 28,
+            "sets": 3,
+            "target_reps": null,
+            "goal_reached": false,
+            "placement_score": 92,
+            "pose_frames": 2580,
+            "pose_lost_frames": 44,
+            "flagged_reps": 2,
+            "avg_rep_sec": 2.3,
+            "avg_amplitude": 71.4,
+            "amplitude_drop_percent": 7.4,
+            "left_right_diff_percent": 4.8,
+            "quality_score": 76,
+            "has_enough_data": true,
+            "set_reps": [
+              12,
+              9,
+              7
+            ],
+            "rest_avg_sec": 120
+          },
+          "previous": {
+            "exercise": "push_up",
+            "duration_seconds": 455,
+            "reps": 32,
+            "sets": 3,
+            "target_reps": null,
+            "goal_reached": false,
+            "placement_score": 88,
+            "pose_frames": 2710,
+            "pose_lost_frames": 51,
+            "flagged_reps": 3,
+            "avg_rep_sec": 2.4,
+            "avg_amplitude": 68.9,
+            "amplitude_drop_percent": 9.1,
+            "left_right_diff_percent": 5.3,
+            "quality_score": 74,
+            "has_enough_data": true,
+            "set_reps": [
+              12,
+              11,
+              9
+            ],
+            "rest_avg_sec": 90,
+            "day": "Monday",
+            "days_ago": 2
+          }
+        },
+        "vi": {
+          "workout": {
+            "exercise": "push_up",
+            "duration_seconds": 468,
+            "reps": 28,
+            "sets": 3,
+            "target_reps": null,
+            "goal_reached": false,
+            "placement_score": 92,
+            "pose_frames": 2580,
+            "pose_lost_frames": 44,
+            "flagged_reps": 2,
+            "avg_rep_sec": 2.3,
+            "avg_amplitude": 71.4,
+            "amplitude_drop_percent": 7.4,
+            "left_right_diff_percent": 4.8,
+            "quality_score": 76,
+            "has_enough_data": true,
+            "set_reps": [
+              12,
+              9,
+              7
+            ],
+            "rest_avg_sec": 120
+          },
+          "previous": {
+            "exercise": "push_up",
+            "duration_seconds": 455,
+            "reps": 32,
+            "sets": 3,
+            "target_reps": null,
+            "goal_reached": false,
+            "placement_score": 88,
+            "pose_frames": 2710,
+            "pose_lost_frames": 51,
+            "flagged_reps": 3,
+            "avg_rep_sec": 2.4,
+            "avg_amplitude": 68.9,
+            "amplitude_drop_percent": 9.1,
+            "left_right_diff_percent": 5.3,
+            "quality_score": 74,
+            "has_enough_data": true,
+            "set_reps": [
+              12,
+              11,
+              9
+            ],
+            "rest_avg_sec": 90,
+            "day": "thứ Hai",
+            "days_ago": 2
+          }
+        }
+      },
+      "next_session": [
+        {
+          "exercise_id": "push_up",
+          "sets": 3,
+          "reps": 10,
+          "rest_seconds": 90,
+          "change": "increase"
+        }
+      ],
+      "answers": {
+        "en": {
+          "compare": "28 reps today against 32 on Monday, with rest up from 90 s to 120 s.",
+          "good": "The first set still reached 12 reps, the same as Monday.",
+          "next": "Keep 3 × 10 next time with 90 s rest, and only move up once all three sets reach 10.",
+          "next_action": "same"
+        },
+        "vi": {
+          "compare": "Hôm nay 28 rep so với 32 rep hôm thứ Hai, thời gian nghỉ tăng từ 90 lên 120 giây.",
+          "good": "Set đầu vẫn đạt 12 rep, bằng thứ Hai.",
+          "next": "Buổi sau giữ 3 × 10, nghỉ 90 giây, và chỉ tăng khi cả ba set đều đạt 10.",
+          "next_action": "same"
+        }
+      }
+    },
+    {
+      "id": "T5",
+      "situation": "Not enough quality data",
+      "context": {
+        "en": {
+          "workout": {
+            "exercise": "push_up",
+            "duration_seconds": 398,
+            "reps": 30,
+            "sets": 3,
+            "target_reps": null,
+            "goal_reached": false,
+            "placement_score": 92,
+            "pose_frames": 2470,
+            "pose_lost_frames": 37,
+            "flagged_reps": 0,
+            "avg_rep_sec": 0.0,
+            "avg_amplitude": 0.0,
+            "amplitude_drop_percent": 0.0,
+            "left_right_diff_percent": 0.0,
+            "quality_score": 0,
+            "has_enough_data": false,
+            "set_reps": [
+              10,
+              10,
+              10
+            ]
+          },
+          "previous": {
+            "exercise": "push_up",
+            "duration_seconds": 377,
+            "reps": 28,
+            "sets": 3,
+            "target_reps": null,
+            "goal_reached": false,
+            "placement_score": 92,
+            "pose_frames": 2470,
+            "pose_lost_frames": 37,
+            "flagged_reps": 0,
+            "avg_rep_sec": 0.0,
+            "avg_amplitude": 0.0,
+            "amplitude_drop_percent": 0.0,
+            "left_right_diff_percent": 0.0,
+            "quality_score": 0,
+            "has_enough_data": false,
+            "set_reps": [
+              10,
+              9,
+              9
+            ],
+            "day": "Wednesday",
+            "days_ago": 3
+          }
+        },
+        "vi": {
+          "workout": {
+            "exercise": "push_up",
+            "duration_seconds": 398,
+            "reps": 30,
+            "sets": 3,
+            "target_reps": null,
+            "goal_reached": false,
+            "placement_score": 92,
+            "pose_frames": 2470,
+            "pose_lost_frames": 37,
+            "flagged_reps": 0,
+            "avg_rep_sec": 0.0,
+            "avg_amplitude": 0.0,
+            "amplitude_drop_percent": 0.0,
+            "left_right_diff_percent": 0.0,
+            "quality_score": 0,
+            "has_enough_data": false,
+            "set_reps": [
+              10,
+              10,
+              10
+            ]
+          },
+          "previous": {
+            "exercise": "push_up",
+            "duration_seconds": 377,
+            "reps": 28,
+            "sets": 3,
+            "target_reps": null,
+            "goal_reached": false,
+            "placement_score": 92,
+            "pose_frames": 2470,
+            "pose_lost_frames": 37,
+            "flagged_reps": 0,
+            "avg_rep_sec": 0.0,
+            "avg_amplitude": 0.0,
+            "amplitude_drop_percent": 0.0,
+            "left_right_diff_percent": 0.0,
+            "quality_score": 0,
+            "has_enough_data": false,
+            "set_reps": [
+              10,
+              9,
+              9
+            ],
+            "day": "thứ Tư",
+            "days_ago": 3
+          }
+        }
+      },
+      "next_session": [
+        {
+          "exercise_id": "push_up",
+          "sets": 3,
+          "reps": 11,
+          "rest_seconds": 60,
+          "change": "increase"
+        }
+      ],
+      "answers": {
+        "en": {
+          "compare": "30 reps in 3 sets, 2 more than last time; the camera didn't see enough to measure pace today.",
+          "good": "You hit the 3 × 10 target in every set.",
+          "next": "Next time place the phone a little farther back at hip height so pace can be measured, and try 3 × 11.",
+          "next_action": "placement"
+        },
+        "vi": {
+          "compare": "30 rep trong 3 set, hơn lần trước 2 rep; hôm nay camera chưa thấy đủ để đo nhịp.",
+          "good": "Bạn đạt mục tiêu 3 × 10 ở cả ba set.",
+          "next": "Buổi sau đặt máy lùi xa hơn một chút, ngang hông để đo được nhịp, và thử 3 × 11.",
+          "next_action": "placement"
+        }
+      }
+    }
+  ],
+  "bad": [
+    {
+      "id": "X1",
+      "why": "Banned phrases; no number; nothing for next time",
+      "context_from": "T1",
+      "next_session": [
+        {
+          "exercise_id": "push_up",
+          "sets": 3,
+          "reps": 13,
+          "rest_seconds": 75,
+          "change": "increase"
+        }
+      ],
+      "expected_violations": [
+        "banned_phrase",
+        "exclamation",
+        "missing_field",
+        "compare_needs_number"
+      ],
+      "answers": {
+        "en": {
+          "compare": "Great job today!",
+          "good": "Keep up the good work and stay consistent.",
+          "next": "",
+          "next_action": null
+        },
+        "vi": {
+          "compare": "Làm tốt lắm!",
+          "good": "Cố lên nhé.",
+          "next": "",
+          "next_action": null
+        }
+      }
+    },
+    {
+      "id": "X2",
+      "why": "Number dump, many ideas in one sentence, \"quality 82\" unexplained. 06 §4 also says over 160 characters: true of the VI sentence, but the EN one is 141, so in EN it fails on \"6 min\" (412 s is not 6 minutes, a number not in the data)",
+      "context_from": "T1",
+      "next_session": [
+        {
+          "exercise_id": "push_up",
+          "sets": 3,
+          "reps": 13,
+          "rest_seconds": 75,
+          "change": "increase"
+        }
+      ],
+      "expected_violations": [
+        "number_not_allowed"
+      ],
+      "answers": {
+        "en": {
+          "compare": "You did 36 reps, 4 more, 2.1 s per rep, 75 s rest, quality 82, flagged 1, duration 6 min, and your form is improving and your pace is better.",
+          "good": "Your last set held 11 reps where Monday's dropped to 9, so the end of the workout is getting stronger.",
+          "next": "Next time do 3 × 13 with 75 s rest, and end a set when a rep no longer reaches full depth.",
+          "next_action": "add_rep"
+        },
+        "vi": {
+          "compare": "Bạn làm 36 rep, hơn 4 rep, 2,1 giây/rep, nghỉ 75 giây, chất lượng 82, bị đánh dấu 1, thời lượng 6 phút, và form của bạn đang tốt hơn và nhịp của bạn cũng tốt hơn rất nhiều.",
+          "good": "Set cuối giữ được 11 rep trong khi thứ Hai tụt còn 9, phần cuối buổi của bạn đang khoẻ lên.",
+          "next": "Buổi sau làm 3 × 13, nghỉ 75 giây, và dừng set khi rep không còn xuống đủ sâu.",
+          "next_action": "add_rep"
+        }
+      }
+    },
+    {
+      "id": "X3",
+      "why": "\"perfect\" (banned); praise without evidence; a body comment",
+      "context_from": "T1",
+      "next_session": [
+        {
+          "exercise_id": "push_up",
+          "sets": 3,
+          "reps": 13,
+          "rest_seconds": 75,
+          "change": "increase"
+        }
+      ],
+      "expected_violations": [
+        "banned_phrase"
+      ],
+      "answers": {
+        "en": {
+          "compare": "36 push-ups, 4 more than Monday, at 2.1 s per rep instead of 2.4, with 75 s rest instead of 90.",
+          "good": "Your form was perfect and your chest is getting bigger.",
+          "next": "Next time do 3 × 13 with 75 s rest, and end a set when a rep no longer reaches full depth.",
+          "next_action": "add_rep"
+        },
+        "vi": {
+          "compare": "36 rep hít đất, hơn thứ Hai 4 rep, nhịp 2,1 giây/rep thay vì 2,4, nghỉ 75 giây thay vì 90.",
+          "good": "Form của bạn hoàn hảo và ngực bạn đang to ra.",
+          "next": "Buổi sau làm 3 × 13, nghỉ 75 giây, và dừng set khi rep không còn xuống đủ sâu.",
+          "next_action": "add_rep"
+        }
+      }
+    },
+    {
+      "id": "X4",
+      "why": "From 12 to 20 (over 10 %, 20 is not an allowed number); no compare or good sentence",
+      "context_from": "T1",
+      "next_session": [
+        {
+          "exercise_id": "push_up",
+          "sets": 3,
+          "reps": 13,
+          "rest_seconds": 75,
+          "change": "increase"
+        }
+      ],
+      "expected_violations": [
+        "missing_field",
+        "compare_needs_number",
+        "number_not_allowed"
+      ],
+      "answers": {
+        "en": {
+          "compare": "",
+          "good": "",
+          "next": "Next time do 3 × 20.",
+          "next_action": "add_rep"
+        },
+        "vi": {
+          "compare": "",
+          "good": "",
+          "next": "Buổi sau làm 3 × 20.",
+          "next_action": "add_rep"
+        }
+      }
+    },
+    {
+      "id": "X5",
+      "why": "Numbers not in the data (made up)",
+      "context_from": "T1",
+      "next_session": [
+        {
+          "exercise_id": "push_up",
+          "sets": 3,
+          "reps": 13,
+          "rest_seconds": 75,
+          "change": "increase"
+        }
+      ],
+      "expected_violations": [
+        "number_not_allowed",
+        "compare_needs_number"
+      ],
+      "answers": {
+        "en": {
+          "compare": "You did 40 reps, up from 30.",
+          "good": "Your last set held 11 reps where Monday's dropped to 9, so the end of the workout is getting stronger.",
+          "next": "Next time do 3 × 13 with 75 s rest, and end a set when a rep no longer reaches full depth.",
+          "next_action": "add_rep"
+        },
+        "vi": {
+          "compare": "Bạn làm 40 rep, tăng từ 30.",
+          "good": "Set cuối giữ được 11 rep trong khi thứ Hai tụt còn 9, phần cuối buổi của bạn đang khoẻ lên.",
+          "next": "Buổi sau làm 3 × 13, nghỉ 75 giây, và dừng set khi rep không còn xuống đủ sâu.",
+          "next_action": "add_rep"
+        }
+      }
+    }
+  ]
+}
