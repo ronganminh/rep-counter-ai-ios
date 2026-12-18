@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../camera_page.dart';
+import '../../../core/config/feature_flags.dart';
 import '../../../core/i18n/l10n.dart';
 import '../../../core/i18n/locale_controller.dart';
 import '../../../exercise.dart';
@@ -90,6 +91,9 @@ class _RecoveryPageState extends State<RecoveryPage> {
   ExerciseProfile? get _resumeProfile {
     final d = widget.draft;
     if (!d.canResume || d.isExpired(widget.now())) return null;
+    // LIB-01: never reopen the camera for an exercise without a released
+    // engine (a draft from an older build); Save partial / Discard remain.
+    if (!FeatureFlags.usesCamera(d.exerciseId)) return null;
     for (final p in allExercises) {
       if (p.id == d.exerciseId) return p;
     }

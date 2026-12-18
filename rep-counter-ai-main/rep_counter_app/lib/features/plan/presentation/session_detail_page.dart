@@ -14,6 +14,7 @@ import '../../workout/domain/workout_mode.dart';
 import '../../workout/presentation/guided_timer_page.dart';
 import '../../workout/presentation/manual_log_page.dart';
 import '../application/plan_repository.dart';
+import '../application/tracking_gate.dart';
 import '../domain/plan_schedule.dart';
 import '../domain/workout_plan.dart';
 import 'plan_copy.dart';
@@ -29,9 +30,20 @@ typedef StartTarget = Future<void> Function(
 
 Future<void> startPlanTarget(
     BuildContext context, WorkoutPlan plan, ExerciseTarget t) {
+  final page = planTargetPage(plan, t);
+  return Navigator.of(context, rootNavigator: true)
+      .push(MaterialPageRoute(builder: (_) => page));
+}
+
+/// The page a plan target opens: camera for a released engine, the manual
+/// log or guided timer otherwise (LIB-01).
+@visibleForTesting
+Widget planTargetPage(WorkoutPlan plan, ExerciseTarget t) {
   final profile = allExercises.firstWhere((e) => e.id == t.exerciseId,
       orElse: () => pushUp);
-  final Widget page = t.tracking == TrackingMode.manual
+  // LIB-01: an exercise without a released camera engine is tracked by hand
+  // whatever the saved target says. The plan data is not changed.
+  final Widget page = effectiveTracking(t) == TrackingMode.manual
       ? (t.isDuration
           // W-4b: a timed target tracked by hand runs the guided timer.
           ? GuidedTimerPage(profile: profile, sets: t.sets, seconds: t.seconds!)
@@ -51,8 +63,7 @@ Future<void> startPlanTarget(
                 restSeconds: 60,
                 voiceCoachEnabled: true,
               ));
-  return Navigator.of(context, rootNavigator: true)
-      .push(MaterialPageRoute(builder: (_) => page));
+  return page;
 }
 
 /// P2-06 session detail: targets with real recorded progress, start,
@@ -331,7 +342,7 @@ class _TargetRow extends StatelessWidget {
           TextButton(
               key: Key('start-${t.exerciseId}'),
               onPressed: onStart,
-              child: Text(t.tracking == TrackingMode.manual
+              child: Text(effectiveTracking(t) == TrackingMode.manual
                   ? context.tr('Ghi', 'Log')
                   : context.tr('Bắt đầu', 'Start'))),
       ]),
