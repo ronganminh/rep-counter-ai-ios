@@ -5,9 +5,10 @@ All store content below is in **English**. Audience: the person (or Claude in Ch
 filling the Play Console.
 
 > App: **RepCoach AI: Đếm Hít Đất** · package `com.ronganminh.repcoach`
-> Current live release: **versionCode 3 (1.0.1)**. New upload is **versionCode 8**
-> (versionCode 7 was already uploaded with an incorrect icon; 8 supersedes it), which is
-> higher than any uploaded code → Play will accept it. Push-ups only; do not advertise other exercises.
+> Current live release: **versionCode 3 (1.0.1)**. New upload is **versionCode 20**
+> (codes 7 and 8 were uploaded earlier; 20 matches the staging build and supersedes them),
+> which is higher than any uploaded code → Play will accept it. The camera counts push-ups only
+> (BR-01, L-D59); do not advertise other exercises as camera-counted.
 
 ---
 
@@ -18,7 +19,7 @@ filling the Play Console.
 | File | `rep-counter-ai-main/rep_counter_app/build/app/outputs/bundle/storeRelease/app-store-release.aab` |
 | Size | ~99 MB |
 | versionName | `2.0.0` |
-| versionCode | `8` |
+| versionCode | `20` |
 | Flavor | `store` (no screen-record permission) |
 | Signing | upload key `repcoach-upload` (same key as v1 — verified) |
 
@@ -29,8 +30,8 @@ filling the Play Console.
 Play Console → **RepCoach AI → Release → Production → Create new release**
 (or use **Testing → Closed testing** first if you want to test before going live).
 
-1. **App bundles**: upload the `.aab` above. Confirm it shows **Version code 8 / 2.0.0**.
-2. **Release name** (internal, not shown to users): `2.0.0 (8)`
+1. **App bundles**: upload the `.aab` above. Confirm it shows **Version code 20 / 2.0.0**.
+2. **Release name** (internal, not shown to users): `2.0.0 (20)`
 3. **Release notes** → paste per language (see §2).
 4. **Next → Review release → Start rollout to Production** (choose % rollout or 100%).
 
@@ -41,20 +42,30 @@ Play Console → **RepCoach AI → Release → Production → Create new release
 ### English (en-US)
 ```
 Version 2.0
-- More accurate push-up counting: false reps are ignored while you rest between sets.
-- New lightweight count-only mode.
-- Form score and per-set tempo breakdown after each workout.
-- Stability and user-experience improvements.
+- Optional account: sign in with Apple, Google or email to sync your workouts across devices. You can still train without one.
+- My plan: a weekly plan with friendly reminders for the sessions you schedule.
+- AI Coach (opt-in, needs an account): a daily pick, short workout reviews and a next-week suggestion, with free weekly AI credits.
+- Log any exercise by hand, alongside camera-counted push-ups.
+- XP and levels for your training.
 ```
 
 ### Vietnamese (vi) — keep the existing language too
 ```
 Phiên bản 2.0
-- Đếm hít đất chính xác hơn: bỏ qua rep giả khi bạn đang nghỉ giữa các set.
-- Chế độ chỉ-đếm gọn nhẹ.
-- Điểm form và nhịp độ (tempo) chi tiết sau mỗi buổi tập.
-- Cải thiện độ ổn định và trải nghiệm.
+- Tài khoản tuỳ chọn: đăng nhập bằng Apple, Google hoặc email để đồng bộ buổi tập giữa các máy. Không có tài khoản vẫn tập được.
+- Kế hoạch: lịch tập theo tuần, kèm lời nhắc thân mật cho các buổi bạn đã lên lịch.
+- HLV AI (tuỳ chọn, cần tài khoản): gợi ý mỗi ngày, nhận xét ngắn sau buổi tập và gợi ý tuần sau, có lượt AI miễn phí mỗi tuần.
+- Ghi lại mọi bài tập bằng tay, bên cạnh hít đất do camera đếm.
+- XP và cấp cho quá trình tập.
 ```
+
+> Build 20 notes (QA-28), PM wording from `docs/product/05_STORE_COPY_REVIEW.md`, written
+> against DN-1 = A: no friends, inbox, Pro or push notifications in 2.0, so none are mentioned.
+> The push-up rest fix is not listed: it shipped in v1 1.0.1 (10), #107. Dumbbell curl is
+> held back from the camera in 2.0 (DN-2, L-D59: behind `ENABLE_CURL_CAMERA`), so the notes
+> mention push-ups only. Add curl back only in the build that turns the flag on.
+> App Store Connect uses the same text: `APP_STORE_CONNECT_SUBMISSION.md` §3b. PM/owner reviews the wording before
+> submission; VI needs native review (D-41). Keep under 500 characters per language.
 
 > Enter notes for **every** active language, or Play warns. If only VI is configured,
 > add the English text under the en-US language if you also publish English (see §3).
@@ -157,8 +168,8 @@ AI feedback; camera frames, video and pose landmarks stay on device.
 
 ## 6. Submit checklist
 
-- [ ] app-store-release.aab uploaded, shows versionCode 8 / 2.0.0
-- [ ] Release name `2.0.0 (8)`
+- [ ] app-store-release.aab uploaded, shows versionCode 20 / 2.0.0
+- [ ] Release name `2.0.0 (20)`
 - [ ] Release notes filled for every active language (EN + VI)
 - [ ] (Optional) English store listing: name, short + full description
 - [ ] Screenshots replaced with the 5 play-v2 images (1398×2796)

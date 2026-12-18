@@ -6,6 +6,7 @@ import '../../../core/i18n/locale_controller.dart';
 import '../../../exercise.dart';
 import '../../../widgets/product_ui.dart';
 import '../domain/local_date.dart';
+import '../application/tracking_gate.dart';
 import '../domain/workout_plan.dart';
 
 /// EN / VI copy for plans. Final C ARB strings are used where their wording
@@ -91,7 +92,7 @@ extension PlanCopy on BuildContext {
             ? tr('${t.seconds} giây', '${t.seconds} s')
             : tr('${t.sets} × ${t.seconds} giây', '${t.sets} × ${t.seconds} s'))
         : tr('${t.sets} × ${t.reps} rep', '${t.sets} × ${t.reps} reps');
-    return t.tracking == TrackingMode.manual
+    return effectiveTracking(t) == TrackingMode.manual
         ? '$body · ${tr('ghi thủ công', 'manual log')}'
         : body;
   }

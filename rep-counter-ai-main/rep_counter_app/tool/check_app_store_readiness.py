@@ -146,6 +146,9 @@ PRODUCTION_FLAGS = {
     "ENABLE_AI_FEEDBACK": False,
     # Body check-in (photo) is not shown or promised in 2.0 (PM, BR-02).
     "ENABLE_BODY_PHOTO": False,
+    # DN-2 / L-D59: push-ups only in 2.0. Flip to True (here and in the
+    # production defines) only when curl reaches >= 95 % with 0 extra reps.
+    "ENABLE_CURL_CAMERA": False,
     "APPLE_SIGN_IN_ENABLED": True,
 }
 STAGING_SUPABASE_REF = "rvysencgtomkzwgdjaqh"
