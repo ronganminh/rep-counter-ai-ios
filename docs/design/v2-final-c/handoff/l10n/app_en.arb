@@ -20021,6 +20021,14 @@
   "@ptBodyRejectNote": {
     "description": "AI Coach · PT (2026-11-25) · source EN · VI machine-assisted, needs native review (D-41)"
   },
+  "activationTimerTitle": "First-rep timer (diag)",
+  "@activationTimerTitle": {
+    "description": "ON-01 A · Settings › About, diag builds only (SHOW_ACTIVATION_TIMER). Timings stay on this device."
+  },
+  "activationTimerEmpty": "Not recorded on this install",
+  "@activationTimerEmpty": {
+    "description": "ON-01 A · diag only: no first-install record (the app was already set up)."
+  },
   "coachReviewFallbackLabel": "Summary from your numbers",
   "@coachReviewFallbackLabel": {
     "description": "BR-05 Coach review, on-phone summary (06 §5, 2026-12-18) · source EN · VI machine-assisted, needs native review (D-41)"
