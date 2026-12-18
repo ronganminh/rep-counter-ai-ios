@@ -7,8 +7,8 @@ filling the Play Console.
 > App: **RepCoach AI: Đếm Hít Đất** · package `com.ronganminh.repcoach`
 > Current live release: **versionCode 3 (1.0.1)**. New upload is **versionCode 20**
 > (codes 7 and 8 were uploaded earlier; 20 matches the staging build and supersedes them),
-> which is higher than any uploaded code → Play will accept it. The camera counts push-ups and
-> dumbbell curls only (BR-01); do not advertise other exercises as camera-counted.
+> which is higher than any uploaded code → Play will accept it. The camera counts push-ups only
+> (BR-01, L-D58); do not advertise other exercises as camera-counted.
 
 ---
 
@@ -45,7 +45,7 @@ Version 2.0
 - Optional account: sign in with Apple, Google or email to sync your workouts across devices. You can still train without one.
 - My plan: a weekly plan with friendly reminders for the sessions you schedule.
 - AI Coach (opt-in, needs an account): a daily pick, short workout reviews and a next-week suggestion, with free weekly AI credits.
-- The camera now counts dumbbell curls as well as push-ups. Log any other exercise by hand.
+- The camera counts your push-ups. Log any other exercise by hand.
 - XP and levels for your training.
 ```
 
@@ -55,14 +55,15 @@ Phiên bản 2.0
 - Tài khoản tuỳ chọn: đăng nhập bằng Apple, Google hoặc email để đồng bộ buổi tập giữa các máy. Không có tài khoản vẫn tập được.
 - Kế hoạch: lịch tập theo tuần, kèm lời nhắc thân mật cho các buổi bạn đã lên lịch.
 - HLV AI (tuỳ chọn, cần tài khoản): gợi ý mỗi ngày, nhận xét ngắn sau buổi tập và gợi ý tuần sau, có lượt AI miễn phí mỗi tuần.
-- Camera đếm thêm bài cuốn tạ đơn, ngoài hít đất. Các bài khác bạn tự ghi lại.
+- Camera đếm hít đất cho bạn. Các bài khác bạn tự ghi lại.
 - XP và cấp cho quá trình tập.
 ```
 
 > Build 20 notes (QA-28), PM wording from `docs/product/05_STORE_COPY_REVIEW.md`, written
 > against DN-1 = A: no friends, inbox, Pro or push notifications in 2.0, so none are mentioned.
-> The push-up rest fix is not listed: it shipped in v1 1.0.1 (10), #107. If dumbbell curl is
-> held back from the camera in 2.0 (see #134), drop the curl line in both languages.
+> The push-up rest fix is not listed: it shipped in v1 1.0.1 (10), #107. Dumbbell curl is
+> held back from the camera in 2.0 (DN-2, L-D58: behind `ENABLE_CURL_CAMERA`), so the notes
+> mention push-ups only. Add curl back only in the build that turns the flag on.
 > App Store Connect uses the same text: `APP_STORE_CONNECT_SUBMISSION.md` §3b. PM/owner reviews the wording before
 > submission; VI needs native review (D-41). Keep under 500 characters per language.
 
