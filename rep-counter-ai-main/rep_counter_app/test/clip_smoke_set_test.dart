@@ -29,7 +29,8 @@ void main() {
         clips.keys,
         containsAll(
             ['clip-pull-up-l02', 'clip-curl-b01', 'clip-real-curl-img0967']));
-    expect(clips.keys.where((k) => k.startsWith('clip-pexels-')).length, 8);
+    // 7 push-up + 2 curl (35075300 added for the curl accuracy work, L-D59).
+    expect(clips.keys.where((k) => k.startsWith('clip-pexels-')).length, 9);
     final ids = allExercises.map((p) => p.id).toSet();
     for (final entry in clips.entries) {
       final c = entry.value as Map<String, dynamic>;

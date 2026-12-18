@@ -98,14 +98,79 @@ double? _forearmTiltOne(Offset? elbow, Offset? wrist) {
   return d.dy / len;
 }
 
-({double? left, double? right}) _forearmTilt(Landmarks lm, double ml) => (
-      left: _forearmTiltOne(
-          lm.pt(PoseLandmarkType.leftElbow, minLikelihood: ml),
-          lm.pt(PoseLandmarkType.leftWrist, minLikelihood: ml)),
-      right: _forearmTiltOne(
-          lm.pt(PoseLandmarkType.rightElbow, minLikelihood: ml),
-          lm.pt(PoseLandmarkType.rightWrist, minLikelihood: ml)),
-    );
+/// Cuốn tạ: độ nghiêng cẳng tay ([_forearmTiltOne]) từng tay, nhưng bỏ (null) tay đang
+/// giơ cao — khuỷu ngang vai trở lên, hoặc cổ tay cao hơn vai quá nửa cánh
+/// tay trên. Đó là vươn vai, gãi đầu, gồng khoe cơ, không phải cuốn tạ: trên
+/// video thật của owner (65 rep) đỉnh rep thật có khuỷu luôn dưới vai
+/// (≥ 0,80 cánh tay trên) và cổ tay cao hơn vai nhiều nhất 0,14; cú vươn tay
+/// lúc nghỉ (543 s) có khuỷu trên vai và cổ tay cao hơn vai 1,3. Tay bị bỏ
+/// thì tracker của tay đó huỷ chu kỳ đang dở, nên không thành rep.
+({double? left, double? right}) _curlForearmTilt(Landmarks lm, double ml) {
+  if (_curlBentOver(lm, ml)) return (left: null, right: null);
+  double? one(PoseLandmarkType sh, PoseLandmarkType el, PoseLandmarkType wr) {
+    final e = lm.pt(el, minLikelihood: ml);
+    final w = lm.pt(wr, minLikelihood: ml);
+    final tilt = _forearmTiltOne(e, w);
+    final s = lm.pt(sh, minLikelihood: ml);
+    if (tilt == null || s == null) return tilt;
+    final upper = (e! - s).distance;
+    if (upper < 1e-3) return tilt;
+    if ((e.dy - s.dy) / upper < _curlElbowBelowShoulderMin) return null;
+    if ((s.dy - w!.dy) / upper > _curlWristAboveShoulderMax) return null;
+    return tilt;
+  }
+
+  return (
+    left: one(PoseLandmarkType.leftShoulder, PoseLandmarkType.leftElbow,
+        PoseLandmarkType.leftWrist),
+    right: one(PoseLandmarkType.rightShoulder, PoseLandmarkType.rightElbow,
+        PoseLandmarkType.rightWrist),
+  );
+}
+
+/// Thân gập về phía máy (cúi đặt tạ xuống, nhặt tạ): chiều cao thân trên ảnh
+/// ngắn hơn đùi. Đứng thẳng thì thân ≥ 1,16 lần đùi ở mọi rep thật của ba
+/// clip đo; lúc cúi đặt tạ (Pexels 35075300, 36–37 s) còn 0,48–0,84 và cú
+/// cuốn nửa chừng lúc đó từng thành rep thừa. Không thấy gối thì bỏ qua.
+bool _curlBentOver(Landmarks lm, double ml) {
+  final sh = lm.mid(
+      PoseLandmarkType.leftShoulder, PoseLandmarkType.rightShoulder,
+      minLikelihood: ml);
+  final hp = lm.mid(PoseLandmarkType.leftHip, PoseLandmarkType.rightHip,
+      minLikelihood: ml);
+  final knees = [
+    lm.pt(PoseLandmarkType.leftKnee, minLikelihood: ml),
+    lm.pt(PoseLandmarkType.rightKnee, minLikelihood: ml),
+  ].whereType<Offset>().toList();
+  if (sh == null || hp == null || knees.isEmpty) return false;
+  final kneeY = knees.map((k) => k.dy).reduce((a, b) => a + b) / knees.length;
+  final thigh = kneeY - hp.dy;
+  if (thigh <= 0) return false;
+  return (hp.dy - sh.dy) < thigh * _curlTorsoToThighMin;
+}
+
+const _curlTorsoToThighMin = 1.0;
+const _curlElbowBelowShoulderMin = 0.4;
+const _curlWristAboveShoulderMax = 0.5;
+
+/// Cỡ người cho placement của cuốn tạ: lớn hơn giữa bề rộng vai và 0,6 lần
+/// thân (giữa vai -> giữa hông). Quay nghiêng hoặc chéo, hai vai chồng lên nhau
+/// nên bề rộng vai chỉ còn 8–20% cạnh ngắn dù người chiếm gần hết khung (thân
+/// 43–83%, Pexels 34957899 / 35075300) và bị báo `tooFar`. Quay trực diện
+/// (video owner) vai ≈ 0,65 thân, nên số đo cũ không đổi.
+double? _curlBodySize(Landmarks lm, double ml) {
+  final sw = lm.shoulderWidth(minLikelihood: ml);
+  final sh = lm.mid(
+      PoseLandmarkType.leftShoulder, PoseLandmarkType.rightShoulder,
+      minLikelihood: ml);
+  final hp = lm.mid(PoseLandmarkType.leftHip, PoseLandmarkType.rightHip,
+      minLikelihood: ml);
+  final torso = sh == null || hp == null ? null : (hp - sh).distance;
+  if (sw == null && torso == null) return null;
+  return math.max(sw ?? 0, (torso ?? 0) * _curlTorsoToShoulders);
+}
+
+const _curlTorsoToShoulders = 0.6;
 
 ({double? left, double? right}) _wristAboveNose(Landmarks lm, double ml) {
   final nose = lm.pt(PoseLandmarkType.nose, minLikelihood: ml);
@@ -215,12 +280,15 @@ bool _standingForCurl(Landmarks lm, double ml) {
   for (final t in const [
     PoseLandmarkType.leftShoulder,
     PoseLandmarkType.rightShoulder,
-    PoseLandmarkType.leftElbow,
-    PoseLandmarkType.rightElbow,
     PoseLandmarkType.leftHip,
     PoseLandmarkType.rightHip,
   ]) {
     if (lm.pt(t, minLikelihood: ml) == null) return false;
+  }
+  // Một khuỷu là đủ: quay nghiêng, tay phía xa khuất sau thân.
+  if (lm.pt(PoseLandmarkType.leftElbow, minLikelihood: ml) == null &&
+      lm.pt(PoseLandmarkType.rightElbow, minLikelihood: ml) == null) {
+    return false;
   }
   final sh = lm.mid(
       PoseLandmarkType.leftShoulder, PoseLandmarkType.rightShoulder,
@@ -294,6 +362,7 @@ class ExerciseProfile {
     this.minPeriod = const Duration(milliseconds: 500),
     this.torsoAngleTolerance = 30,
     this.shoulderWidthFraction = const (min: 0.12, max: 0.42),
+    this.bodySize,
     this.setupHint = '',
     this.smoothWindow = 5,
     this.smoothDuration,
@@ -331,6 +400,10 @@ class ExerciseProfile {
 
   /// Bề rộng vai tính theo tỉ lệ cạnh ngắn của khung — dùng để chấm khoảng cách.
   final ({double min, double max}) shoulderWidthFraction;
+
+  /// Số đo cỡ người (px) so với [shoulderWidthFraction]. Để trống thì là bề
+  /// rộng vai, như mọi bài trước đây; cuốn tạ dùng [_curlBodySize].
+  final double? Function(Landmarks lm, double minLikelihood)? bodySize;
 
   final String setupHint;
 
@@ -405,19 +478,31 @@ const pushUp = ExerciseProfile(
 const dumbbellCurl = ExerciseProfile(
   id: 'curl',
   name: 'Cuốn tạ đơn',
-  signal: _forearmTilt,
+  signal: _curlForearmTilt,
   signalLabel: 'độ nghiêng cẳng tay',
   repHi: 0.15,
   repLo: -0.55,
   minAmplitude: 0.60,
   orientation: BodyOrientation.vertical,
   minLikelihood: 0.5,
-  requiredLandmarks: _upperBody,
-  // Video cuốn tạ thật (IMG_0967): trong set vai chiếm 39–50% cạnh ngắn
+  // Hông vào danh sách (cổng đứng thẳng cần hông): 8 điểm, thiếu tối đa 2 —
+  // đủ cho khuỷu và cổ tay phía xa khuất khi quay nghiêng.
+  requiredLandmarks: [
+    ..._upperBody,
+    PoseLandmarkType.leftHip,
+    PoseLandmarkType.rightHip,
+  ],
+  bodySize: _curlBodySize,
+  // Áp lên [_curlBodySize]. Video cuốn tạ thật (IMG_0967): trong set vai chiếm 39–50% cạnh ngắn
   // (bách phân vị 5–95), vượt mức 42% mặc định nên set 3–4 kẹt `tooNear`.
   // Mức dưới 0.25: lúc nghỉ người tập đứng xa phía sau (vai 16–23%) vẫn qua
   // được placement và tạo rep thừa (phơi khăn, đi lại).
   shoulderWidthFraction: (min: 0.25, max: 0.55),
+  // Mỗi tay đếm riêng nên đây là khoảng cách giữa hai rep CÙNG một tay. Một
+  // rep cuốn tạ (lên + xuống) không dưới ~1,5 s; trên ba clip đo, rep thật
+  // cùng tay cách nhau ≥ 3 s. Mức 0,5 s mặc định để lọt rep thừa khi pose
+  // tráo hai tay ở góc chéo (Pexels 35075300, 34,8 s: 1,2 s sau rep trước).
+  minPeriod: Duration(milliseconds: 1500),
   countGate: _standingForCurl,
   countGateGrace: Duration(seconds: 1),
   // Đỉnh cuốn tạ chỉ dài 0,4–0,6 s. 5 khung ở 5 fps (1 s) san phẳng đỉnh và

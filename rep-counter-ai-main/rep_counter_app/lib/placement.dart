@@ -244,7 +244,8 @@ PlacementResult evaluatePlacement({
   }
 
   // 3) Khoảng cách tới máy, đo qua bề rộng vai so với cạnh ngắn của khung
-  final sw = lm.shoulderWidth(minLikelihood: ml);
+  final sw =
+      profile.bodySize?.call(lm, ml) ?? lm.shoulderWidth(minLikelihood: ml);
   if (sw != null) {
     final frac = sw / math.min(viewSize.width, viewSize.height);
     if (frac < profile.shoulderWidthFraction.min) {

@@ -476,7 +476,7 @@
       "fit": "exact",
       "trim": {
         "start_ms": 0,
-        "end_ms": 20400
+        "end_ms": 19600
       },
       "transcode": {
         "fps": 5,
@@ -510,7 +510,55 @@
         "image_left",
         "image_right"
       ],
-      "notes": "Only the first shot is used (trim 0-20.4 s): from about 20.5 s the clip cuts to a front view, close-ups and other exercises. Reps start at once (left arm top at 1.0 s), so there is no time to settle before the first rep. Side-on, the far arm is partly hidden behind the body."
+      "notes": "Only the first shot is used (trim 0-19.6 s; a 9th rep, image_left, starts at 19.8 s and is cut by the shot change at ~20.5 s, so the trim ends before it): from about 20.5 s the clip cuts to a front view, close-ups and other exercises. Reps start at once (left arm top at 1.0 s), so there is no time to settle before the first rep. Side-on, the far arm is partly hidden behind the body.",
+      "far_arm": "image_right reps (4 of 8) are on the arm turned away from the camera; it is mostly hidden behind the body (pose likelihood 0.2-0.6), so a phone app cannot see them. A count of 4 is the ceiling for this view."
+    },
+    "clip-pexels-curl-35075300": {
+      "kind": "pexels",
+      "exercise": "curl",
+      "pexels_id": "35075300",
+      "page": "https://www.pexels.com/video/35075300/",
+      "download": "https://www.pexels.com/download/video/35075300/",
+      "url": "https://videos.pexels.com/video-files/35075300/14858243_1080_1920_60fps.mp4",
+      "license": "Pexels License",
+      "credit": "pexels.com/video/35075300",
+      "bytes": 38184226,
+      "sha256": "6eb2c3611040b5b9cf2bb481881d46ddb89b04761c56f9cb85070bb0afeab725",
+      "duration_ms": 43383,
+      "video": "H.264 1080x1920, 60 fps",
+      "view": "front-diagonal (body turned toward image right), head to knees, portrait; handheld camera drifting around the lifter; gym; hammer curls with both arms together",
+      "fit": "similar",
+      "trim": {
+        "start_ms": 0,
+        "end_ms": 42000
+      },
+      "transcode": {
+        "fps": 5,
+        "width": 720,
+        "height": 1280
+      },
+      "loops": 1,
+      "reps_per_loop": 12,
+      "partial_reps_per_loop": 0,
+      "human_ground_truth": 12,
+      "rep_times_ms": [
+        700,
+        4200,
+        6500,
+        9700,
+        12500,
+        15200,
+        18200,
+        21000,
+        24000,
+        27000,
+        30200,
+        33800
+      ],
+      "counted_by": "eye (Claude) on 2 fps contact sheets with time stamps; times are the top of each rep, +-0.3 s",
+      "human_reviewed": false,
+      "rep_unit": "one hammer curl with both arms together (the app counts each arm and TwoArmMerger merges both within 400 ms)",
+      "notes": "Rep 1 is already on its way up in the first frame (top at 0.7 s), so it cannot be counted; 11 is the ceiling. 36-37.5 s: bends forward toward the camera to set the dumbbells down (must not count). 38.5-41.5 s: double-biceps flex, arms raised with elbows at shoulder height (must not count). The clip ends at 42 s, before the lifter walks into the camera."
     }
   }
 }
