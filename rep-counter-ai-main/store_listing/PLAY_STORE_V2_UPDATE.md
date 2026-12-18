@@ -45,7 +45,7 @@ Version 2.0
 - Optional account: sign in with Apple, Google or email to sync your workouts across devices. You can still train without one.
 - My plan: a weekly plan with friendly reminders for the sessions you schedule.
 - AI Coach (opt-in, needs an account): a daily pick, short workout reviews and a next-week suggestion, with free weekly AI credits.
-- The camera counts your push-ups. Log any other exercise by hand.
+- Log any exercise by hand, alongside camera-counted push-ups.
 - XP and levels for your training.
 ```
 
@@ -55,7 +55,7 @@ Phiên bản 2.0
 - Tài khoản tuỳ chọn: đăng nhập bằng Apple, Google hoặc email để đồng bộ buổi tập giữa các máy. Không có tài khoản vẫn tập được.
 - Kế hoạch: lịch tập theo tuần, kèm lời nhắc thân mật cho các buổi bạn đã lên lịch.
 - HLV AI (tuỳ chọn, cần tài khoản): gợi ý mỗi ngày, nhận xét ngắn sau buổi tập và gợi ý tuần sau, có lượt AI miễn phí mỗi tuần.
-- Camera đếm hít đất cho bạn. Các bài khác bạn tự ghi lại.
+- Ghi lại mọi bài tập bằng tay, bên cạnh hít đất do camera đếm.
 - XP và cấp cho quá trình tập.
 ```
 
