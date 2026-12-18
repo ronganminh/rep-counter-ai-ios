@@ -41,15 +41,24 @@ class FeatureFlags {
   static bool get enablePullUp =>
       const bool.fromEnvironment('ENABLE_PULL_UP') || appFlavor == 'diag';
 
-  /// Bài được chọn trực tiếp và đếm bằng camera trong bản store (DN-2 = B,
-  /// LIB-01): hít đất và cuốn tạ đơn. Kéo xà chỉ khi [enablePullUp] (gate A8).
+  /// Cuốn tạ đơn đếm bằng camera: tắt mặc định ở 2.0 (DN-2, L-D58) vì video
+  /// thật của owner mới đạt 61/65 (93,8%) với 2 rep thừa, dưới tiêu chí
+  /// ≥ 95% và 0 rep thừa. Code đếm giữ nguyên; bật bằng
+  /// `--dart-define=ENABLE_CURL_CAMERA=true` (staging) để test. Khi tắt, curl
+  /// trong kế hoạch chạy chế độ ghi tay như các bài khác.
+  static const bool enableCurlCamera =
+      bool.fromEnvironment('ENABLE_CURL_CAMERA', defaultValue: false);
+
+  /// Bài được chọn trực tiếp và đếm bằng camera trong bản store (DN-2,
+  /// LIB-01): hít đất. Cuốn tạ đơn khi [enableCurlCamera]; kéo xà khi
+  /// [enablePullUp] (gate A8).
   ///
   /// Đây là nguồn duy nhất cho mọi đường vào camera (danh sách bài, Train,
   /// kế hoạch, Coach, deep link, phục hồi buổi dở). Bài ngoài tập này vẫn có
   /// trong kế hoạch nhưng chạy chế độ ghi tay, xem [usesCamera].
   static Set<String> get cameraExerciseIds => {
         mvpExerciseId,
-        'curl',
+        if (enableCurlCamera) 'curl',
         if (enablePullUp) 'pull_up',
       };
 

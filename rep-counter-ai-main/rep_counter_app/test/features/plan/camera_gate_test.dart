@@ -24,9 +24,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../support/l10n.dart';
 
 /// LIB-01 (BR-01): the camera opens only for exercises with a released
-/// counting engine (push-up, dumbbell curl). Every other exercise is logged
-/// by hand, also when started from a plan, and the plan data is untouched.
-/// Default store build: ENABLE_PULL_UP and ENABLE_ALL_EXERCISES are off.
+/// counting engine (push-up in 2.0). Every other exercise is logged by hand,
+/// also when started from a plan, and the plan data is untouched.
+/// Default store build: ENABLE_CURL_CAMERA (DN-2, L-D58), ENABLE_PULL_UP and
+/// ENABLE_ALL_EXERCISES are off.
 
 final _plan = PlanTemplates.beginnerPlan(
     id: 'plan',
@@ -63,15 +64,20 @@ Future<void> _pump(WidgetTester tester, Widget home,
 
 void main() {
   group('flags (default store build)', () {
-    test('camera counts push-up and dumbbell curl only', () {
+    test('camera counts push-up only; curl waits for ENABLE_CURL_CAMERA', () {
+      expect(FeatureFlags.enableCurlCamera, isFalse);
       expect(FeatureFlags.enablePullUp, isFalse);
       expect(FeatureFlags.enableAllExercises, isFalse);
-      expect(FeatureFlags.cameraExerciseIds, {'push_up', 'curl'});
-      expect(FeatureFlags.visibleExerciseIds, {'push_up', 'curl'});
-      for (final id in ['push_up', 'curl']) {
-        expect(FeatureFlags.usesCamera(id), isTrue, reason: id);
-      }
-      for (final id in ['pull_up', 'overhead_extension', 'squat', 'unknown']) {
+      expect(FeatureFlags.cameraExerciseIds, {'push_up'});
+      expect(FeatureFlags.visibleExerciseIds, {'push_up'});
+      expect(FeatureFlags.usesCamera('push_up'), isTrue);
+      for (final id in [
+        'curl',
+        'pull_up',
+        'overhead_extension',
+        'squat',
+        'unknown'
+      ]) {
         expect(FeatureFlags.usesCamera(id), isFalse, reason: id);
       }
     });
@@ -79,7 +85,7 @@ void main() {
     test('effective tracking: manual for unreleased, saved value otherwise',
         () {
       expect(effectiveTracking(_reps('push_up')), TrackingMode.camera);
-      expect(effectiveTracking(_reps('curl')), TrackingMode.camera);
+      expect(effectiveTracking(_reps('curl')), TrackingMode.manual);
       expect(effectiveTracking(_reps('pull_up')), TrackingMode.manual);
       expect(
           effectiveTracking(_reps('overhead_extension')), TrackingMode.manual);
@@ -92,19 +98,17 @@ void main() {
   });
 
   group('plan targets', () {
-    test('push-up and curl open the camera', () {
+    test('push-up opens the camera', () {
       final p = planTargetPage(_plan, _reps('push_up')) as CameraPage;
       expect(p.profile.id, 'push_up');
       expect(p.routine!.targetReps, 8);
-      expect((planTargetPage(_plan, _reps('curl')) as CameraPage).profile.id,
-          'curl');
       // AC2: the timed push-up challenge still uses the camera.
       final timed = planTargetPage(_plan, _timed('push_up')) as CameraPage;
       expect(timed.timedChallenge!.durationSeconds, 45);
     });
 
-    test('pull-up and overhead extension open the manual log', () {
-      for (final id in ['pull_up', 'overhead_extension']) {
+    test('curl, pull-up and overhead extension open the manual log', () {
+      for (final id in ['curl', 'pull_up', 'overhead_extension']) {
         final page = planTargetPage(_plan, _reps(id));
         expect(page, isA<ManualLogPage>(), reason: id);
         expect((page as ManualLogPage).profile.id, id);
@@ -169,7 +173,7 @@ void main() {
       const cfg = WorkoutStartConfig.free();
       expect(freeWorkoutPage(pushUp, cfg), isA<CameraPage>());
       final curl = allExercises.firstWhere((e) => e.id == 'curl');
-      expect(freeWorkoutPage(curl, cfg), isA<CameraPage>());
+      expect(freeWorkoutPage(curl, cfg), isA<ManualLogPage>());
       final pull = allExercises.firstWhere((e) => e.id == 'pull_up');
       expect(freeWorkoutPage(pull, cfg), isA<ManualLogPage>());
     });
