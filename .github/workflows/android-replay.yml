@@ -13,13 +13,20 @@ on:
     paths:
       - "rep-counter-ai-main/rep_counter_app/**"
       - ".github/workflows/android-replay.yml"
+  # CI-1: a required check on every app PR (Linux emulator, no macOS runner).
+  pull_request:
+    paths:
+      - "rep-counter-ai-main/rep_counter_app/**"
+      - ".github/workflows/android-replay.yml"
 
 permissions:
   contents: read
 
 concurrency:
-  group: repcoach-android-replay-${{ github.ref }}
-  cancel-in-progress: true
+  # CI-1 (docs/qa/CI_POLICY.md): one run per workflow + PR/ref. A newer push to a
+  # PR cancels the older run; runs on main queue instead of cancelling.
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   FLUTTER_VERSION: "3.47.5"
