@@ -127,6 +127,68 @@ def check_login_services(define_files=()):
                    "APPLE_SIGN_IN_ENABLED=true")
 
 
+# Production feature matrix for 2.0: decision DN-1 = A
+# (docs/product/03_DECISIONS_NEEDED.md). Keep it here only: the production
+# gate checks every ENABLE_* below against it. DN-1 = B would set
+# ENABLE_SOCIAL and ENABLE_INBOX to True; C would set every account flag to
+# False.
+PRODUCTION_FLAGS = {
+    "ENABLE_ACCOUNTS": True,
+    "ENABLE_CLOUD_SYNC": True,
+    "ENABLE_AI_CREDITS": True,
+    "ENABLE_XP": True,
+    "ENABLE_AI_COACH_V2": True,
+    "ENABLE_SOCIAL": False,
+    "ENABLE_INBOX": False,
+    "ENABLE_BILLING": False,
+    "ENABLE_PUSH": False,
+    # Declared but unused; store v1 never set it (BASELINE X-9).
+    "ENABLE_AI_FEEDBACK": False,
+    # Body check-in (photo) is not shown or promised in 2.0 (PM, BR-02).
+    "ENABLE_BODY_PHOTO": False,
+    "APPLE_SIGN_IN_ENABLED": True,
+}
+STAGING_SUPABASE_REF = "rvysencgtomkzwgdjaqh"
+PLACEHOLDER = re.compile(r"<[^>]*>")
+
+
+def check_production_defines(path, example=False):
+    """ST-02 (BR-03): a production build must not point at staging, must not
+    turn on billing or push, must match the DN-1 matrix, and must carry real
+    values. ``example`` allows the ``<...>`` placeholders of the committed
+    template."""
+    path = pathlib.Path(path)
+    name = path.name
+    values = json.loads(path.read_text(encoding="utf-8-sig"))
+    url = str(values.get("SUPABASE_URL", "")).strip()
+    ensure(STAGING_SUPABASE_REF not in url,
+           f"production: {name} SUPABASE_URL points at the staging project")
+    ensure(re.fullmatch(r"https://[^/\s]+\.supabase\.co/?", url) is not None,
+           f"production: {name} SUPABASE_URL must be https://<ref>.supabase.co")
+    for key in ("ENABLE_BILLING", "ENABLE_PUSH"):
+        ensure(not _truthy(values.get(key, "false")),
+               f"production: {name} must not set {key}=true in 2.0")
+    for key, want in PRODUCTION_FLAGS.items():
+        got = _truthy(values.get(key, "false"))
+        ensure(got == want,
+               f"production: {name} {key}={str(got).lower()} differs from "
+               f"the DN-1 matrix ({str(want).lower()})")
+    extra = sorted(k for k in values
+                   if k.startswith("ENABLE_") and k not in PRODUCTION_FLAGS)
+    ensure(not extra, f"production: {name} sets flags outside the DN-1 "
+           f"matrix: {', '.join(extra)}")
+    if not example:
+        left = sorted(k for k, v in values.items()
+                      if PLACEHOLDER.search(str(v)))
+        ensure(not left, f"production: {name} still has placeholders: "
+               f"{', '.join(left)}")
+    # App Store 4.8, same rule as check_login_services.
+    if str(values.get("GOOGLE_IOS_CLIENT_ID", "")).strip():
+        ensure(_truthy(values.get("APPLE_SIGN_IN_ENABLED", "false")),
+               f"4.8: {name} enables Google Sign-In on iOS without "
+               "APPLE_SIGN_IN_ENABLED=true")
+
+
 PRIVACY_MANIFEST = "ios/Runner/PrivacyInfo.xcprivacy"
 PRIVACY_DECLARATIONS = ROOT.parent / "store_listing/PRIVACY_DECLARATIONS_V2.md"
 # App Privacy label (PRIVACY_DECLARATIONS_V2.md A.2) -> manifest data type key.
@@ -194,6 +256,11 @@ def check_flag_defaults():
 def main(argv=()):
     define_files = [a.split("=", 1)[1] for a in argv
                     if a.startswith("--dart-define-from-file=")]
+    production = [a.split("=", 1)[1] for a in argv
+                  if a.startswith("--production-defines=")]
+    # The committed template is always checked, placeholders allowed.
+    check_production_defines(ROOT / "dart_defines.production.example.json",
+                             example=True)
     spec = read("pubspec.yaml")
     version_match = re.search(
         r"(?m)^version:\s*(\d+\.\d+\.\d+)\+(\d+)\s*$", spec
@@ -256,7 +323,9 @@ def main(argv=()):
            "Google Sign-In reversed client ID URL scheme missing")
     check_permission_screens()
     check_flag_defaults()
-    check_login_services(define_files)
+    check_login_services(define_files + production)
+    for path in production:
+        check_production_defines(path)
     print(
         f"PASS: App Store static release gates for "
         f"{release_version} ({release_build})"
