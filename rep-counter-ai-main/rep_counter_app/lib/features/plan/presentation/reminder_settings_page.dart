@@ -10,6 +10,8 @@ import '../../../theme/app_typography.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/permission_off_notice.dart';
 import '../../../widgets/product_ui.dart';
+import '../../coach/coach_v2.dart';
+import '../../coach/presentation/coach_consent_page.dart';
 import '../application/plan_repository.dart';
 import '../application/reminder_service.dart';
 import '../domain/reminder_planner.dart';
@@ -34,7 +36,9 @@ class ReminderSettingsPage extends StatefulWidget {
       required this.view,
       this.service,
       this.repository,
-      this.aiAvailable});
+      this.aiAvailable,
+      this.consentStore = const CoachConsentStore(),
+      this.ensureConsent});
 
   final PlanView view;
   final ReminderService? service;
@@ -43,6 +47,13 @@ class ReminderSettingsPage extends StatefulWidget {
   /// Shows the NT-2 layer-2 switch (AI coach v2 with an account). Defaults
   /// to whether the app installed the AI reminder writer.
   final bool? aiAvailable;
+
+  /// QA-23: the AI reminder switch goes through the AI Coach consent, and is
+  /// shown off once that consent is withdrawn.
+  final CoachConsentStore consentStore;
+
+  /// Defaults to [CoachConsentPage.ensure] (account, then consent).
+  final Future<bool> Function(BuildContext)? ensureConsent;
 
   @override
   State<ReminderSettingsPage> createState() => _ReminderSettingsPageState();
@@ -78,7 +89,14 @@ class _ReminderSettingsPageState extends State<ReminderSettingsPage>
   }
 
   Future<void> _load() async {
-    final prefs = await _service.prefs();
+    var prefs = await _service.prefs();
+    if (prefs.aiCopy && !await widget.consentStore.given()) {
+      // Consent withdrawn (QA-23): the AI no longer writes reminders.
+      prefs = prefs.copyWith(aiCopy: false);
+      if (!mounted) return;
+      await _service.savePrefs(prefs, widget.view,
+          locale: Localizations.localeOf(context));
+    }
     final permission = await _service.permission();
     final asked = await _service.permissionAsked();
     if (!mounted) return;
@@ -98,6 +116,16 @@ class _ReminderSettingsPageState extends State<ReminderSettingsPage>
     if (!mounted) return;
     setState(() => _busy = false);
     await _load();
+  }
+
+  Future<void> _setAiCopy(ReminderPrefs prefs, bool on) async {
+    if (on) {
+      final ok = await (widget.ensureConsent ??
+          (c) =>
+              CoachConsentPage.ensure(c, store: widget.consentStore))(context);
+      if (!ok || !mounted) return;
+    }
+    await _save(prefs.copyWith(aiCopy: on));
   }
 
   Future<void> _enable() async {
@@ -244,8 +272,7 @@ class _ReminderSettingsPageState extends State<ReminderSettingsPage>
         value: prefs.friendly,
         onChanged: _busy ? null : (v) => _save(prefs.copyWith(friendly: v)),
       ),
-      if (widget.aiAvailable ??
-          ReminderService.installedAiWriter != null)
+      if (widget.aiAvailable ?? ReminderService.installedAiWriter != null)
         SwitchListTile(
           key: const Key('reminder-ai'),
           contentPadding: EdgeInsets.zero,
@@ -255,7 +282,7 @@ class _ReminderSettingsPageState extends State<ReminderSettingsPage>
               'HLV AI viết sẵn lời nhắc cho các buổi sắp tới dựa trên số liệu tập. Tối đa 1 lượt AI mỗi tuần. Khi không có mạng hay có lỗi, app dùng lời nhắc thân mật.',
               'The AI coach writes reminders for your next sessions from your training numbers. At most 1 AI credit a week. Offline or on errors, the friendly reminders are used.')),
           value: prefs.aiCopy,
-          onChanged: _busy ? null : (v) => _save(prefs.copyWith(aiCopy: v)),
+          onChanged: _busy ? null : (v) => _setAiCopy(prefs, v),
         ),
       if (prefs.quietHours && prefs.isQuiet(prefs.minuteOfDay))
         Text(
