@@ -543,7 +543,7 @@ class S {
         'Đặt máy thấp trước mặt, chống tay sao cho khung xương trùng với mẫu.',
     curlName: 'Cuốn tạ đơn',
     curlSetupHint: 'Đứng thẳng, thấy rõ vai và hai cẳng tay trong khung.',
-    overheadName: 'Đẩy tạ qua đầu',
+    overheadName: 'Duỗi tay sau qua đầu',
     overheadSetupHint: 'Chừa khoảng trống phía trên đầu để thấy tạ khi duỗi thẳng tay.',
     pullUpName: 'Kéo xà',
     pullUpSetupHint: 'Đặt máy cách xà 2–3 m, thấy cả xà và hai bàn tay khi treo.',
