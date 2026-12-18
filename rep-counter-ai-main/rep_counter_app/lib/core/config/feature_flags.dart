@@ -21,6 +21,12 @@ class FeatureFlags {
   static const bool enableAiFeedback =
       bool.fromEnvironment('ENABLE_AI_FEEDBACK', defaultValue: false);
 
+  /// Body check-in (photo) in AI Coach privacy settings. Off: 2.0 does not
+  /// show or promise it (PM, BR-02 follow-up). Turned on with its own
+  /// consent in a later release.
+  static const bool enableBodyPhoto =
+      bool.fromEnvironment('ENABLE_BODY_PHOTO', defaultValue: false);
+
   /// Account UI (A-1, D-12). Off in production until an auth backend is
   /// chosen and configured (docs/implementation/04_AUTH_BACKEND_OPTIONS.md).
   /// Even when on, training never waits for an account.
