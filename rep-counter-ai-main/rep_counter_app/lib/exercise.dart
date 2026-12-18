@@ -428,7 +428,7 @@ const dumbbellCurl = ExerciseProfile(
 
 const overheadExtension = ExerciseProfile(
   id: 'overhead_extension',
-  name: 'Đẩy tạ qua đầu',
+  name: 'Duỗi tay sau qua đầu',
   signal: _wristAboveNose,
   signalLabel: 'cổ tay trên mũi',
   repHi: 0.85,

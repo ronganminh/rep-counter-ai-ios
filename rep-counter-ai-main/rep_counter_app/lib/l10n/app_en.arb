@@ -1596,6 +1596,14 @@
   "@legacyExercisePickerLunge": {
     "description": "Existing inline context.tr in features/exercises/presentation/exercise_picker_screen.dart [source: repo inline tr; status: existing]"
   },
+  "legacyExercisePickerSquat": "Squat",
+  "@legacyExercisePickerSquat": {
+    "description": "Exercise picker card name [source: plan 11 PR A; status: new]"
+  },
+  "legacyExercisePickerJumpingJack": "Jumping jack",
+  "@legacyExercisePickerJumpingJack": {
+    "description": "Exercise picker card name [source: plan 11 PR A; status: new]"
+  },
   "legacyExercisePickerChooseExercise": "CHOOSE EXERCISE",
   "@legacyExercisePickerChooseExercise": {
     "description": "Existing inline context.tr in features/exercises/presentation/exercise_picker_screen.dart [source: repo inline tr; status: existing]"
@@ -17912,17 +17920,37 @@
   "@guideClipTitle": {
     "description": "[source: plan 07 PR A, namnq/workout-free-videos; status: new]"
   },
-  "guideClipBarbellNote": "Shown with a barbell",
-  "@guideClipBarbellNote": {
-    "description": "[source: plan 07 PR A, namnq/workout-free-videos; status: new]"
+  "guideClipPushUpLabel": "Looping demo video: push-up, seen from the front at an angle",
+  "@guideClipPushUpLabel": {
+    "description": "[source: plan 11 PR A, Pexels demo clips; status: new]"
   },
-  "guideClipPullUpLabel": "Looping demo video: wide-grip pull-up, seen from behind",
+  "guideClipPullUpLabel": "Looping demo video: pull-up, seen from the front",
   "@guideClipPullUpLabel": {
-    "description": "[source: plan 07 PR A, namnq/workout-free-videos; status: new]"
+    "description": "[source: plan 11 PR A, Pexels demo clips; status: new]"
   },
-  "guideClipCurlLabel": "Looping demo video: standing barbell curl",
+  "guideClipCurlLabel": "Looping demo video: standing dumbbell curl",
   "@guideClipCurlLabel": {
-    "description": "[source: plan 07 PR A, namnq/workout-free-videos; status: new]"
+    "description": "[source: plan 11 PR A, Pexels demo clips; status: new]"
+  },
+  "guideClipOverheadLabel": "Looping demo video: one-arm overhead dumbbell extension, seen from the side",
+  "@guideClipOverheadLabel": {
+    "description": "[source: plan 11 PR A, Pexels demo clips; status: new]"
+  },
+  "guideClipSquatLabel": "Looping demo video: bodyweight squat, seen from the side",
+  "@guideClipSquatLabel": {
+    "description": "[source: plan 11 PR A, Pexels demo clips; status: new]"
+  },
+  "guideClipSitUpLabel": "Looping demo video: sit-up (crunch), seen from the side",
+  "@guideClipSitUpLabel": {
+    "description": "[source: plan 11 PR A, Pexels demo clips; status: new]"
+  },
+  "guideClipJumpingJackLabel": "Looping demo video: jumping jack, seen from the front",
+  "@guideClipJumpingJackLabel": {
+    "description": "[source: plan 11 PR A, Pexels demo clips; status: new]"
+  },
+  "guideClipLungeLabel": "Looping demo video: lunge, seen from the side",
+  "@guideClipLungeLabel": {
+    "description": "[source: plan 11 PR A, Pexels demo clips; status: new]"
   },
   "guideClipPlay": "Play demo video",
   "@guideClipPlay": {
@@ -17946,27 +17974,99 @@
   },
   "guideCueCurl1": "Elbows stay pinned to the sides",
   "@guideCueCurl1": {
-    "description": "[source: plan 07 PR A, cue copied from workout-free-videos exercises.json; status: new; vi: own translation, needs review]"
+    "description": "[source: plan 07 PR A, cue kept for the Pexels dumbbell curl clip; status: new; vi: own translation, needs review]"
   },
   "guideCueCurl2": "Curl without leaning back",
   "@guideCueCurl2": {
-    "description": "[source: plan 07 PR A, cue copied from workout-free-videos exercises.json; status: new; vi: own translation, needs review]"
+    "description": "[source: plan 07 PR A, cue kept for the Pexels dumbbell curl clip; status: new; vi: own translation, needs review]"
   },
   "guideCueCurl3": "Lower all the way to full extension",
   "@guideCueCurl3": {
-    "description": "[source: plan 07 PR A, cue copied from workout-free-videos exercises.json; status: new; vi: own translation, needs review]"
+    "description": "[source: plan 07 PR A, cue kept for the Pexels dumbbell curl clip; status: new; vi: own translation, needs review]"
+  },
+  "guideCuePushUp1": "Hands under the shoulders, body in one straight line",
+  "@guideCuePushUp1": {
+    "description": "[source: plan 11 PR A, own cue for the Pexels demo clip; status: new; vi: own translation, needs review]"
+  },
+  "guideCuePushUp2": "Lower the chest until the elbows pass 90°",
+  "@guideCuePushUp2": {
+    "description": "[source: plan 11 PR A, own cue for the Pexels demo clip; status: new; vi: own translation, needs review]"
+  },
+  "guideCuePushUp3": "Push back up to straight arms",
+  "@guideCuePushUp3": {
+    "description": "[source: plan 11 PR A, own cue for the Pexels demo clip; status: new; vi: own translation, needs review]"
+  },
+  "guideCueOverhead1": "Hold the dumbbell overhead, arms straight",
+  "@guideCueOverhead1": {
+    "description": "[source: plan 11 PR A, own cue for the Pexels demo clip; status: new; vi: own translation, needs review]"
+  },
+  "guideCueOverhead2": "Bend only at the elbows, lowering behind the head",
+  "@guideCueOverhead2": {
+    "description": "[source: plan 11 PR A, own cue for the Pexels demo clip; status: new; vi: own translation, needs review]"
+  },
+  "guideCueOverhead3": "Elbows point up and stay close to the head",
+  "@guideCueOverhead3": {
+    "description": "[source: plan 11 PR A, own cue for the Pexels demo clip; status: new; vi: own translation, needs review]"
+  },
+  "guideCueSquat1": "Feet shoulder-width apart, chest up",
+  "@guideCueSquat1": {
+    "description": "[source: plan 11 PR A, own cue for the Pexels demo clip; status: new; vi: own translation, needs review]"
+  },
+  "guideCueSquat2": "Sit back and down until the thighs are level",
+  "@guideCueSquat2": {
+    "description": "[source: plan 11 PR A, own cue for the Pexels demo clip; status: new; vi: own translation, needs review]"
+  },
+  "guideCueSquat3": "Push through the heels to stand tall",
+  "@guideCueSquat3": {
+    "description": "[source: plan 11 PR A, own cue for the Pexels demo clip; status: new; vi: own translation, needs review]"
+  },
+  "guideCueSitUp1": "Lie on your back, knees bent, feet flat",
+  "@guideCueSitUp1": {
+    "description": "[source: plan 11 PR A, own cue for the Pexels demo clip; status: new; vi: own translation, needs review]"
+  },
+  "guideCueSitUp2": "Curl the shoulders up off the floor",
+  "@guideCueSitUp2": {
+    "description": "[source: plan 11 PR A, own cue for the Pexels demo clip; status: new; vi: own translation, needs review]"
+  },
+  "guideCueSitUp3": "Lower slowly, without pulling on the neck",
+  "@guideCueSitUp3": {
+    "description": "[source: plan 11 PR A, own cue for the Pexels demo clip; status: new; vi: own translation, needs review]"
+  },
+  "guideCueJumpingJack1": "Start with feet together, arms by the sides",
+  "@guideCueJumpingJack1": {
+    "description": "[source: plan 11 PR A, own cue for the Pexels demo clip; status: new; vi: own translation, needs review]"
+  },
+  "guideCueJumpingJack2": "Jump the feet wide as the arms go overhead",
+  "@guideCueJumpingJack2": {
+    "description": "[source: plan 11 PR A, own cue for the Pexels demo clip; status: new; vi: own translation, needs review]"
+  },
+  "guideCueJumpingJack3": "Jump back to the start and land softly",
+  "@guideCueJumpingJack3": {
+    "description": "[source: plan 11 PR A, own cue for the Pexels demo clip; status: new; vi: own translation, needs review]"
+  },
+  "guideCueLunge1": "Step one foot forward, torso upright",
+  "@guideCueLunge1": {
+    "description": "[source: plan 11 PR A, own cue for the Pexels demo clip; status: new; vi: own translation, needs review]"
+  },
+  "guideCueLunge2": "Lower until both knees bend about 90°",
+  "@guideCueLunge2": {
+    "description": "[source: plan 11 PR A, own cue for the Pexels demo clip; status: new; vi: own translation, needs review]"
+  },
+  "guideCueLunge3": "Push through the front heel to come up",
+  "@guideCueLunge3": {
+    "description": "[source: plan 11 PR A, own cue for the Pexels demo clip; status: new; vi: own translation, needs review]"
   },
   "settingsDemoVideosTitle": "Exercise demo videos",
   "@settingsDemoVideosTitle": {
     "description": "[source: plan 07 PR A, namnq/workout-free-videos; status: new]"
   },
-  "settingsDemoVideosBody": "The pull-up and curl demo videos come from workout-free-videos by namnq, released under CC0 1.0 (public domain). No credit is required; we credit the source anyway.",
+  "settingsDemoVideosBody": "The exercise demo videos are cut from videos on Pexels (pexels.com), used under the Pexels License. No credit is required; we credit the source anyway.",
   "@settingsDemoVideosBody": {
-    "description": "[source: plan 07 PR A, namnq/workout-free-videos; status: new]"
+    "description": "[source: plan 11 PR A, Pexels demo clips; status: new]"
   },
   "settingsDemoVideosOpen": "Open source page",
   "@settingsDemoVideosOpen": {
-    "description": "[source: plan 07 PR A, namnq/workout-free-videos; status: new]"
+    "description": "[source: plan 11 PR A, Pexels demo clips; status: new]"
   },
   "storyImageNotSaved": "Image not saved.",
   "@storyImageNotSaved": {
