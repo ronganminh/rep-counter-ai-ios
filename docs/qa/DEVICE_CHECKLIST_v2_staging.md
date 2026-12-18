@@ -69,12 +69,13 @@ Ghi cho mỗi dòng: ✅/❌, máy + OS, giờ. **★** = điều kiện nộp s
 |---|---|---|---|
 | R1 | Train › free workout push-up, 10+ rep thật | HUD đếm đúng, không giảm sau khi nghỉ; Results = HUD = History; form score hiện | cả |
 | R2 | Push-up: vào tư thế chậm, dừng giữa chừng, nghỉ 30 s rồi tiếp | Không rep ảo khi vào tư thế / trong lúc nghỉ (ca pushup-2 905 s, rest-regression) | cả |
-| R3 | Plan session Full Body A › **Dumbbell curl** › Start (camera) | Placement curl (L-D39), đếm 10 rep tạ đơn thật, không đếm khi hạ tay nghỉ; Results liên kết vào session (Done/Partial) | cả |
+| R3 | Plan session Full Body A › **Dumbbell curl** › Start. Staging bật `ENABLE_CURL_CAMERA`, store tắt theo L-D58 | Staging: placement curl (L-D39), đếm 10 rep tạ đơn thật, không đếm khi hạ tay nghỉ; Results liên kết vào session (Done/Partial). Ghi số rep đếm được / rep thật để đối chiếu tiêu chí ≥ 95 % | cả |
 | R4 | Curl: tốc độ nhanh (~0,5 s/rep) và chậm | Không mất rep nhanh (L-D41 cửa sổ theo thời gian) | cả |
-| R5 | Plan session Full Body B › **Pull-up** › Start | **Ghi nhận:** bản store vẫn mở camera cho pull-up dù gate BLOCKED (QA-20); đếm thử 3 rep, ghi kết quả; **không** quảng bá trong ghi chú reviewer | cả |
-| R6 | Exercises tab | Chỉ Push-up chọn được; Curl/Pull-up/Overhead ghi COMING SOON | cả |
+| R5 | Plan có bài không mở camera, ví dụ **Overhead extension** trong Full Body A/C › Start | Mở màn ghi tay, không mở camera (BR-01, PR #134). Template không còn pull-up (QA-20 đã đóng) | cả |
+| R6 | Exercises tab | Staging: Push-up và Curl chọn được. Bản store chỉ có Push-up. Các bài khác ghi tay, không có chữ "sắp có" ở onboarding | cả |
 | R7 | Kill app giữa buổi → mở lại | Màn khôi phục Resume / Save partial / Discard; số rep giữ | cả |
 | R8 | Xoay máy ngang | iP và An đều khoá dọc (L-D42 (5)) | cả |
+| R10 | **Thời gian đến rep đầu (BR-04 A, PR #142).** Cần build `diag` hoặc `--dart-define=SHOW_ACTIVATION_TIMER=true`. Gỡ app, cài mới, bấm giờ tay từ lúc chạm icon, đi hết onboarding → giải thích camera → Allow → tập push-up tới rep 1, **không tắt app giữa chừng**. Sau đó mở Settings › About › "First-rep timer (diag)" | Dòng hiện đủ mốc onboarding → camera explainer → permission → preview → placement ready → first rep. Mốc **first rep ≤ 60 s** (tiêu chí ship). Số bấm tay lớn hơn số ghi khoảng 0,5–2 s do cold start native. Settings › Xoá dữ liệu → dòng về "Not recorded on this install". Build store **không** có dòng này | cả |
 | R9 | Voice/haptic/âm set; clip demo curl/pull-up tắt tiếng, Reduce Motion → poster | Theo Settings | cả |
 
 ## 6. Đồng bộ, XP, bạn bè, inbox (rút gọn từ D12–D17)
