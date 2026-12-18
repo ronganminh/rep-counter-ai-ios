@@ -2414,5 +2414,7 @@
  ],
  "qa_count": 200,
  "machine_count": 200,
- "qa_doubt_count": 0
+ "qa_doubt_count": 0,
+ "pm_count": 200,
+ "rules": "docs/qa/GROUND_TRUTH_RULES.md"
 }

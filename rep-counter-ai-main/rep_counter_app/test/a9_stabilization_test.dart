@@ -69,10 +69,11 @@ void main() {
     expect(regression['pushup_1']['expected_engine_count'], 25);
     expect(regression['pushup_2']['expected_engine_count'], 30);
     // Human ground truth was filled in on 2026-12-18 from QA contact sheets
-    // (docs/qa/GROUND_TRUTH_v2.md, confirmed by PM); the engine baseline
-    // stays a separate, lower number.
-    expect(regression['pushup_1']['human_ground_truth'], 103);
-    expect(regression['pushup_2']['human_ground_truth'], 54);
+    // (docs/qa/GROUND_TRUTH_v2.md) and decided by PM under
+    // docs/qa/GROUND_TRUTH_RULES.md; the engine baseline is only a change
+    // detector for the CI replay and stays a separate, lower number.
+    expect(regression['pushup_1']['human_ground_truth'], 102);
+    expect(regression['pushup_2']['human_ground_truth'], 63);
 
     expect(baseline['pushup-a']['current_engine_count'], 25);
     expect(baseline['pushup-b']['current_engine_count'], 30);
@@ -85,12 +86,17 @@ void main() {
       expect(entry['human_ground_truth'], isA<int>(), reason: key);
       final sets = (entry['human_sets'] as List).cast<List>();
       final total = sets.fold<int>(0, (sum, s) => sum + (s[2] as int));
-      expect(total, greaterThanOrEqualTo(entry['human_ground_truth'] as int),
-          reason: '$key: sets must cover the ground truth');
+      expect(total, entry['human_ground_truth'],
+          reason: '$key: per-set counts must add up to the ground truth');
+      expect(entry['human_ground_truth_doubtful'], 0, reason: key);
+      expect(entry['ground_truth_rules'], 'docs/qa/GROUND_TRUTH_RULES.md',
+          reason: key);
     }
-    expect(baseline['pushup-a']['human_ground_truth'], 103);
-    expect(baseline['pushup-b']['human_ground_truth'], 54);
-    expect(baseline['pushup-b']['human_ground_truth_range'], [54, 69]);
+    expect(baseline['pushup-a']['human_ground_truth'], 102);
+    expect(baseline['pushup-b']['human_ground_truth'], 63);
+    expect(
+        baseline['pushup-b'].containsKey('human_ground_truth_range'), isFalse,
+        reason: 'PM decided pushup-b; no open range remains');
     expect(baseline['pushup-rest-regression']['human_ground_truth'], 200);
     expect(regression['pushup_1']['human_ground_truth'],
         baseline['pushup-a']['human_ground_truth']);

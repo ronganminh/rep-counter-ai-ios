@@ -206,7 +206,7 @@
       "notes": "Long real workout: 4 sets of alternating dumbbell curls separated by 2.5-3 min of rest. image_left/image_right are sides of the picture, not the lifter's arms. Rest windows include arm movements that are not curls (hand to the head while seated ~80-88 s, overhead stretch ~540 s).",
       "reviewed_by": "PM",
       "reviewed_on": "2026-12-18",
-      "review_evidence": "docs/qa/ground_truth/curl-img0967_p1..p3.jpg; all 65 eye-count timestamps matched a MediaPipe wrist-rise peak within 1.2 s; the only extra peak (680-682 s, both arms) is the set-down swing already noted as not counted"
+      "review_evidence": "docs/qa/ground_truth/curl-img0967_p1..p3.jpg; all 65 eye-count timestamps matched a MediaPipe wrist-rise peak within 1.2 s; the only extra peak (680-682 s, both arms) is the set-down swing already noted as not counted (PM decision 2026-12-18 under docs/qa/GROUND_TRUTH_RULES.md: a set-down swing is not a rep)"
     },
     "clip-pexels-push-up-4367576": {
       "kind": "pexels",

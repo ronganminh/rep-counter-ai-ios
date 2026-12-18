@@ -5,14 +5,14 @@
     "pushup_1": {
       "fixture_key": "pushup-1",
       "expected_engine_count": 25,
-      "human_ground_truth": 103,
-      "human_ground_truth_source": "test/fixtures/video_ground_truth.json (QA contact sheets 2026-12-18, confirmed by PM)"
+      "human_ground_truth": 102,
+      "human_ground_truth_source": "test/fixtures/video_ground_truth.json (QA contact sheets 2026-12-18, decided by PM under docs/qa/GROUND_TRUTH_RULES.md)"
     },
     "pushup_2": {
       "fixture_key": "pushup-2",
       "expected_engine_count": 30,
-      "human_ground_truth": 54,
-      "human_ground_truth_source": "test/fixtures/video_ground_truth.json (QA contact sheets 2026-12-18, confirmed by PM)"
+      "human_ground_truth": 63,
+      "human_ground_truth_source": "test/fixtures/video_ground_truth.json (QA contact sheets 2026-12-18, decided by PM under docs/qa/GROUND_TRUTH_RULES.md)"
     }
   },
   "full_sweep": [

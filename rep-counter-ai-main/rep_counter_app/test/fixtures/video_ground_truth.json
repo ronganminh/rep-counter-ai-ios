@@ -2,9 +2,9 @@
   "pushup-a": {
     "current_engine_count": 25,
     "previous_engine_count": 15,
-    "human_ground_truth": 103,
-    "notes": "Re-baselined for the push-up head-drop fallback channel (PR #94, owner decision 2026-11-03): iOS replay run 41425443801. Regression baseline only. Human ground truth 103 knee push-ups in 7 sets (QA contact sheets 2026-12-18, confirmed by PM); #44 at 239 s is doubtful (entered from kneeling). The engine replay counted 18 inside the sets and 7 while the person stood or knelt between sets.",
-    "human_ground_truth_doubtful": 1,
+    "human_ground_truth": 102,
+    "notes": "Re-baselined for the push-up head-drop fallback channel (PR #94, owner decision 2026-11-03): iOS replay run 41425443801. current_engine_count is a change detector for the CI replay, not an accuracy score. Human ground truth 102 knee push-ups in 7 sets (QA contact sheets 2026-12-18, decided by PM under docs/qa/GROUND_TRUTH_RULES.md). Candidate #44 at 239 s is excluded: the person moves from a forward stretch onto hands and knees with straight arms (elbow 169 deg at the low point), not a push-up. The engine replay counted 18 inside the sets and 7 while the person stood or knelt between sets.",
+    "human_ground_truth_doubtful": 0,
     "human_reviewed": true,
     "reviewed_by": "PM",
     "reviewed_on": "2026-12-18",
@@ -13,23 +13,20 @@
     "human_sets": [
       [46, 78, 22],
       [118, 149, 21],
-      [239, 277, 16],
+      [244, 277, 15],
       [419, 453, 15],
       [586, 605, 10],
       [683, 707, 10],
       [752, 776, 9]
-    ]
+    ],
+    "ground_truth_rules": "docs/qa/GROUND_TRUTH_RULES.md"
   },
   "pushup-b": {
     "current_engine_count": 30,
     "previous_engine_count": 21,
-    "human_ground_truth": 54,
-    "notes": "Re-baselined for the push-up head-drop fallback channel (PR #94, owner decision 2026-11-03): iOS replay run 41425443801. Regression baseline only. Human ground truth 54 standard push-ups in 9 sets (QA contact sheets 2026-12-18, confirmed by PM); up to 69 if the 6 shallow reps at 916-931 s and the 9 dive-bomber reps at 1192-1221 s are counted. The video also contains seated stretching, kneeling and child's pose; the engine replay counted 17 inside the sets and 13 during those non-push-up parts.",
-    "human_ground_truth_range": [
-      54,
-      69
-    ],
-    "human_ground_truth_doubtful": 15,
+    "human_ground_truth": 63,
+    "notes": "Re-baselined for the push-up head-drop fallback channel (PR #94, owner decision 2026-11-03): iOS replay run 41425443801. current_engine_count is a change detector for the CI replay, not an accuracy score. Human ground truth 63 push-ups in 9 sets (QA contact sheets 2026-12-18, decided by PM under docs/qa/GROUND_TRUTH_RULES.md): the 9 dive-bomber reps at 1192-1221 s count (full depth), the 6 shallow reps at 916-931 s do not (elbow 106-131 deg and head well above the neighbouring reps). The video also contains seated stretching, kneeling and child's pose; the engine replay counted 17 inside the sets and 13 during those non-push-up parts.",
+    "human_ground_truth_doubtful": 0,
     "human_reviewed": true,
     "reviewed_by": "PM",
     "reviewed_on": "2026-12-18",
@@ -42,10 +39,11 @@
       [264, 289, 6],
       [324, 352, 9],
       [613, 631, 10],
-      [916, 939, 10],
+      [932, 939, 4],
       [1192, 1221, 9],
       [1473, 1517, 9]
-    ]
+    ],
+    "ground_truth_rules": "docs/qa/GROUND_TRUTH_RULES.md"
   },
   "pushup-rest-regression": {
     "source_asset": "pushup-rest-regression.mp4",
@@ -109,6 +107,7 @@
       [1440, 1463, 20],
       [1613, 1633, 16],
       [1800, 1827, 24]
-    ]
+    ],
+    "ground_truth_rules": "docs/qa/GROUND_TRUTH_RULES.md"
   }
 }

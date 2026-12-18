@@ -395,7 +395,7 @@
    "bottom_nose_y": 0.84,
    "top_nose_y": 0.23,
    "qa_exclude": true,
-   "qa_note": "ng\u1ed3i g\u1eadp ng\u01b0\u1eddi gi\u00e3n c\u01a1, kh\u00f4ng ph\u1ea3i push-up"
+   "qa_note": "ngồi gập người giãn cơ, không phải push-up"
   },
   {
    "n": 33,
@@ -409,7 +409,7 @@
    "bottom_nose_y": 0.75,
    "top_nose_y": 0.16,
    "qa_exclude": true,
-   "qa_note": "ng\u1ed3i g\u1eadp ng\u01b0\u1eddi gi\u00e3n c\u01a1, kh\u00f4ng ph\u1ea3i push-up"
+   "qa_note": "ngồi gập người giãn cơ, không phải push-up"
   },
   {
    "n": 34,
@@ -543,7 +543,9 @@
    "bottom_nose_y": 0.76,
    "top_nose_y": 0.17,
    "qa_doubt": true,
-   "qa_note": "push-up n\u00f4ng, khu\u1ef7u 106\u2013131\u00b0 \u1edf \u0111\u00e1y"
+   "qa_note": "push-up nông, khuỷu 106–131° ở đáy",
+   "pm_decision": "exclude",
+   "pm_reason": "R3: shallow (elbow 106-131 deg, head 0.72-0.77 vs 0.84-0.96 on neighbouring reps)"
   },
   {
    "n": 45,
@@ -557,7 +559,9 @@
    "bottom_nose_y": 0.74,
    "top_nose_y": 0.15,
    "qa_doubt": true,
-   "qa_note": "push-up n\u00f4ng, khu\u1ef7u 106\u2013131\u00b0 \u1edf \u0111\u00e1y"
+   "qa_note": "push-up nông, khuỷu 106–131° ở đáy",
+   "pm_decision": "exclude",
+   "pm_reason": "R3: shallow (elbow 106-131 deg, head 0.72-0.77 vs 0.84-0.96 on neighbouring reps)"
   },
   {
    "n": 46,
@@ -571,7 +575,9 @@
    "bottom_nose_y": 0.77,
    "top_nose_y": 0.15,
    "qa_doubt": true,
-   "qa_note": "push-up n\u00f4ng, khu\u1ef7u 106\u2013131\u00b0 \u1edf \u0111\u00e1y"
+   "qa_note": "push-up nông, khuỷu 106–131° ở đáy",
+   "pm_decision": "exclude",
+   "pm_reason": "R3: shallow (elbow 106-131 deg, head 0.72-0.77 vs 0.84-0.96 on neighbouring reps)"
   },
   {
    "n": 47,
@@ -585,7 +591,9 @@
    "bottom_nose_y": 0.73,
    "top_nose_y": 0.14,
    "qa_doubt": true,
-   "qa_note": "push-up n\u00f4ng, khu\u1ef7u 106\u2013131\u00b0 \u1edf \u0111\u00e1y"
+   "qa_note": "push-up nông, khuỷu 106–131° ở đáy",
+   "pm_decision": "exclude",
+   "pm_reason": "R3: shallow (elbow 106-131 deg, head 0.72-0.77 vs 0.84-0.96 on neighbouring reps)"
   },
   {
    "n": 48,
@@ -599,7 +607,9 @@
    "bottom_nose_y": 0.72,
    "top_nose_y": 0.16,
    "qa_doubt": true,
-   "qa_note": "push-up n\u00f4ng, khu\u1ef7u 106\u2013131\u00b0 \u1edf \u0111\u00e1y"
+   "qa_note": "push-up nông, khuỷu 106–131° ở đáy",
+   "pm_decision": "exclude",
+   "pm_reason": "R3: shallow (elbow 106-131 deg, head 0.72-0.77 vs 0.84-0.96 on neighbouring reps)"
   },
   {
    "n": 49,
@@ -613,7 +623,9 @@
    "bottom_nose_y": 0.76,
    "top_nose_y": 0.13,
    "qa_doubt": true,
-   "qa_note": "push-up n\u00f4ng, khu\u1ef7u 106\u2013131\u00b0 \u1edf \u0111\u00e1y"
+   "qa_note": "push-up nông, khuỷu 106–131° ở đáy",
+   "pm_decision": "exclude",
+   "pm_reason": "R3: shallow (elbow 106-131 deg, head 0.72-0.77 vs 0.84-0.96 on neighbouring reps)"
   },
   {
    "n": 50,
@@ -675,7 +687,9 @@
    "bottom_nose_y": 0.82,
    "top_nose_y": 0.29,
    "qa_doubt": true,
-   "qa_note": "dive-bomber (pha g\u1eadp khu\u1ef7u)"
+   "qa_note": "dive-bomber (pha gập khuỷu)",
+   "pm_decision": "count",
+   "pm_reason": "R2: dive-bomber variant at full depth"
   },
   {
    "n": 55,
@@ -689,7 +703,7 @@
    "bottom_nose_y": 0.65,
    "top_nose_y": 0.44,
    "qa_exclude": true,
-   "qa_note": "pha pike c\u1ee7a dive-bomber, tay th\u1eb3ng"
+   "qa_note": "pha pike của dive-bomber, tay thẳng"
   },
   {
    "n": 56,
@@ -703,7 +717,9 @@
    "bottom_nose_y": 0.8,
    "top_nose_y": 0.32,
    "qa_doubt": true,
-   "qa_note": "dive-bomber (pha g\u1eadp khu\u1ef7u)"
+   "qa_note": "dive-bomber (pha gập khuỷu)",
+   "pm_decision": "count",
+   "pm_reason": "R2: dive-bomber variant at full depth"
   },
   {
    "n": 57,
@@ -717,7 +733,7 @@
    "bottom_nose_y": 0.68,
    "top_nose_y": 0.41,
    "qa_exclude": true,
-   "qa_note": "pha pike c\u1ee7a dive-bomber, tay th\u1eb3ng"
+   "qa_note": "pha pike của dive-bomber, tay thẳng"
   },
   {
    "n": 58,
@@ -731,7 +747,9 @@
    "bottom_nose_y": 0.79,
    "top_nose_y": 0.44,
    "qa_doubt": true,
-   "qa_note": "dive-bomber (pha g\u1eadp khu\u1ef7u)"
+   "qa_note": "dive-bomber (pha gập khuỷu)",
+   "pm_decision": "count",
+   "pm_reason": "R2: dive-bomber variant at full depth"
   },
   {
    "n": 59,
@@ -745,7 +763,7 @@
    "bottom_nose_y": 0.73,
    "top_nose_y": 0.45,
    "qa_exclude": true,
-   "qa_note": "pha pike c\u1ee7a dive-bomber, tay th\u1eb3ng"
+   "qa_note": "pha pike của dive-bomber, tay thẳng"
   },
   {
    "n": 60,
@@ -759,7 +777,9 @@
    "bottom_nose_y": 0.78,
    "top_nose_y": 0.32,
    "qa_doubt": true,
-   "qa_note": "dive-bomber (pha g\u1eadp khu\u1ef7u)"
+   "qa_note": "dive-bomber (pha gập khuỷu)",
+   "pm_decision": "count",
+   "pm_reason": "R2: dive-bomber variant at full depth"
   },
   {
    "n": 61,
@@ -773,7 +793,7 @@
    "bottom_nose_y": 0.68,
    "top_nose_y": 0.35,
    "qa_exclude": true,
-   "qa_note": "pha pike c\u1ee7a dive-bomber, tay th\u1eb3ng"
+   "qa_note": "pha pike của dive-bomber, tay thẳng"
   },
   {
    "n": 62,
@@ -787,7 +807,9 @@
    "bottom_nose_y": 0.75,
    "top_nose_y": 0.18,
    "qa_doubt": true,
-   "qa_note": "dive-bomber (pha g\u1eadp khu\u1ef7u)"
+   "qa_note": "dive-bomber (pha gập khuỷu)",
+   "pm_decision": "count",
+   "pm_reason": "R2: dive-bomber variant at full depth"
   },
   {
    "n": 63,
@@ -801,7 +823,7 @@
    "bottom_nose_y": 0.68,
    "top_nose_y": 0.37,
    "qa_exclude": true,
-   "qa_note": "pha pike c\u1ee7a dive-bomber, tay th\u1eb3ng"
+   "qa_note": "pha pike của dive-bomber, tay thẳng"
   },
   {
    "n": 64,
@@ -815,7 +837,9 @@
    "bottom_nose_y": 0.74,
    "top_nose_y": 0.24,
    "qa_doubt": true,
-   "qa_note": "dive-bomber (pha g\u1eadp khu\u1ef7u)"
+   "qa_note": "dive-bomber (pha gập khuỷu)",
+   "pm_decision": "count",
+   "pm_reason": "R2: dive-bomber variant at full depth"
   },
   {
    "n": 65,
@@ -829,7 +853,7 @@
    "bottom_nose_y": 0.63,
    "top_nose_y": 0.41,
    "qa_exclude": true,
-   "qa_note": "pha pike c\u1ee7a dive-bomber, tay th\u1eb3ng"
+   "qa_note": "pha pike của dive-bomber, tay thẳng"
   },
   {
    "n": 66,
@@ -843,7 +867,9 @@
    "bottom_nose_y": 0.88,
    "top_nose_y": 0.39,
    "qa_doubt": true,
-   "qa_note": "dive-bomber (pha g\u1eadp khu\u1ef7u)"
+   "qa_note": "dive-bomber (pha gập khuỷu)",
+   "pm_decision": "count",
+   "pm_reason": "R2: dive-bomber variant at full depth"
   },
   {
    "n": 67,
@@ -857,7 +883,9 @@
    "bottom_nose_y": 0.86,
    "top_nose_y": 0.38,
    "qa_doubt": true,
-   "qa_note": "dive-bomber (pha g\u1eadp khu\u1ef7u)"
+   "qa_note": "dive-bomber (pha gập khuỷu)",
+   "pm_decision": "count",
+   "pm_reason": "R2: dive-bomber variant at full depth"
   },
   {
    "n": 68,
@@ -871,7 +899,7 @@
    "bottom_nose_y": 0.68,
    "top_nose_y": 0.45,
    "qa_exclude": true,
-   "qa_note": "pha pike c\u1ee7a dive-bomber, tay th\u1eb3ng"
+   "qa_note": "pha pike của dive-bomber, tay thẳng"
   },
   {
    "n": 69,
@@ -885,7 +913,9 @@
    "bottom_nose_y": 0.89,
    "top_nose_y": 0.24,
    "qa_doubt": true,
-   "qa_note": "dive-bomber (pha g\u1eadp khu\u1ef7u)"
+   "qa_note": "dive-bomber (pha gập khuỷu)",
+   "pm_decision": "count",
+   "pm_reason": "R2: dive-bomber variant at full depth"
   },
   {
    "n": 70,
@@ -1007,7 +1037,7 @@
    "bottom_nose_y": 0.76,
    "top_nose_y": 0.05,
    "qa_exclude": true,
-   "qa_note": "qu\u1ef3 c\u00fai gi\u00e3n c\u01a1 (child pose), tay th\u1eb3ng"
+   "qa_note": "quỳ cúi giãn cơ (child pose), tay thẳng"
   },
   {
    "n": 80,
@@ -1021,7 +1051,7 @@
    "bottom_nose_y": 0.66,
    "top_nose_y": 0.04,
    "qa_exclude": true,
-   "qa_note": "qu\u1ef3 c\u00fai gi\u00e3n c\u01a1 (child pose), tay th\u1eb3ng"
+   "qa_note": "quỳ cúi giãn cơ (child pose), tay thẳng"
   },
   {
    "n": 81,
@@ -1035,7 +1065,7 @@
    "bottom_nose_y": 0.74,
    "top_nose_y": 0.05,
    "qa_exclude": true,
-   "qa_note": "qu\u1ef3 c\u00fai gi\u00e3n c\u01a1 (child pose), tay th\u1eb3ng"
+   "qa_note": "quỳ cúi giãn cơ (child pose), tay thẳng"
   },
   {
    "n": 82,
@@ -1049,7 +1079,7 @@
    "bottom_nose_y": 0.76,
    "top_nose_y": 0.03,
    "qa_exclude": true,
-   "qa_note": "qu\u1ef3 c\u00fai gi\u00e3n c\u01a1 (child pose), tay th\u1eb3ng"
+   "qa_note": "quỳ cúi giãn cơ (child pose), tay thẳng"
   },
   {
    "n": 83,
@@ -1063,10 +1093,12 @@
    "bottom_nose_y": 0.74,
    "top_nose_y": 0.04,
    "qa_exclude": true,
-   "qa_note": "qu\u1ef3 c\u00fai gi\u00e3n c\u01a1 (child pose), tay th\u1eb3ng"
+   "qa_note": "quỳ cúi giãn cơ (child pose), tay thẳng"
   }
  ],
  "qa_count": 69,
  "machine_count": 83,
- "qa_doubt_count": 15
+ "qa_doubt_count": 15,
+ "pm_count": 63,
+ "rules": "docs/qa/GROUND_TRUTH_RULES.md"
 }

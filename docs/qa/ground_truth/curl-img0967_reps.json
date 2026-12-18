@@ -40,7 +40,7 @@
    "n": 1,
    "bottom_i_sample": 64,
    "top_i_sample": 284,
-   "qa_note": "\u0111\u1ec9nh 00:14 l\u00e0 curl th\u1eadt (kh\u1edbp b\u1ea3n \u0111\u1ebfm c\u0169); khung \u0111\u00e1y l\u1ea5y l\u00fac c\u00fai nh\u1eb7t t\u1ea1"
+   "qa_note": "đỉnh 00:14 là curl thật (khớp bản đếm cũ); khung đáy lấy lúc cúi nhặt tạ"
   },
   {
    "arm": "R",
@@ -54,7 +54,7 @@
    "n": 2,
    "bottom_i_sample": 64,
    "top_i_sample": 322,
-   "qa_note": "\u0111\u1ec9nh l\u00e0 curl th\u1eadt; khung \u0111\u00e1y l\u1ea5y l\u00fac c\u00fai nh\u1eb7t t\u1ea1"
+   "qa_note": "đỉnh là curl thật; khung đáy lấy lúc cúi nhặt tạ"
   },
   {
    "arm": "L",
@@ -94,7 +94,7 @@
    "n": 5,
    "bottom_i_sample": 64,
    "top_i_sample": 434,
-   "qa_note": "\u0111\u1ec9nh l\u00e0 curl th\u1eadt; khung \u0111\u00e1y l\u1ea5y l\u00fac c\u00fai nh\u1eb7t t\u1ea1"
+   "qa_note": "đỉnh là curl thật; khung đáy lấy lúc cúi nhặt tạ"
   },
   {
    "arm": "R",
@@ -108,7 +108,7 @@
    "n": 6,
    "bottom_i_sample": 64,
    "top_i_sample": 471,
-   "qa_note": "\u0111\u1ec9nh l\u00e0 curl th\u1eadt; khung \u0111\u00e1y l\u1ea5y l\u00fac c\u00fai nh\u1eb7t t\u1ea1"
+   "qa_note": "đỉnh là curl thật; khung đáy lấy lúc cúi nhặt tạ"
   },
   {
    "arm": "L",
@@ -122,7 +122,7 @@
    "n": 7,
    "bottom_i_sample": 64,
    "top_i_sample": 565,
-   "qa_note": "\u0111\u1ec9nh l\u00e0 curl th\u1eadt; khung \u0111\u00e1y l\u1ea5y l\u00fac c\u00fai nh\u1eb7t t\u1ea1"
+   "qa_note": "đỉnh là curl thật; khung đáy lấy lúc cúi nhặt tạ"
   },
   {
    "arm": "R",
@@ -292,7 +292,7 @@
    "n": 20,
    "bottom_i_sample": 4666,
    "top_i_sample": 4768,
-   "qa_note": "\u0111\u1ec9nh l\u00e0 curl th\u1eadt; khung \u0111\u00e1y l\u1ea5y l\u00fac c\u00fai nh\u1eb7t t\u1ea1"
+   "qa_note": "đỉnh là curl thật; khung đáy lấy lúc cúi nhặt tạ"
   },
   {
    "arm": "R",
@@ -306,7 +306,7 @@
    "n": 21,
    "bottom_i_sample": 4666,
    "top_i_sample": 4804,
-   "qa_note": "\u0111\u1ec9nh l\u00e0 curl th\u1eadt; khung \u0111\u00e1y l\u1ea5y l\u00fac c\u00fai nh\u1eb7t t\u1ea1"
+   "qa_note": "đỉnh là curl thật; khung đáy lấy lúc cúi nhặt tạ"
   },
   {
    "arm": "L",
@@ -333,7 +333,7 @@
    "n": 23,
    "bottom_i_sample": 4666,
    "top_i_sample": 4873,
-   "qa_note": "\u0111\u1ec9nh l\u00e0 curl th\u1eadt; khung \u0111\u00e1y l\u1ea5y l\u00fac c\u00fai nh\u1eb7t t\u1ea1"
+   "qa_note": "đỉnh là curl thật; khung đáy lấy lúc cúi nhặt tạ"
   },
   {
    "arm": "L",
@@ -478,7 +478,7 @@
    "bottom_i_sample": 5418,
    "top_i_sample": 5455,
    "qa_exclude": true,
-   "qa_note": "c\u00fai \u0111\u1eb7t t\u1ea1, quay l\u01b0ng \u2013 kh\u00f4ng ph\u1ea3i curl"
+   "qa_note": "cúi đặt tạ, quay lưng – không phải curl"
   },
   {
    "arm": "L",
@@ -493,7 +493,7 @@
    "bottom_i_sample": 5448,
    "top_i_sample": 5473,
    "qa_exclude": true,
-   "qa_note": "quay l\u01b0ng \u0111i l\u1ea1i"
+   "qa_note": "quay lưng đi lại"
   },
   {
    "arm": "L",
@@ -508,7 +508,7 @@
    "bottom_i_sample": 5494,
    "top_i_sample": 5522,
    "qa_exclude": true,
-   "qa_note": "c\u00fai r\u1ed3i ng\u1ed3i gh\u1ebf"
+   "qa_note": "cúi rồi ngồi ghế"
   },
   {
    "arm": "LR",
@@ -523,7 +523,7 @@
    "bottom_i_sample": 8595,
    "top_i_sample": 8601,
    "qa_exclude": true,
-   "qa_note": "gh\u1ebf tr\u1ed1ng, kh\u00f4ng c\u00f3 ng\u01b0\u1eddi"
+   "qa_note": "ghế trống, không có người"
   },
   {
    "arm": "L",
@@ -550,7 +550,7 @@
    "n": 39,
    "bottom_i_sample": 8699,
    "top_i_sample": 8920,
-   "qa_note": "\u0111\u1ec9nh l\u00e0 curl th\u1eadt; khung \u0111\u00e1y l\u1ea5y l\u00fac c\u00fai nh\u1eb7t t\u1ea1"
+   "qa_note": "đỉnh là curl thật; khung đáy lấy lúc cúi nhặt tạ"
   },
   {
    "arm": "L",
@@ -747,7 +747,7 @@
    "bottom_i_sample": 9615,
    "top_i_sample": 9635,
    "qa_exclude": true,
-   "qa_note": "c\u00fai \u0111\u1eb7t t\u1ea1 xu\u1ed1ng"
+   "qa_note": "cúi đặt tạ xuống"
   },
   {
    "arm": "LR",
@@ -762,7 +762,7 @@
    "bottom_i_sample": 12622,
    "top_i_sample": 12631,
    "qa_exclude": true,
-   "qa_note": "\u0111i ra gh\u1ebf, kh\u00f4ng c\u1ea7m t\u1ea1"
+   "qa_note": "đi ra ghế, không cầm tạ"
   },
   {
    "arm": "L",
@@ -776,7 +776,7 @@
    "n": 56,
    "bottom_i_sample": 12668,
    "top_i_sample": 12893,
-   "qa_note": "\u0111\u1ec9nh l\u00e0 curl th\u1eadt; khung \u0111\u00e1y l\u1ea5y l\u00fac c\u00fai nh\u1eb7t t\u1ea1"
+   "qa_note": "đỉnh là curl thật; khung đáy lấy lúc cúi nhặt tạ"
   },
   {
    "arm": "R",
@@ -790,7 +790,7 @@
    "n": 57,
    "bottom_i_sample": 12668,
    "top_i_sample": 12928,
-   "qa_note": "\u0111\u1ec9nh l\u00e0 curl th\u1eadt; khung \u0111\u00e1y l\u1ea5y l\u00fac c\u00fai nh\u1eb7t t\u1ea1"
+   "qa_note": "đỉnh là curl thật; khung đáy lấy lúc cúi nhặt tạ"
   },
   {
    "arm": "L",
@@ -830,7 +830,7 @@
    "n": 60,
    "bottom_i_sample": 12668,
    "top_i_sample": 13036,
-   "qa_note": "\u0111\u1ec9nh l\u00e0 curl th\u1eadt; khung \u0111\u00e1y l\u1ea5y l\u00fac c\u00fai nh\u1eb7t t\u1ea1"
+   "qa_note": "đỉnh là curl thật; khung đáy lấy lúc cúi nhặt tạ"
   },
   {
    "arm": "R",
@@ -987,12 +987,16 @@
    "n": 72,
    "bottom_i_sample": 13607,
    "top_i_sample": 13649,
-   "qa_note": "682 s: hai t\u1ea1 vung l\u00ean m\u1ed9t ph\u1ea7n khi \u0111\u1eb7t xu\u1ed1ng (b\u1ea3n \u0111\u1ebfm c\u0169 kh\u00f4ng t\u00ednh) \u2013 PM quy\u1ebft",
-   "qa_doubt": true
+   "qa_note": "682 s: hai tạ vung lên một phần khi đặt xuống (bản đếm cũ không tính) – PM quyết",
+   "qa_doubt": true,
+   "pm_decision": "exclude",
+   "pm_reason": "R4: set-down swing, not a rep"
   }
  ],
  "frame_index_fixed": true,
  "qa_count": 66,
  "machine_count": 72,
- "qa_doubt_count": 1
+ "qa_doubt_count": 1,
+ "pm_count": 65,
+ "rules": "docs/qa/GROUND_TRUTH_RULES.md"
 }
