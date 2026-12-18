@@ -169,6 +169,7 @@ class _SettingsPageState extends State<SettingsPage> {
       await WorkoutHistoryStore().clear();
       await const CalibrationStore().clearAll();
       await AchievementService.clearAll();
+      await ActivationTimer.clear();
       if (!mounted) return;
       setState(() {
         _count = _loadCount();
@@ -200,7 +201,10 @@ class _SettingsPageState extends State<SettingsPage> {
       return;
     }
     try {
-      if (scope != DeleteScope.account) await WorkoutHistoryStore().clear();
+      if (scope != DeleteScope.account) {
+        await WorkoutHistoryStore().clear();
+        await ActivationTimer.clear();
+      }
     } catch (_) {
       if (mounted) {
         AppToast.show(context, l.legacySettingsPageCouldNotDeleteData,

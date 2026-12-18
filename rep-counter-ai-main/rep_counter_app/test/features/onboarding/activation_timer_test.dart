@@ -188,4 +188,13 @@ void main() {
     expect(flags,
         contains("'SHOW_ACTIVATION_TIMER',\n          defaultValue: false"));
   });
+
+  test('clear removes the saved record', () async {
+    SharedPreferences.setMockInitialValues(
+        {ActivationTimer.prefsKey: '{"app_open":0,"first_rep":4000}'});
+    final prefs = await SharedPreferences.getInstance();
+    expect(await ActivationTimer.read(prefs: prefs), isNotEmpty);
+    await ActivationTimer.clear(prefs: prefs);
+    expect(await ActivationTimer.read(prefs: prefs), isEmpty);
+  });
 }
