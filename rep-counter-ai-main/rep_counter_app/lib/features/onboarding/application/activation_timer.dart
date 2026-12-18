@@ -27,6 +27,12 @@ enum ActivationMark {
 /// - Only on the first install: a process that starts with onboarding already
 ///   done, or with an earlier record, records nothing.
 /// - Times come from a monotonic [Stopwatch] started at [appOpened], in ms.
+///   The clock starts when Dart's `main()` runs, so it leaves out the native
+///   cold start (about 0.5-2 s before Dart runs); the real tap-to-first-rep
+///   time is a little longer than the record.
+/// - Only one app process is measured: if the app is closed after onboarding
+///   and opened again, the next launch sees `onboarding_v1` and records
+///   nothing more, so a record without `first_rep` is expected, not a bug.
 /// - Each mark is recorded once; the record lives only in
 ///   SharedPreferences (`activation_v1`). Nothing is sent anywhere: the class
 ///   has no network code and no other part of the app reads the key except
@@ -106,6 +112,12 @@ class ActivationTimer {
   /// Waits for pending writes (tests).
   @visibleForTesting
   Future<void> flush() => _queue;
+
+  /// Removes the saved record ("Delete data" in Settings).
+  static Future<void> clear({SharedPreferences? prefs}) async {
+    final p = prefs ?? await SharedPreferences.getInstance();
+    await p.remove(prefsKey);
+  }
 
   /// The saved record, in [ActivationMark] order; empty if none.
   static Future<List<(ActivationMark, int)>> read(
