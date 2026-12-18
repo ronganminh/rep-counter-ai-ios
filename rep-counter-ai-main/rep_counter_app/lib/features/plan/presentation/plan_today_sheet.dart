@@ -45,8 +45,11 @@ Future<void> showPlanTodaySheet(BuildContext context, ExerciseProfile profile,
                                     sessionId: sessionId,
                                     repository: repository)));
                           }),
-                    // The movement before it starts (plan 07 PR A).
-                    if (ExerciseGuideClip.forExercise(profile.id) != null) ...[
+                    // The movement before it starts (plan 07 PR A), when
+                    // the sheet is for one exercise. The Train button's
+                    // sheet (today's plan + free push-up) stays short.
+                    if (!showPlan &&
+                        ExerciseGuideClip.forExercise(profile.id) != null) ...[
                       ExerciseGuideCard(exerciseId: profile.id),
                       const SizedBox(height: 20),
                     ],

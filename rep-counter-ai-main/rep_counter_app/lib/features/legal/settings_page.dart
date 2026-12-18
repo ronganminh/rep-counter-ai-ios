@@ -401,7 +401,7 @@ class _SettingsPageState extends State<SettingsPage> {
               key: const Key('settings-demo-videos'),
               icon: LucideIcons.film,
               title: context.l10n.settingsDemoVideosTitle,
-              subtitle: 'workout-free-videos · ${ExerciseGuideClip.license}',
+              subtitle: ExerciseGuideClip.license,
               onTap: () => showDialog<void>(
                   context: context,
                   builder: (context) => AlertDialog(
@@ -409,11 +409,11 @@ class _SettingsPageState extends State<SettingsPage> {
                         content: SingleChildScrollView(
                             child: Text(
                                 '${context.l10n.settingsDemoVideosBody}\n\n'
-                                '${ExerciseGuideClip.source}')),
+                                '${ExerciseGuideClip.licenseUrl}')),
                         actions: [
                           TextButton(
                               onPressed: () =>
-                                  AppLinks.open(ExerciseGuideClip.source),
+                                  AppLinks.open(ExerciseGuideClip.licenseUrl),
                               child: Text(context.l10n.settingsDemoVideosOpen)),
                           TextButton(
                               onPressed: () => Navigator.pop(context),
