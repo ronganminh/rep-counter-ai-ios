@@ -2130,6 +2130,10 @@
   "@legacyOnboardingPageStartPushUpsSquats": {
     "description": "Existing inline context.tr in features/legal/onboarding_page.dart [source: repo inline tr; status: existing]"
   },
+  "onboardingCameraCountsBody": "Push-ups are counted by your camera. Log other exercises by hand.",
+  "@onboardingCameraCountsBody": {
+    "description": "Onboarding page 1 body (BR-02, QA-09): what the camera counts in 2.0 (DN-2 = B). Promises nothing else. VI marked for review (D-41)."
+  },
   "legacyOnboardingPageSideView": "SIDE VIEW",
   "@legacyOnboardingPageSideView": {
     "description": "Existing inline context.tr in features/legal/onboarding_page.dart [source: repo inline tr; status: existing]"
@@ -19544,6 +19548,10 @@
   "@ptConsentBody": {
     "description": "AI Coach · PT (2026-11-25) · source EN · VI machine-assisted, needs native review (D-41)"
   },
+  "ptConsentBodyProvider": "To plan and review your training, the app sends workout summaries to the RepCoach server, which uses GroqCloud as its AI model provider. The Privacy policy (section 8) explains how.",
+  "@ptConsentBodyProvider": {
+    "description": "QA-21: AI Coach consent body naming the processor (GroqCloud), replacing ptConsentBody on the consent screen. Ask again (new consent key) if the provider changes. VI needs native review (D-41)."
+  },
   "ptSent": "Sent",
   "@ptSent": {
     "description": "AI Coach · PT (2026-11-25) · source EN · VI machine-assisted, needs native review (D-41)"
@@ -19765,6 +19773,18 @@
   "ptWeekMade": "Made {date} · {credits} AI credits used",
   "@ptWeekMade": {
     "description": "AI Coach · PT (2026-11-25) · source EN · VI machine-assisted, needs native review (D-41)",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "credits": {
+        "type": "int"
+      }
+    }
+  },
+  "coachWeekMadeCredits": "Made {date} · {credits, plural, =1{1 AI credit used} other{{credits} AI credits used}}",
+  "@coachWeekMadeCredits": {
+    "description": "QA-22: week suggestion footer with the real cost (1 credit, L-D45 (3)); plural-aware replacement for ptWeekMade. VI needs native review (D-41).",
     "placeholders": {
       "date": {
         "type": "String"
