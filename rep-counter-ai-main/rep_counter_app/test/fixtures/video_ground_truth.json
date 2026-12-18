@@ -2,32 +2,112 @@
   "pushup-a": {
     "current_engine_count": 25,
     "previous_engine_count": 15,
-    "human_ground_truth": null,
-    "notes": "Re-baselined for the push-up head-drop fallback channel (PR #94, owner decision 2026-11-03): iOS replay run 41425443801. Regression baseline only; not yet human-verified."
+    "human_ground_truth": 102,
+    "notes": "Re-baselined for the push-up head-drop fallback channel (PR #94, owner decision 2026-11-03): iOS replay run 41425443801. current_engine_count is a change detector for the CI replay, not an accuracy score. Human ground truth 102 knee push-ups in 7 sets (QA contact sheets 2026-12-18, decided by PM under docs/qa/GROUND_TRUTH_RULES.md). Candidate #44 at 239 s is excluded: the person moves from a forward stretch onto hands and knees with straight arms (elbow 169 deg at the low point), not a push-up. The engine replay counted 18 inside the sets and 7 while the person stood or knelt between sets.",
+    "human_ground_truth_doubtful": 0,
+    "human_reviewed": true,
+    "reviewed_by": "PM",
+    "reviewed_on": "2026-12-18",
+    "review_evidence": "docs/qa/ground_truth (contact sheets) + docs/qa/GROUND_TRUTH_v2.md",
+    "human_sets_format": "[start_s, end_s, reps]",
+    "human_sets": [
+      [46, 78, 22],
+      [118, 149, 21],
+      [244, 277, 15],
+      [419, 453, 15],
+      [586, 605, 10],
+      [683, 707, 10],
+      [752, 776, 9]
+    ],
+    "ground_truth_rules": "docs/qa/GROUND_TRUTH_RULES.md"
   },
   "pushup-b": {
     "current_engine_count": 30,
     "previous_engine_count": 21,
-    "human_ground_truth": null,
-    "notes": "Re-baselined for the push-up head-drop fallback channel (PR #94, owner decision 2026-11-03): iOS replay run 41425443801. Regression baseline only; not yet human-verified."
+    "human_ground_truth": 63,
+    "notes": "Re-baselined for the push-up head-drop fallback channel (PR #94, owner decision 2026-11-03): iOS replay run 41425443801. current_engine_count is a change detector for the CI replay, not an accuracy score. Human ground truth 63 push-ups in 9 sets (QA contact sheets 2026-12-18, decided by PM under docs/qa/GROUND_TRUTH_RULES.md): the 9 dive-bomber reps at 1192-1221 s count (full depth), the 6 shallow reps at 916-931 s do not (elbow 106-131 deg and head well above the neighbouring reps). The video also contains seated stretching, kneeling and child's pose; the engine replay counted 17 inside the sets and 13 during those non-push-up parts.",
+    "human_ground_truth_doubtful": 0,
+    "human_reviewed": true,
+    "reviewed_by": "PM",
+    "reviewed_on": "2026-12-18",
+    "review_evidence": "docs/qa/ground_truth (contact sheets) + docs/qa/GROUND_TRUTH_v2.md",
+    "human_sets_format": "[start_s, end_s, reps]",
+    "human_sets": [
+      [20, 37, 6],
+      [68, 92, 6],
+      [116, 141, 4],
+      [264, 289, 6],
+      [324, 352, 9],
+      [613, 631, 10],
+      [932, 939, 4],
+      [1192, 1221, 9],
+      [1473, 1517, 9]
+    ],
+    "ground_truth_rules": "docs/qa/GROUND_TRUTH_RULES.md"
   },
   "pushup-rest-regression": {
     "source_asset": "pushup-rest-regression.mp4",
     "sha256": "1e1919ecbb0ed93d99491043d61c9fdc1ccf92986e825f2f92718a19449dc853",
     "duration_ms": 1829591,
     "rest_intervals_ms": [
-      [60000, 150000],
-      [205000, 350000],
-      [400000, 615000],
-      [665000, 830000],
-      [885000, 995000],
-      [1060000, 1220000],
-      [1275000, 1435000],
-      [1480000, 1595000],
-      [1650000, 1790000]
+      [
+        60000,
+        150000
+      ],
+      [
+        205000,
+        350000
+      ],
+      [
+        400000,
+        615000
+      ],
+      [
+        665000,
+        830000
+      ],
+      [
+        885000,
+        995000
+      ],
+      [
+        1060000,
+        1220000
+      ],
+      [
+        1275000,
+        1435000
+      ],
+      [
+        1480000,
+        1595000
+      ],
+      [
+        1650000,
+        1790000
+      ]
     ],
     "current_engine_count": null,
-    "human_ground_truth": null,
-    "notes": "Raw iPhone video with short push-up sets separated by long seated rest periods. Use to reject rep increases while resting; establish a count baseline only after human annotation."
+    "human_ground_truth": 200,
+    "notes": "Raw iPhone video with short push-up sets separated by long seated rest periods. Use to reject rep increases while resting; human annotation 2026-12-18: 200 full push-ups in 10 sets (20,20,20,20,20,19,21,20,16,24), none inside the rest intervals. current_engine_count stays null until the owner sets a baseline.",
+    "human_ground_truth_doubtful": 0,
+    "human_reviewed": true,
+    "reviewed_by": "PM",
+    "reviewed_on": "2026-12-18",
+    "review_evidence": "docs/qa/ground_truth (contact sheets) + docs/qa/GROUND_TRUTH_v2.md",
+    "human_sets_format": "[start_s, end_s, reps]",
+    "human_sets": [
+      [5, 27, 20],
+      [171, 192, 20],
+      [367, 390, 20],
+      [627, 650, 20],
+      [847, 867, 20],
+      [1020, 1042, 19],
+      [1230, 1255, 21],
+      [1440, 1463, 20],
+      [1613, 1633, 16],
+      [1800, 1827, 24]
+    ],
+    "ground_truth_rules": "docs/qa/GROUND_TRUTH_RULES.md"
   }
 }
