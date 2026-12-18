@@ -1,6 +1,6 @@
 # Briefs
 
-Mỗi item P0 có hai file. `*_DEV.md` dành cho phiên Dev: phạm vi, AC, test, PR-ready. `*_QA.md` dành cho phiên QA: test plan.
+Mỗi item P0 có hai file (riêng QA-GT chỉ có file QA). `*_DEV.md` dành cho phiên Dev: phạm vi, AC, test, PR-ready. `*_QA.md` dành cho phiên QA: test plan.
 
 | Brief | Backlog | Trạng thái | Chờ quyết định |
 |---|---|---|---|
@@ -8,6 +8,7 @@ Mỗi item P0 có hai file. `*_DEV.md` dành cho phiên Dev: phạm vi, AC, test
 | BR-02 Không hứa tính năng chưa có + link membership | ST-01, NT-01 | PR #135 | — |
 | BR-03 Cấu hình production + gate | ST-02 | PR #136 | — |
 | BR-04 Onboarding 60 giây | ON-01 | sẵn sàng | — |
+| QA-GT Ground truth push-up (chỉ QA) | QA-GT | sẵn sàng | — |
 
 Quy tắc chung cho Dev:
 - Mỗi brief là một PR nhỏ, base `main`.

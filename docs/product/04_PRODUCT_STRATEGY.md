@@ -68,7 +68,7 @@ QUAY LẠI                      ĐƯỢC NHÌN THẤY
 
 | Bước | Tính năng hiện có | Còn thiếu cho vòng lặp |
 |---|---|---|
-| Tập | Camera push-up + curl; plan; ghi tay; timer; khôi phục buổi | Thời gian tới rep đầu chưa đo (ON-01); thư viện 8 bài (2.1) |
+| Tập | Camera push-up (curl sau cờ, L-D59); plan; ghi tay; timer; khôi phục buổi | Thời gian tới rep đầu chưa đo (ON-01); thư viện 8 bài (2.1) |
 | Được nhìn thấy | Results v2; AI v1 miễn phí; Coach review (1 credit) | Review cần tài khoản + consent. Người mới (khách) chỉ thấy Results + AI v1 |
 | Quay lại | NT-1 + câu nhắc thân mật (NT-2); streak; Coach's pick (cần ≥ 3 buổi, D-32) | Push từ xa (2.2); Coach's pick chưa có lý do do AI viết (AIC-03, 2.1) |
 
@@ -94,7 +94,7 @@ Riêng các mốc cố định ở bước 7 đã khoảng 4,5 s.
 
 Brief: `briefs/BR-04_DEV.md`. Nguyên tắc:
 - Một đường thẳng từ onboarding tới camera push-up, các bước khác để sau.
-- Màn đặt máy cho push-up và curl có hình rõ ràng.
+- Màn đặt máy cho push-up có hình rõ ràng (curl cùng mẫu khi bật cờ).
 - **Không** đổi màn quyền camera. Quy tắc 5.1.1(iv) (L-D24, L-D38) là cứng: một nút Continue, sau đó luôn là prompt của hệ điều hành.
 
 ## 6. Tiêu chí ship đo được

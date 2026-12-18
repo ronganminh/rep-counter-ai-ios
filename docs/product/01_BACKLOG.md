@@ -17,12 +17,13 @@ Ngày **2026-12-17** (cập nhật sau L-D58 cùng ngày) · Nguồn trạng th�
 
 | # | ID | Việc | Trạng thái | Brief / PR |
 |---|---|---|---|---|
-| 1 | LIB-01 | Camera chỉ đếm bài đã qua gate (push-up + curl) | PR mở, chờ review | BR-01 · #134 |
+| 1 | LIB-01 | Camera chỉ đếm bài đã qua gate (2.0: **chỉ push-up**; curl sau cờ, L-D59) | PR mở, chờ review | BR-01 · #134 |
 | 2 | ST-01 | Không hứa tính năng chưa có + link membership | PR mở | BR-02 · #135 |
 | 3 | ST-02 | Mẫu cấu hình production + gate | PR mở | BR-03 · #136 |
 | 4 | QA-P2 | Consent nêu GroqCloud, tuần tới 1 credit, nhắc AI cần consent, build 20, What's New | PR mở; PM đã góp ý câu chữ | #137 |
 | 5 | **ON-01** | Onboarding 60 giây: mở app → rep đầu ≤ 60 s | **brief mới** | BR-04 |
-| 5b | **LIB-09** | Curl đạt M1/M2 (≥ 95 %, 0 rep thừa) trước RC, nếu không thì tập camera 2.0 lùi về chỉ push-up | **mới**, xem 02 §2 | brief đợt sau |
+| 5b | **LIB-09** | Curl sau cờ `ENABLE_CURL_CAMERA` (off); Dev cải thiện curl tới ≥ 95 %, 0 rep thừa; đạt trước RC thì bật | **chốt** (L-D59); Dev đang mở PR | — |
+| 5c | **QA-GT** | Ground truth push-up do người đếm cho 3 fixture (contact sheet đánh số, PM xác nhận) | **giao QA** | `briefs/QA-GT_QA.md` |
 | 6 | LIB-08 | Đổi tên "sit-up" → **Crunch** / "Gập bụng" ở mọi nơi hiển thị | chưa giao | brief đợt sau |
 | 7 | BC-00 | Ẩn hẳn dòng Body check-in khi `ENABLE_BODY_PHOTO` tắt | chưa giao | brief đợt sau |
 | 8 | Q-01 | Checklist máy thật trên build 2.0.0 (20) | QA đang làm | #127 |
@@ -76,7 +77,8 @@ Ngày **2026-12-17** (cập nhật sau L-D58 cùng ngày) · Nguồn trạng th�
 | LIB-04 | Là owner, tôi biết độ chính xác thật của engine. | R-02: thêm ground truth do người đếm cho 3 video tham chiếu; báo cáo đúng/thiếu/thừa theo bài | P1 | M | owner quay/đếm | — |
 | LIB-05 | Là người dùng, rep đầu tiên không bị mất khi tôi bắt đầu trước khi app sẵn sàng. | PR #103 (L-D40) được owner review; replay baseline không đổi hoặc thay đổi có giải thích | P1 | S | owner | — |
 | LIB-06 | Là người dùng, pull-up được mở cho tôi. | Gate A8 pass (fixture có chú thích từng rep, replay CameraPage, máy thật) | P2 | L | LIB-03 | 2.1 |
-| LIB-09 | Là người dùng, curl đếm bằng camera đúng như push-up. | (1) Owner đếm lại 65 rep của `IMG_0967` (`human_reviewed: true`). (2) Dev chạy lại smoke curl trên `main` mới nhất (sau L-D41). (3) Đạt ≥ 95 % và 0 rep thừa trên mọi fixture curl → giữ curl trong `cameraExerciseIds`. Không đạt → #134 (hoặc PR sau) đặt tập camera = `{push_up}`, curl ghi tay; What's New và review notes bỏ câu curl. Số đo hiện tại (CI run 45482940261, 24/11): 61/65 = **93,8 %**, **2 rep thừa** (giữa các set) | **P0** | S (Dev) + owner đếm | #134 | 2.1 (rep sai khi review), 2.3.1 |
+| LIB-09 | Là người dùng, curl đếm bằng camera đúng như push-up. | **Chốt (L-D59):** 2.0 tập camera = `{push_up}`; curl giữ code, bật bằng `ENABLE_CURL_CAMERA` (mặc định off, có trong `check_flag_defaults`); khi off curl ghi tay ở mọi nơi. Dev mở PR cải thiện curl; bật cờ trong defines production chỉ khi trước RC curl đạt ≥ 95 % và 0 rep thừa trên mọi fixture curl, với ground truth người đếm (`IMG_0967` đếm lại, `human_reviewed: true`). What's New / review notes không nhắc curl trừ khi cờ bật. Số đo hiện tại (CI run 45482940261, 24/11): 61/65 = **93,8 %**, **2 rep thừa** (giữa các set) | **P0** | S (Dev) + owner đếm | #134 | 2.1 (rep sai khi review), 2.3.1 |
+| QA-GT | Là PM, tôi có số rep push-up do người đếm để M1/M2 có nghĩa. | Xem `briefs/QA-GT_QA.md`: contact sheet đánh số cho `pushup-1`, `pushup-2`, `pushup-rest-regression`; PM xác nhận bằng mắt; ghi `human_ground_truth` vào `video_ground_truth.json` (PR riêng của QA/Dev) | **P0** | M (QA) + S (PM) | công cụ `tool/clip_rep_sheet.py` (#129) | — |
 | LIB-08 | Là người dùng, tên bài khớp động tác trong clip. | "Sit-up" đổi thành **Crunch** (EN) / **Gập bụng** (VI) ở picker, plan, lịch sử, clip, store, AI prompt; `id` lưu trữ giữ nguyên `situp` (không migration). Test l10n parity | **P0** | S | #132 | 2.3.1 (tên đúng nội dung) |
 | LIB-07 | Voice coach thời gian thực (Phase 6) | Thiết kế 35 frame; chỉ bắt đầu sau khi engine 8 bài ổn định | P3 | L | LIB-03 | — |
 

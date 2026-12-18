@@ -23,6 +23,7 @@
 | 10 | Kill app giữa buổi pull-up (build cũ / diag), mở bằng build mới | draft pull-up | store | Recovery chỉ có Save partial / Discard, không Resume camera |
 | 11 | Targets editor, đổi curl sang Camera | curl | store | Không chọn được, có lý do |
 | 12 | Bất kỳ | pull-up | `ENABLE_PULL_UP=true` | Camera |
+| 12b | Bất kỳ | curl | `ENABLE_CURL_CAMERA=true` (L-D59) | Camera; không cờ → ghi tay (dòng 2) |
 | 13 | Bất kỳ | mọi bài | `ENABLE_ALL_EXERCISES=true` | Camera (như trước) |
 
 ## Kiểm tra thêm

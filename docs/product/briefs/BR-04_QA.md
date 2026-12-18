@@ -21,7 +21,7 @@
 
 **Đạt:** trung vị 5 lần ≤ 60 s trên mỗi máy, và chênh lệch giữa đo tay và `first_rep` ≤ 3 s. Nếu không đạt, ghi bước nào chiếm nhiều thời gian nhất.
 
-Lặp thêm 3 lần với **curl** (đi từ Train sheet, buổi đầu: không có màn mục tiêu).
+Curl: chỉ đo khi build bật `ENABLE_CURL_CAMERA` (L-D59). Khi đó lặp thêm 3 lần (đi từ Train sheet, buổi đầu: không có màn mục tiêu).
 
 ## Ca kiểm tra thêm
 
@@ -32,7 +32,7 @@ Lặp thêm 3 lần với **curl** (đi từ Train sheet, buổi đầu: không 
 | 3 | Android: Back hệ thống ở màn giải thích | Thoát được (L-D42) |
 | 4 | "Explore the app" ở trang cuối | Về Home, không mở camera |
 | 5 | Buổi thứ hai (Train sheet → push-up) | Có màn chọn mục tiêu |
-| 6 | Màn đặt máy, push-up và curl, EN/VI, chữ lớn nhất | Có hình + câu ngắn, không tràn; VoiceOver/TalkBack đọc được |
+| 6 | Màn đặt máy push-up (curl nếu bật cờ), EN/VI, chữ lớn nhất | Có hình + câu ngắn, không tràn; VoiceOver/TalkBack đọc được |
 | 7 | Mở app lần 2 | Không ghi lại mốc; không hiện onboarding |
 | 8 | Bản store | Settings › About không có dòng timer |
 | 9 | Chế độ máy bay khi cài mới | Vẫn đếm được rep đầu (không có gì cần mạng) |

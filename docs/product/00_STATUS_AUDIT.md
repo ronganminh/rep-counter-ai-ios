@@ -183,3 +183,5 @@ Các phát hiện mới trong lần kiểm kê này (chưa có trong QA report):
 Việc P0 chưa có PR: ON-01 (BR-04), LIB-08 (Crunch), BC-00 (ẩn dòng Body check-in).
 
 **Bổ sung 16:30 UTC:** QA (comment trên #126) chỉ ra curl chưa đạt gate: CI run 45482940261 cho 61/65 = 93,8 %, 2 rep thừa. PM đã kiểm log CI, số khớp. Việc mới LIB-09 (P0). Sit-up → Crunch đã có trong #132 (`e7741ae`).
+
+**Cập nhật 2026-12-18:** LIB-09 chốt (L-D59): 2.0 camera chỉ push-up; curl sau cờ `ENABLE_CURL_CAMERA` (off), Dev đang mở PR cải thiện curl. Việc mới QA-GT (ground truth push-up). Hết tự kiểm tra #126; PR này merge cùng đợt các PR 2.0.

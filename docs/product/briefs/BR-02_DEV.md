@@ -20,7 +20,7 @@
    - EN: "Start with push-ups, counted by your camera. Log any other exercise by hand."
    - VI: "Bắt đầu với hít đất, camera đếm giúp bạn. Các bài khác bạn tự ghi lại."
 
-   VI đánh dấu cần review (D-41). Nếu DN-2 = B, EN đổi thành "Push-ups and dumbbell curls are counted by your camera. Log any other exercise by hand." và VI tương ứng.
+   VI đánh dấu cần review (D-41). Theo L-D59, 2.0 chỉ đếm push-up, nên giữ câu trên. Chỉ khi curl được bật trước RC mới đổi EN thành "Push-ups and dumbbell curls are counted by your camera. Log any other exercise by hand." và VI tương ứng.
 2. Link `membership` khi `ENABLE_BILLING` tắt: xử lý như link không biết.
    - Giữ nguyên tab hiện tại, không đổi màn hình, không hiện "sắp có".
    - Khi billing bật (2.2): mở màn Pro (ngoài phạm vi PR này).

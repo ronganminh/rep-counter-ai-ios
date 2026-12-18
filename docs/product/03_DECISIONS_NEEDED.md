@@ -7,11 +7,11 @@ Tạo ngày 2026-12-17. **Cập nhật cùng ngày: DN-1..DN-5 đã chốt.** Ow
 | ID | Chốt | Nội dung | PR thực hiện |
 |---|---|---|---|
 | DN-1 | **A** | 2.0 bật accounts, sync, credits, XP, AI Coach v2. Tắt social, inbox, billing, push | #136 (BR-03) |
-| DN-2 | **Biến thể** | Camera đếm **push-up + dumbbell curl**; bài khác ghi tay, kể cả trong plan. Một bài chỉ được thêm vào nhóm đếm bằng camera khi replay **≥ 95 % rep đúng và 0 rep thừa**: squat 94,1 % → chưa. Onboarding không hứa "sắp có" | #134 (BR-01), #135 (BR-02) |
+| DN-2 | **Biến thể, sửa ngày 2026-12-18 (LIB-09, L-D59)** | 2.0: camera **chỉ đếm push-up**. Curl giữ code sau cờ `ENABLE_CURL_CAMERA` (off); Dev cải thiện curl (mục tiêu ≥ 95 %, 0 rep thừa), đạt trước RC thì bật. Bài khác ghi tay, kể cả trong plan. Một bài chỉ được thêm vào nhóm đếm bằng camera khi replay **≥ 95 % rep đúng và 0 rep thừa**: squat 94,1 % → chưa. Onboarding không hứa "sắp có" | #134 (BR-01), #135 (BR-02) |
 | DN-3 | **B** | Tuần tới = 1 credit | #137 |
 | DN-4 | **A** | Chỉ GroqCloud | — (giữ nguyên) |
 | DN-5 | **A** | Không bán trước 2.2; 10 request/tuần miễn phí | — (giữ nguyên) |
-| DN-2 bổ sung (2026-12-17, sau QA) | **chờ xác nhận** | Curl đang 93,8 % / 2 rep thừa, chưa đạt gate do chính DN-2 đặt. PM đề xuất: curl vào 2.0 **có điều kiện** đạt M1/M2 lúc RC (LIB-09), không đạt thì chỉ push-up | LIB-09 |
+| DN-2 bổ sung | **chốt 2026-12-18** | Lý do sửa: curl đo được 61/65 = 93,8 %, 2 rep thừa (CI run 45482940261), chưa đạt gate do chính DN-2 đặt. Ground truth push-up cũng phải do người đếm (QA-GT) | LIB-09, QA-GT |
 | Thêm | — | Đổi "sit-up" thành **Crunch** (VI "Gập bụng"). Body check-in ẩn sau cờ `ENABLE_BODY_PHOTO` (off) | việc mới LIB-08, BC-00 trong `01_BACKLOG.md` |
 
 Phần dưới giữ nguyên các lựa chọn lúc đề xuất, để tra lại.

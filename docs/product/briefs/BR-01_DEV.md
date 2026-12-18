@@ -49,6 +49,9 @@
 - Journey (`test/qa_journeys`): Home → My plan → Full Body B → Start pull-up → màn ghi tay; không gọi `permission_handler`.
 - Cập nhật `test/pull_up_release_gate_test.dart` nếu cần, để khẳng định pull-up không mở camera trên store qua mọi đường.
 
+## Cập nhật 2026-12-18 (L-D59)
+Tập camera store = `{push_up}`; thêm `curl` khi `--dart-define=ENABLE_CURL_CAMERA=true` (mặc định off, đưa vào `check_flag_defaults`). AC1 áp dụng cho curl khi cờ tắt. #134 cần đổi theo.
+
 ## Nếu owner chọn khác ở DN-2
 - **B** (push-up + curl): thêm `curl` vào tập camera của store. AC1 áp dụng cho pull-up và overhead.
 - **C**: brief này vẫn cần làm. Khi một bài qua gate, chỉ việc thêm id vào tập.

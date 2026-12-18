@@ -21,23 +21,25 @@ Ghi chú (không chặn):
 
 ## Bản đề xuất (thay §2 của `PLAY_STORE_V2_UPDATE.md`)
 
-### English (en-US) — 477 ký tự
+**Sửa 2026-12-18 (L-D59):** 2.0 chỉ đếm push-up bằng camera, nên bỏ câu curl. Nếu curl được bật trước RC thì dùng lại câu "The camera now counts dumbbell curls as well as push-ups…" / "Camera đếm thêm bài cuốn tạ đơn…".
+
+### English (en-US) — 448 ký tự
 ```
 Version 2.0
 - Optional account: sign in with Apple, Google or email to sync your workouts across devices. You can still train without one.
 - My plan: a weekly plan with friendly reminders for the sessions you schedule.
 - AI Coach (opt-in, needs an account): a daily pick, short workout reviews and a next-week suggestion, with free weekly AI credits.
-- The camera now counts dumbbell curls as well as push-ups. Log any other exercise by hand.
+- Log any exercise by hand, alongside camera-counted push-ups.
 - XP and levels for your training.
 ```
 
-### Tiếng Việt (vi) — 464 ký tự (VI cần người bản ngữ đọc lại, D-41)
+### Tiếng Việt (vi) — 449 ký tự (VI cần người bản ngữ đọc lại, D-41)
 ```
 Phiên bản 2.0
 - Tài khoản tuỳ chọn: đăng nhập bằng Apple, Google hoặc email để đồng bộ buổi tập giữa các máy. Không có tài khoản vẫn tập được.
 - Kế hoạch: lịch tập theo tuần, kèm lời nhắc thân mật cho các buổi bạn đã lên lịch.
 - HLV AI (tuỳ chọn, cần tài khoản): gợi ý mỗi ngày, nhận xét ngắn sau buổi tập và gợi ý tuần sau, có lượt AI miễn phí mỗi tuần.
-- Camera đếm thêm bài cuốn tạ đơn, ngoài hít đất. Các bài khác bạn tự ghi lại.
+- Ghi lại mọi bài tập bằng tay, bên cạnh hít đất do camera đếm.
 - XP và cấp cho quá trình tập.
 ```
 

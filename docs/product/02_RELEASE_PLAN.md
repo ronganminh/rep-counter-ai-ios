@@ -10,7 +10,7 @@ Hiện trạng:
 
 | | **2.0** "Plan + Coach" | **2.1** "Library + Friends" | **2.2** "Pro" |
 |---|---|---|---|
-| Tập luyện | Camera đếm **push-up + dumbbell curl**. Bài khác ghi tay/timer (LIB-01, #134). Sit-up đổi tên Crunch (LIB-08). Kế hoạch nhiều ngày, nhắc lịch, khôi phục buổi. Onboarding 60 giây (ON-01) | Thư viện 8 bài: clip (LIB-02); camera cho bài nào đạt gate ≥ 95 % và 0 rep thừa (LIB-03); L-D40 (#103) | Pull-up, overhead, lunge nếu đạt gate (LIB-06) |
+| Tập luyện | Camera đếm **push-up**. Curl sau cờ `ENABLE_CURL_CAMERA`, chỉ bật nếu đạt gate trước RC (LIB-09, L-D59). Bài khác ghi tay/timer (LIB-01, #134). Sit-up đổi tên Crunch (LIB-08). Kế hoạch nhiều ngày, nhắc lịch, khôi phục buổi. Onboarding 60 giây (ON-01) | Thư viện 8 bài: clip (LIB-02); camera cho bài nào đạt gate ≥ 95 % và 0 rep thừa (LIB-03); L-D40 (#103) | Pull-up, overhead, lunge nếu đạt gate (LIB-06) |
 | Tài khoản | Email, Apple, Google, sync, xoá tài khoản, XP | Gia hạn secret Apple (ACC-05) | Export cloud, universal links |
 | AI Coach | v1 miễn phí; v2 (review, chat, pick trên máy, tuần tới) với 1 credit mỗi request (DN-3 = B, #137) và D-34 đã duyệt (AIC-02); chỉ Groq. Body check-in ẩn hẳn (BC-00) | Kind server: `daily_pick`, review đầy đủ, chat có thẻ, `week_plan` (AIC-03..06); review tiếng Việt (AIC-09) | Body check-in (BC-01..05); paywall (AIC-08); Anthropic nếu DN-4 |
 | Social | **Tắt** (`ENABLE_SOCIAL=false`); inbox tắt | Bật bạn bè + bảng xếp hạng sau SOC-01/02; inbox | Thử thách (SOC-03) |
@@ -25,7 +25,7 @@ Hiện trạng:
 
 | # | Chỉ số | Ngưỡng | Đo ở đâu |
 |---|---|---|---|
-| M1 | Rep đúng trên bộ replay của mỗi bài đếm bằng camera (push-up, curl) | **≥ 95 %** | CI replay + `clip_smoke_set.json`, ground truth do người đếm |
+| M1 | Rep đúng trên bộ replay của mỗi bài đếm bằng camera (push-up; curl nếu bật cờ) | **≥ 95 %** | CI replay + `clip_smoke_set.json`, ground truth do người đếm |
 | M2 | Rep thừa (app đếm mà người không đếm) | **0** trên toàn bộ fixture | như M1 |
 | M3 | Mở app (cài mới) → rep đầu tiên được đếm | **≤ 60 s** (trung vị 5 lần thử, mỗi máy) trên ≥ 1 iPhone và ≥ 1 Android | máy thật, BR-04 QA |
 | M4 | Bug P0 (CHẶN) đang mở | **0** | `docs/qa/` |
@@ -41,7 +41,7 @@ Hiện trạng:
 7. Tài khoản demo seed trên **production**, đăng nhập thử thành công.
 8. Lời văn D-34 đã được duyệt.
 
-**Curl chưa đạt (QA, comment trên #126):** CI smoke run 45482940261 (24/11) đo video thật của owner: 61/65 = **93,8 %**, **2 rep thừa** (ngoài các set). Bộ clip CC0 b01: 9/10, 0 thừa. Vì vậy curl vào 2.0 **có điều kiện** (LIB-09): đo lại trên `main` mới và owner xác nhận ground truth; không đạt M1/M2 thì 2.0 chỉ đếm push-up bằng camera (đổi một dòng `cameraExerciseIds`), curl ghi tay. Push-up cũng cần ground truth do người đếm cho M1 (baseline 25/30/21 hiện chỉ là regression baseline, R-02).
+**Curl chưa đạt (QA, comment trên #126):** CI smoke run 45482940261 (24/11) đo video thật của owner: 61/65 = **93,8 %**, **2 rep thừa** (ngoài các set). Bộ clip CC0 b01: 9/10, 0 thừa. **Chốt (L-D59):** 2.0 chỉ đếm push-up; curl sau cờ `ENABLE_CURL_CAMERA` (off), bật trong defines production chỉ khi đạt M1/M2 trước RC. Push-up cần ground truth do người đếm cho M1: việc QA-GT (`briefs/QA-GT_QA.md`); baseline 25/30/21 hiện chỉ là regression baseline (R-02).
 
 **Ghi chú về M1 và M2:** fixture hiện có ground truth do agent đếm bằng mắt (`human_reviewed: false`, L-D37). Trước khi dùng M1/M2 làm cổng chính thức, owner hoặc QA xác nhận lại các số đếm này.
 
@@ -104,7 +104,7 @@ Người làm: **owner** (thao tác trên console). PM soạn nội dung, QA đ�
 ### 4.5 Demo account (Apple 2.1, Play App access)
 - [ ] Chạy `tool/seed_demo_accounts.py` với `REPCOACH_ENV=prod` ngay trước khi nộp (mật khẩu mới chỉ in một lần).
 - [ ] Dán username/password vào ASC › App Review Information và Play › App access.
-- [ ] Review notes: dùng mục "Reviewer notes" trong `DEMO_ACCOUNTS.md`. Sau #134, câu "choose Push-up or Dumbbell curl" đã đúng, nên #125 không còn cần. Ghi rõ: camera đếm push-up và curl; bài khác ghi tay.
+- [ ] Review notes: dùng mục "Reviewer notes" trong `DEMO_ACCOUNTS.md`. Theo L-D59, câu "choose Push-up or Dumbbell curl" lại **sai** nếu curl không bật: review notes phải nói camera đếm push-up, bài khác ghi tay (#125 cần cập nhật theo, hoặc sửa trong PR curl-flag).
 - [ ] Backend production chạy suốt thời gian review; không đặt `AI_MONTHLY_LIMIT_TOTAL` quá thấp.
 
 ### 4.6 Apple 4.8 Login Services

@@ -1,6 +1,6 @@
 # BR-04 · Onboarding 60 giây (ON-01) — brief Dev
 
-**Ưu tiên** P0 (tiêu chí M3 của 2.0) · **Ước lượng** M (2 PR: A đo, B cắt bước) · **Phụ thuộc** #134 (tập camera = push-up + curl), #135 (câu onboarding mới) · **Rủi ro store** 5.1.1(iv): màn quyền camera **không được đổi**; 5.1.1(v)/D-11: không ép đăng ký
+**Ưu tiên** P0 (tiêu chí M3 của 2.0) · **Ước lượng** M (2 PR: A đo, B cắt bước) · **Phụ thuộc** #134 (tập camera 2.0 = push-up; curl sau cờ `ENABLE_CURL_CAMERA`, L-D59), #135 (câu onboarding mới) · **Rủi ro store** 5.1.1(iv): màn quyền camera **không được đổi**; 5.1.1(v)/D-11: không ép đăng ký
 
 Chiến lược: `docs/product/04_PRODUCT_STRATEGY.md` §5–6.
 
@@ -35,7 +35,7 @@ Cài mới, không đăng ký: từ lúc mở app tới khi HUD đếm rep đầ
    - Trang cuối onboarding có nút chính "Start my first push-up" / "Tập hít đất đầu tiên". Nút này mở thẳng `CameraPage(push_up)` ở chế độ tập tự do, bỏ qua Home, Train sheet và GoalSetup.
    - Nút phụ "Explore the app" / "Xem ứng dụng" → Home, như hiện nay.
    - Skip ở các trang trước giữ nguyên.
-2. **Buổi đầu tiên không hỏi mục tiêu.** Khi chưa có bản ghi nào, Train sheet → push-up/curl mở camera ở chế độ tự do; màn chọn mục tiêu xuất hiện từ buổi thứ hai. Có test.
+2. **Buổi đầu tiên không hỏi mục tiêu.** Khi chưa có bản ghi nào, Train sheet → bài đếm bằng camera (push-up; curl nếu bật cờ) mở camera ở chế độ tự do; màn chọn mục tiêu xuất hiện từ buổi thứ hai. Có test.
 3. **Không chen gì vào trước rep đầu tiên**, kể cả khi bật cờ:
    - không màn đăng nhập/gate tài khoản;
    - không consent AI;
@@ -43,7 +43,7 @@ Cài mới, không đăng ký: từ lúc mở app tới khi HUD đếm rep đầ
    - không hiệu chuẩn bắt buộc.
 
    Hiệu chuẩn (calibration), nếu có, phải là lựa chọn và không chặn đếm.
-4. **Màn đặt máy rõ cho push-up và curl**, trên chính màn camera, trước khi "ready":
+4. **Màn đặt máy rõ cho push-up** (và curl, chỉ hiện khi `ENABLE_CURL_CAMERA` bật), trên chính màn camera, trước khi "ready":
    - hình minh hoạ vị trí máy;
    - một câu có khoảng cách và độ cao. Dùng `setupHint` hiện có làm gốc; mỗi bài tối đa 2 dòng, EN/VI;
    - trạng thái đặt người (quá xa / thiếu tay / nghiêng) dùng phản hồi placement hiện có, không đổi ngưỡng.
@@ -59,14 +59,14 @@ Cài mới, không đăng ký: từ lúc mở app tới khi HUD đếm rep đầ
 - AC1. Cài mới → onboarding → "Start my first push-up": **≤ 3 lần chạm** của người dùng tới khung camera: (1) Skip hoặc tới trang cuối, (2) nút chính, (3) Continue trên màn giải thích. Prompt hệ điều hành không tính.
 - AC2. Không có màn nào khác chen vào luồng AC1 với mọi tổ hợp cờ staging (accounts, AI Coach v2, inbox…). Journey test với defines staging.
 - AC3. Buổi đầu không có GoalSetup; buổi thứ hai có (test).
-- AC4. Màn camera trước "ready" hiện hình + câu hướng dẫn riêng cho push-up và curl, EN và VI. Chữ cỡ 2.0 không tràn. Có nhãn cho screen reader.
+- AC4. Màn camera trước "ready" hiện hình + câu hướng dẫn riêng cho push-up (và curl khi bật cờ), EN và VI. Chữ cỡ 2.0 không tràn. Có nhãn cho screen reader.
 - AC5. `ActivationTimer` ghi đủ 7 mốc theo thứ tự ở journey (fake camera, fake rep). Không ghi lại ở lần mở thứ hai. Không có request mạng nào (test bằng fake http client).
 - AC6. Các journey hiện có pass: J-01, J-02 (camera 5.1.1(iv)), J-03. `check_app_store_readiness.py` pass. Replay CI baseline không đổi.
 - AC7. Trên máy thật (QA, BR-04_QA): trung vị `first_rep` ≤ 60 s.
 
 ## Test
 - Journey mới `test/qa_journeys/first_rep_journey_test.dart`: cài mới → nút chính → Continue → (fake) cho phép → (fake) rep → `first_rep` có mặt; đếm số lần chạm.
-- Widget: trang cuối onboarding (EN, VI, cỡ chữ 2.0); placement help cho push-up/curl.
+- Widget: trang cuối onboarding (EN, VI, cỡ chữ 2.0); placement help cho push-up, và curl với cờ bật.
 - Unit: `ActivationTimer` (thứ tự, chỉ một lần, không mạng).
 
 ## PR
