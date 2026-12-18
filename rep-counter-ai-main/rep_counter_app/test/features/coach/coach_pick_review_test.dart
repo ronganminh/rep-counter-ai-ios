@@ -399,14 +399,17 @@ void main() {
           loadWorkouts: () async => workouts,
         );
 
-    testWidgets('ready: strengths, fixes, trend with words, apply + undo',
-        (tester) async {
+    testWidgets(
+        'ready (answer before BR-05 v3): on-phone summary, trend with words, '
+        'apply + undo', (tester) async {
       final semantics = tester.ensureSemantics();
       await open(tester, bare());
       expect(api.calls.single.kind, CreditedRequest.workoutReview);
       expect(find.byKey(const Key('coach-review-ready')), findsOneWidget);
-      expect(find.text('All sets done.'), findsOneWidget);
-      expect(find.text('Rest the full 90 s.'), findsOneWidget);
+      // No `compare`/`good`/`next`: the three lines come from the phone.
+      expect(find.text('Summary from your numbers'), findsOneWidget);
+      expect(find.text('All sets done.'), findsNothing);
+      expect(find.byKey(const Key('coach-review-trend')), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp(r'^up\. ')), findsOneWidget);
       semantics.dispose();
       expect(find.text('1 AI credit used'), findsOneWidget);

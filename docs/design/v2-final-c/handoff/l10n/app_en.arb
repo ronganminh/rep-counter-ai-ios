@@ -20020,5 +20020,274 @@
   "ptBodyRejectNote": "The photo was discarded. No AI credit was used.",
   "@ptBodyRejectNote": {
     "description": "AI Coach · PT (2026-11-25) · source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "coachReviewFallbackLabel": "Summary from your numbers",
+  "@coachReviewFallbackLabel": {
+    "description": "BR-05 Coach review, on-phone summary (06 §5, 2026-12-18) · source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "coachReviewWeekday": "{day, select, mon{Monday} tue{Tuesday} wed{Wednesday} thu{Thursday} fri{Friday} sat{Saturday} other{Sunday}}",
+  "@coachReviewWeekday": {
+    "description": "BR-05 Coach review, on-phone summary (06 §5, 2026-12-18) · source EN · VI machine-assisted, needs native review (D-41)",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "coachReviewLastTime": "last time",
+  "@coachReviewLastTime": {
+    "description": "BR-05 Coach review, on-phone summary (06 §5, 2026-12-18) · source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "coachReviewOnDay": "on {day}",
+  "@coachReviewOnDay": {
+    "description": "BR-05 Coach review, on-phone summary (06 §5, 2026-12-18) · source EN · VI machine-assisted, needs native review (D-41)",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "coachReviewFbUp": "{reps, plural, =1{1 rep} other{{reps} reps}}, {delta} more than {day}{pace}{rest}.",
+  "@coachReviewFbUp": {
+    "description": "BR-05 Coach review, on-phone summary (06 §5, 2026-12-18) · source EN · VI machine-assisted, needs native review (D-41)",
+    "placeholders": {
+      "reps": {
+        "type": "int"
+      },
+      "delta": {
+        "type": "int"
+      },
+      "day": {
+        "type": "String"
+      },
+      "pace": {
+        "type": "String"
+      },
+      "rest": {
+        "type": "String"
+      }
+    }
+  },
+  "coachReviewFbAgainst": "{reps, plural, =1{1 rep} other{{reps} reps}} against {before} {when}{pace}{rest}.",
+  "@coachReviewFbAgainst": {
+    "description": "BR-05 Coach review, on-phone summary (06 §5, 2026-12-18) · source EN · VI machine-assisted, needs native review (D-41)",
+    "placeholders": {
+      "reps": {
+        "type": "int"
+      },
+      "before": {
+        "type": "int"
+      },
+      "when": {
+        "type": "String"
+      },
+      "pace": {
+        "type": "String"
+      },
+      "rest": {
+        "type": "String"
+      }
+    }
+  },
+  "coachReviewFbFirst": "First {exercise} workout: {sets, plural, =1{1 set} other{{sets} sets}}, {reps, plural, =1{1 rep} other{{reps} reps}}{pace}.",
+  "@coachReviewFbFirst": {
+    "description": "BR-05 Coach review, on-phone summary (06 §5, 2026-12-18) · source EN · VI machine-assisted, needs native review (D-41)",
+    "placeholders": {
+      "exercise": {
+        "type": "String"
+      },
+      "sets": {
+        "type": "int"
+      },
+      "reps": {
+        "type": "int"
+      },
+      "pace": {
+        "type": "String"
+      }
+    }
+  },
+  "coachReviewFbPace": ", at {now} s per rep",
+  "@coachReviewFbPace": {
+    "description": "BR-05 Coach review, on-phone summary (06 §5, 2026-12-18) · source EN · VI machine-assisted, needs native review (D-41)",
+    "placeholders": {
+      "now": {
+        "type": "String"
+      }
+    }
+  },
+  "coachReviewFbPaceVs": ", at {now} s per rep instead of {before}",
+  "@coachReviewFbPaceVs": {
+    "description": "BR-05 Coach review, on-phone summary (06 §5, 2026-12-18) · source EN · VI machine-assisted, needs native review (D-41)",
+    "placeholders": {
+      "now": {
+        "type": "String"
+      },
+      "before": {
+        "type": "String"
+      }
+    }
+  },
+  "coachReviewFbRest": ", with {now} s rest",
+  "@coachReviewFbRest": {
+    "description": "BR-05 Coach review, on-phone summary (06 §5, 2026-12-18) · source EN · VI machine-assisted, needs native review (D-41)",
+    "placeholders": {
+      "now": {
+        "type": "int"
+      }
+    }
+  },
+  "coachReviewFbRestVs": ", with {now} s rest instead of {before}",
+  "@coachReviewFbRestVs": {
+    "description": "BR-05 Coach review, on-phone summary (06 §5, 2026-12-18) · source EN · VI machine-assisted, needs native review (D-41)",
+    "placeholders": {
+      "now": {
+        "type": "int"
+      },
+      "before": {
+        "type": "int"
+      }
+    }
+  },
+  "coachReviewFbLastSetHeld": "Your last set held {now, plural, =1{1 rep} other{{now} reps}} where {day} ended at {before}.",
+  "@coachReviewFbLastSetHeld": {
+    "description": "BR-05 Coach review, on-phone summary (06 §5, 2026-12-18) · source EN · VI machine-assisted, needs native review (D-41)",
+    "placeholders": {
+      "now": {
+        "type": "int"
+      },
+      "day": {
+        "type": "String"
+      },
+      "before": {
+        "type": "int"
+      }
+    }
+  },
+  "coachReviewFbLastSetNoDrop": "Your last set reached {last, plural, =1{1 rep} other{{last} reps}}, no drop from the first set's {first}.",
+  "@coachReviewFbLastSetNoDrop": {
+    "description": "BR-05 Coach review, on-phone summary (06 §5, 2026-12-18) · source EN · VI machine-assisted, needs native review (D-41)",
+    "placeholders": {
+      "last": {
+        "type": "int"
+      },
+      "first": {
+        "type": "int"
+      }
+    }
+  },
+  "coachReviewFbFlaggedDown": "Flagged reps went down from {before} to {now}.",
+  "@coachReviewFbFlaggedDown": {
+    "description": "BR-05 Coach review, on-phone summary (06 §5, 2026-12-18) · source EN · VI machine-assisted, needs native review (D-41)",
+    "placeholders": {
+      "before": {
+        "type": "int"
+      },
+      "now": {
+        "type": "int"
+      }
+    }
+  },
+  "coachReviewFbTargetMet": "Every set reached the {target}-rep target.",
+  "@coachReviewFbTargetMet": {
+    "description": "BR-05 Coach review, on-phone summary (06 §5, 2026-12-18) · source EN · VI machine-assisted, needs native review (D-41)",
+    "placeholders": {
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "coachReviewFbSteadyPace": "You kept an average of {now} s per rep.",
+  "@coachReviewFbSteadyPace": {
+    "description": "BR-05 Coach review, on-phone summary (06 §5, 2026-12-18) · source EN · VI machine-assisted, needs native review (D-41)",
+    "placeholders": {
+      "now": {
+        "type": "String"
+      }
+    }
+  },
+  "coachReviewFbBestSet": "Your best set reached {best, plural, =1{1 rep} other{{best} reps}}.",
+  "@coachReviewFbBestSet": {
+    "description": "BR-05 Coach review, on-phone summary (06 §5, 2026-12-18) · source EN · VI machine-assisted, needs native review (D-41)",
+    "placeholders": {
+      "best": {
+        "type": "int"
+      }
+    }
+  },
+  "coachReviewFbAtLeast": "Every set reached at least {min, plural, =1{1 rep} other{{min} reps}}.",
+  "@coachReviewFbAtLeast": {
+    "description": "BR-05 Coach review, on-phone summary (06 §5, 2026-12-18) · source EN · VI machine-assisted, needs native review (D-41)",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "coachReviewFbOneSet": "Your set reached {reps, plural, =1{1 rep} other{{reps} reps}}.",
+  "@coachReviewFbOneSet": {
+    "description": "BR-05 Coach review, on-phone summary (06 §5, 2026-12-18) · source EN · VI machine-assisted, needs native review (D-41)",
+    "placeholders": {
+      "reps": {
+        "type": "int"
+      }
+    }
+  },
+  "coachReviewFbNextUp": "Next time: {sets} × {reps}{rest}.",
+  "@coachReviewFbNextUp": {
+    "description": "BR-05 Coach review, on-phone summary (06 §5, 2026-12-18) · source EN · VI machine-assisted, needs native review (D-41)",
+    "placeholders": {
+      "sets": {
+        "type": "int"
+      },
+      "reps": {
+        "type": "int"
+      },
+      "rest": {
+        "type": "String"
+      }
+    }
+  },
+  "coachReviewFbNextRest": " with {now} s rest",
+  "@coachReviewFbNextRest": {
+    "description": "BR-05 Coach review, on-phone summary (06 §5, 2026-12-18) · source EN · VI machine-assisted, needs native review (D-41)",
+    "placeholders": {
+      "now": {
+        "type": "int"
+      }
+    }
+  },
+  "coachReviewFbKeep": "Keep {sets} × {target} until every set reaches it.",
+  "@coachReviewFbKeep": {
+    "description": "BR-05 Coach review, on-phone summary (06 §5, 2026-12-18) · source EN · VI machine-assisted, needs native review (D-41)",
+    "placeholders": {
+      "sets": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "coachReviewFbRepeat": "Next time repeat {sets} × {reps} so you can compare.",
+  "@coachReviewFbRepeat": {
+    "description": "BR-05 Coach review, on-phone summary (06 §5, 2026-12-18) · source EN · VI machine-assisted, needs native review (D-41)",
+    "placeholders": {
+      "sets": {
+        "type": "int"
+      },
+      "reps": {
+        "type": "int"
+      }
+    }
+  },
+  "coachReviewFbAllSets": "You finished all {sets, plural, =1{1 set} other{{sets} sets}}.",
+  "@coachReviewFbAllSets": {
+    "description": "BR-05 Coach review, on-phone summary (06 §5, 2026-12-18) · source EN · VI machine-assisted, needs native review (D-41)",
+    "placeholders": {
+      "sets": {
+        "type": "int"
+      }
+    }
   }
 }
