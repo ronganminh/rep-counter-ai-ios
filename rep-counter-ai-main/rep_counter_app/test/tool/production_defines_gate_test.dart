@@ -109,6 +109,11 @@ void main() {
           'outside the DN-1 matrix');
     }, skip: !hasPython);
 
+    test('a diagnostic SHOW_* row on fails', () async {
+      await expectFail({..._valid(), 'SHOW_ACTIVATION_TIMER': 'true'},
+          'diagnostic rows: SHOW_ACTIVATION_TIMER');
+    }, skip: !hasPython);
+
     test('placeholders fail a real build', () async {
       await expectFail({..._valid(), 'SUPABASE_ANON_KEY': '<production key>'},
           'placeholders: SUPABASE_ANON_KEY');

@@ -26,6 +26,11 @@ Cài mới, không đăng ký: từ lúc mở app tới khi HUD đếm rep đầ
    - `first_rep`.
 
    Thời gian lấy từ đồng hồ monotonic, tính từ `app_open`. Lưu vào SharedPreferences (key `activation_v1`). Lần sau không ghi nữa.
+
+   Giới hạn khi đọc số (ghi theo QA review #142):
+   - Đồng hồ bắt đầu khi `main()` của Dart chạy, nên không tính thời gian khởi động native (khoảng 0,5–2 s). Thời gian thật từ lúc chạm icon dài hơn số ghi một chút; khi kiểm "≤ 60 s" trên máy thật, dùng ngưỡng nội bộ ≤ 58 s.
+   - Chỉ đo trong một lần chạy app. Nếu người dùng đóng app sau onboarding rồi mở lại, bản ghi dừng ở mốc cuối và không có `first_rep`; đó là bình thường, không phải lỗi.
+   - "Xoá dữ liệu" trong Settings xoá luôn `activation_v1`. Gate production từ chối mọi `SHOW_*` bật.
 2. Lấy `first_rep` từ `WorkoutUiState` bằng listener, giống cách draft F-4 (L-D17). **Không** sửa `_onFrame`, `_consumePose`, `_handle`, `rep_counter.dart` (R-01).
 3. Hiển thị: một dòng trong Settings › About, chỉ ở bản `diag` hoặc khi `--dart-define=SHOW_ACTIVATION_TIMER=true` (mặc định off; thêm vào `check_flag_defaults`). Bản store không hiện gì.
 4. **Không gửi dữ liệu này đi đâu.** App Privacy không đổi; ghi rõ trong PR.

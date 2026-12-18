@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../onboarding/application/activation_timer.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_typography.dart';
 import '../../widgets/product_ui.dart';
@@ -27,6 +29,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
       if (!await prefs.setBool('onboarding_v1', true)) {
         throw StateError('Could not save');
       }
+      ActivationTimer.instance.mark(ActivationMark.onboardingDone);
       if (mounted) widget.onDone();
     } catch (_) {
       if (mounted) {
