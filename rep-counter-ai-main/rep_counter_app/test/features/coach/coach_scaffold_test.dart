@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rep_counter_app/core/config/feature_flags.dart';
 import 'package:rep_counter_app/features/coach/coach_v2.dart';
 import 'package:rep_counter_app/features/coach/presentation/coach_consent_page.dart';
 import 'package:rep_counter_app/features/coach/presentation/coach_privacy_rows.dart';
@@ -126,16 +127,18 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('AI privacy: coach switch withdraws, body check-in is off',
+  testWidgets('AI privacy: coach switch withdraws, body check-in is hidden',
       (tester) async {
     SharedPreferences.setMockInitialValues({AiCoachV2.consentKey: true});
     await tester.pumpWidget(_app(
         Scaffold(body: CoachPrivacyRows(requireAccount: (_) async => true))));
     await tester.pumpAndSettle();
-    expect(find.text('Body check-in'), findsOneWidget);
-    expect(find.text('LATER'), findsOneWidget);
-    expect(tester.getSemantics(find.byKey(const Key('settings-body-check-in'))),
-        isSemantics(hasEnabledState: true, isEnabled: false));
+    // 2.0 promises nothing: the body check-in row is hidden by default
+    // (ENABLE_BODY_PHOTO off).
+    expect(FeatureFlags.enableBodyPhoto, isFalse);
+    expect(find.text('Body check-in'), findsNothing);
+    expect(find.text('LATER'), findsNothing);
+    expect(find.byKey(const Key('settings-body-check-in')), findsNothing);
     final sw = find.byKey(const Key('settings-ai-coach-switch'));
     expect(tester.widget<Switch>(sw).value, isTrue);
     await tester.tap(sw);

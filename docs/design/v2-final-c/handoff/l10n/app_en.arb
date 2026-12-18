@@ -2130,6 +2130,10 @@
   "@legacyOnboardingPageStartPushUpsSquats": {
     "description": "Existing inline context.tr in features/legal/onboarding_page.dart [source: repo inline tr; status: existing]"
   },
+  "onboardingCameraCountsBody": "Push-ups are counted by your camera. Log other exercises by hand.",
+  "@onboardingCameraCountsBody": {
+    "description": "Onboarding page 1 body (BR-02, QA-09): what the camera counts in 2.0 (DN-2 = B). Promises nothing else. VI marked for review (D-41)."
+  },
   "legacyOnboardingPageSideView": "SIDE VIEW",
   "@legacyOnboardingPageSideView": {
     "description": "Existing inline context.tr in features/legal/onboarding_page.dart [source: repo inline tr; status: existing]"

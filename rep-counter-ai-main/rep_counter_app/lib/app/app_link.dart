@@ -1,3 +1,4 @@
+import '../features/billing/entitlements.dart';
 import '../features/plan/application/plan_repository.dart';
 import '../features/plan/domain/reminder_planner.dart';
 import '../features/plan/domain/workout_plan.dart';
@@ -105,6 +106,12 @@ class OpenFriends extends LinkTarget {
   final String? inviteCode;
 }
 
+/// Nothing to open in this build: the shell stays where it is, with no
+/// notice (QA-10: `membership` while billing is off).
+class IgnoreLink extends LinkTarget {
+  const IgnoreLink();
+}
+
 class LinkFallback extends LinkTarget {
   const LinkFallback(this.tab, [this.notice]);
   final AppTab tab;
@@ -117,11 +124,13 @@ class AppLinkRouter {
       {PlanRepository? plans,
       Future<List<WorkoutRecord>> Function()? loadWorkouts,
       bool Function()? socialEnabled,
-      bool Function()? inboxEnabled})
+      bool Function()? inboxEnabled,
+      bool Function()? billingEnabled})
       : _plans = plans ?? PlanRepository(),
         _loadWorkouts = loadWorkouts ?? WorkoutHistoryStore().load,
         _social = socialEnabled ?? (() => false),
-        _inbox = inboxEnabled ?? (() => false);
+        _inbox = inboxEnabled ?? (() => false),
+        _billing = billingEnabled ?? (() => Billing.enabled);
 
   final PlanRepository _plans;
   final Future<List<WorkoutRecord>> Function() _loadWorkouts;
@@ -131,6 +140,9 @@ class AppLinkRouter {
 
   /// Whether the inbox exists in this build (`ENABLE_INBOX` and accounts).
   final bool Function() _inbox;
+
+  /// Whether membership (Pro) exists in this build (`ENABLE_BILLING`).
+  final bool Function() _billing;
 
   Future<LinkTarget> resolve(AppLink link) async {
     switch (link.kind) {
@@ -159,8 +171,12 @@ class AppLinkRouter {
         return const OpenInbox();
       case AppLinkKind.inbox:
         return const LinkFallback(AppTab.home);
-      case AppLinkKind.membership:
+      case AppLinkKind.membership when _billing():
         return const LinkFallback(AppTab.profile);
+      case AppLinkKind.membership:
+        // QA-10: no membership screen while billing is off; the link is
+        // ignored like an unknown one.
+        return const IgnoreLink();
       case AppLinkKind.friendRequests when _social():
         return const OpenFriends();
       case AppLinkKind.invite when _social():

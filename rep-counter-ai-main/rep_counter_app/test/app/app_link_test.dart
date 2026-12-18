@@ -9,6 +9,7 @@ import 'package:rep_counter_app/app/os_links.dart';
 import 'package:rep_counter_app/app/route_observer.dart';
 import 'package:rep_counter_app/core/i18n/app_strings.dart';
 import 'package:rep_counter_app/core/i18n/locale_controller.dart';
+import 'package:rep_counter_app/features/home/presentation/home_screen.dart';
 import 'package:rep_counter_app/features/plan/application/plan_repository.dart';
 import 'package:rep_counter_app/features/plan/domain/local_date.dart';
 import 'package:rep_counter_app/features/plan/domain/plan_templates.dart';
@@ -126,12 +127,23 @@ void main() {
       expect(gone.notice, LinkNotice.workoutGone);
     });
 
+    test('membership opens Profile only when billing exists', () async {
+      final billing = AppLinkRouter(
+          plans: repo,
+          loadWorkouts: () async => history,
+          billingEnabled: () => true);
+      final m = await billing.resolve(const AppLink(AppLinkKind.membership));
+      expect((m as LinkFallback).tab, AppTab.profile);
+      expect(m.notice, isNull);
+    });
+
     test('inbox, membership and account-only links fall back', () async {
       final inbox = await router.resolve(const AppLink(AppLinkKind.inbox));
       expect((inbox as LinkFallback).tab, AppTab.home);
       expect(inbox.notice, isNull);
+      // QA-10: billing off (default build) -> the link is ignored.
       final m = await router.resolve(const AppLink(AppLinkKind.membership));
-      expect((m as LinkFallback).tab, AppTab.profile);
+      expect(m, isA<IgnoreLink>());
       for (final kind in [
         AppLinkKind.friendRequests,
         AppLinkKind.race,
@@ -173,6 +185,15 @@ void main() {
       await settle(tester);
     }
 
+    testWidgets('a membership link that launched the app opens Home',
+        (tester) async {
+      await pumpShell(tester, initial: () async => 'repcoach://membership');
+      await settle(tester);
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(find.byType(ProfilePage), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a reminder that launched the app opens its session',
         (tester) async {
       final id = (await tester.runAsync(todayId))!;
@@ -201,9 +222,12 @@ void main() {
 
     testWidgets('fallbacks switch tab and say why', (tester) async {
       await pumpShell(tester);
+      // QA-10: membership without billing keeps the tab, says nothing.
       links.add('repcoach://membership');
       await settle(tester);
-      expect(find.byType(ProfilePage), findsOneWidget);
+      expect(find.byType(ProfilePage), findsNothing);
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(find.byType(SnackBar), findsNothing);
       links.add('repcoach://plan/session/nope');
       await settle(tester);
       expect(
@@ -213,9 +237,10 @@ void main() {
     testWidgets('links opened inside the app (inbox) use the same router',
         (tester) async {
       await pumpShell(tester);
-      InAppLinks.open('repcoach://membership');
+      InAppLinks.open('repcoach://plan/session/nope');
       await settle(tester);
-      expect(find.byType(ProfilePage), findsOneWidget);
+      expect(
+          find.text('That session is no longer in your plan.'), findsOneWidget);
     });
 
     testWidgets(
