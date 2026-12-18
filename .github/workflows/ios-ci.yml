@@ -7,24 +7,71 @@ on:
       - "rep-counter-ai-main/rep_counter_app/**"
       - ".github/workflows/ios-ci.yml"
   pull_request:
+    # `labeled`: adding `needs-ios-replay` starts the iOS replay on its own.
+    types: [opened, synchronize, reopened, labeled]
     paths:
       - "rep-counter-ai-main/rep_counter_app/**"
       - ".github/workflows/ios-ci.yml"
+  schedule:
+    - cron: "17 19 * * *" # 02:17 ICT nightly, on main
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: repcoach-ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # CI-1 (docs/qa/CI_POLICY.md): one run per PR/ref. A newer push to a PR
+  # cancels the older run; main queues. A `labeled` event gets its own group so
+  # adding a label never cancels the run for the latest push.
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}${{ github.event.action == 'labeled' && format('-label-{0}', github.event.label.name) || '' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   FLUTTER_VERSION: "3.47.5"
 
 jobs:
+  changes:
+    name: Detect engine changes
+    # PR only: does the diff touch the counting engine, camera, pose or replay
+    # fixtures? Those PRs run the iOS replay without a label (CI-1).
+    if: github.event_name == 'pull_request' && github.event.action != 'labeled'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      engine: ${{ steps.diff.outputs.engine }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Match engine paths
+        id: diff
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          app='rep-counter-ai-main/rep_counter_app'
+          # Keep in sync with docs/qa/CI_POLICY.md ("Engine paths").
+          re="^($app/lib/(.*/)?(rep_counter|pose|camera|exercise_profile)[^/]*"
+          re="$re|$app/lib/features/pose/"
+          re="$re|$app/lib/(exercise|placement)\.dart$"
+          re="$re|$app/(test/)?fixtures/"
+          re="$re|$app/tool/(replay|ci_[a-z_]*replay)[^/]*"
+          re="$re|\.github/workflows/ios-ci\.yml$)"
+          files="$(git diff --name-only "$BASE_SHA...$HEAD_SHA")"
+          hits="$(printf '%s\n' "$files" | grep -E "$re" || true)"
+          if [ -n "$hits" ]; then
+            echo "engine=true" >> "$GITHUB_OUTPUT"
+            printf 'Engine paths changed:\n%s\n' "$hits"
+          else
+            echo "engine=false" >> "$GITHUB_OUTPUT"
+            echo "No engine paths changed; iOS replay needs the needs-ios-replay label."
+          fi
+
   quality:
     name: Analyze and Flutter tests
+    if: github.event.action != 'labeled'
     runs-on: ubuntu-26.04
     timeout-minutes: 25
     defaults:
@@ -71,6 +118,7 @@ jobs:
   app-store-release-build:
     name: App Store release build (Xcode 26+)
     needs: quality
+    if: github.event.action != 'labeled'
     runs-on: macos-26
     timeout-minutes: 40
     defaults:
@@ -109,8 +157,17 @@ jobs:
 
   ios-build-video-test:
     name: Apple Silicon iOS replay (${{ matrix.fixture_key }})
-    needs: quality
-    if: github.event_name != 'pull_request'
+    needs: [quality, changes]
+    # CI-1: main pushes, nightly and dispatch always; a PR only when it changes
+    # engine paths or carries the `needs-ios-replay` label.
+    if: >-
+      always() &&
+      contains(fromJSON('["success", "skipped"]'), needs.quality.result) &&
+      (github.event_name != 'pull_request' ||
+       (github.event.action == 'labeled' && github.event.label.name == 'needs-ios-replay') ||
+       (github.event.action != 'labeled' &&
+        (needs.changes.outputs.engine == 'true' ||
+         contains(github.event.pull_request.labels.*.name, 'needs-ios-replay'))))
     strategy:
       fail-fast: false
       # Ba fixture độc lập; chạy đồng thời để kết quả hồi quy không phải chờ

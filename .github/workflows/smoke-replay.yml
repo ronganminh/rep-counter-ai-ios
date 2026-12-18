@@ -21,20 +21,19 @@ on:
         description: "Clip keys or prefixes to replay, comma-separated (empty = all)"
         required: false
         default: ""
-  pull_request:
-    paths:
-      - ".github/workflows/smoke-replay.yml"
-      - "rep-counter-ai-main/rep_counter_app/test/fixtures/clip_smoke_set.json"
-      - "rep-counter-ai-main/rep_counter_app/tool/report_clip_smoke.py"
-      - "rep-counter-ai-main/rep_counter_app/tool/ci_ios_clip_replay.sh"
-      - "rep-counter-ai-main/rep_counter_app/lib/camera_page.dart"
+  # CI-1: the full set (~2 h of macOS + Linux) runs nightly or on demand only,
+  # never on a PR. Dispatch with `clips` to replay a subset for a PR branch.
+  schedule:
+    - cron: "41 18 * * *" # 01:41 ICT
 
 permissions:
   contents: read
 
 concurrency:
-  group: repcoach-smoke-replay-${{ github.ref }}
-  cancel-in-progress: true
+  # CI-1 (docs/qa/CI_POLICY.md): one run per workflow + PR/ref. A newer push to a
+  # PR cancels the older run; runs on main queue instead of cancelling.
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   FLUTTER_VERSION: "3.47.5"
