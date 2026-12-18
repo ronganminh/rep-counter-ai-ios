@@ -9,6 +9,7 @@ Mỗi item P0 có hai file (riêng QA-GT chỉ có file QA). `*_DEV.md` dành ch
 | BR-03 Cấu hình production + gate | ST-02 | PR #136 | — |
 | BR-04 Onboarding 60 giây | ON-01 | sẵn sàng | — |
 | QA-GT Ground truth push-up (chỉ QA) | QA-GT | sẵn sàng | — |
+| BR-05 Coach review như PT thật (3 PR) | AIC-11, AIC-03, AIC-04, AIC-06 | sẵn sàng | — |
 
 Quy tắc chung cho Dev:
 - Mỗi brief là một PR nhỏ, base `main`.
