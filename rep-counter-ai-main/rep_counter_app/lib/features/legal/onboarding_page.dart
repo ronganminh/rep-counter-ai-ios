@@ -11,8 +11,14 @@ import 'legal_page.dart';
 import '../../core/i18n/l10n.dart';
 
 class OnboardingPage extends StatefulWidget {
-  const OnboardingPage({super.key, required this.onDone});
+  const OnboardingPage(
+      {super.key, required this.onDone, this.onStartFirstPushUp});
   final VoidCallback onDone;
+
+  /// ON-01 B: the last page's main button. Saves onboarding, then opens the
+  /// push-up camera for a free workout (no Home, Train sheet or goal screen).
+  /// Without it the main button behaves like [onDone].
+  final VoidCallback? onStartFirstPushUp;
   @override
   State<OnboardingPage> createState() => _OnboardingPageState();
 }
@@ -21,7 +27,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
   final _controller = PageController();
   int _page = 0;
   bool _saving = false;
-  Future<void> _finish() async {
+  Future<void> _finish({bool startPushUp = false}) async {
     if (_saving) return;
     setState(() => _saving = true);
     try {
@@ -30,7 +36,9 @@ class _OnboardingPageState extends State<OnboardingPage> {
         throw StateError('Could not save');
       }
       ActivationTimer.instance.mark(ActivationMark.onboardingDone);
-      if (mounted) widget.onDone();
+      if (!mounted) return;
+      final start = widget.onStartFirstPushUp;
+      startPushUp && start != null ? start() : widget.onDone();
     } catch (_) {
       if (mounted) {
         setState(() => _saving = false);
@@ -38,6 +46,15 @@ class _OnboardingPageState extends State<OnboardingPage> {
             content:
                 Text(context.l10n.legacyOnboardingPageCouldNotSavePlease)));
       }
+    }
+  }
+
+  void _skipToLast() {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.jumpToPage(2);
+    } else {
+      _controller.animateToPage(2,
+          duration: const Duration(milliseconds: 280), curve: Curves.easeOut);
     }
   }
 
@@ -57,7 +74,9 @@ class _OnboardingPageState extends State<OnboardingPage> {
               const Expanded(child: RepCoachWordmark()),
               if (_page < 2)
                 TextButton(
-                    onPressed: _saving ? null : _finish,
+                    // ON-01 B: Skip goes to the last page, where the first
+                    // push-up is one tap away (and "Explore the app" too).
+                    onPressed: _saving ? null : _skipToLast,
                     child: Text(context.l10n.legacyOnboardingPageSkip,
                         style: const TextStyle(color: AppColors.text2))),
               if (_page == 2) const SizedBox(height: 48),
@@ -207,7 +226,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                       ? null
                       : () {
                           if (_page == 2) {
-                            _finish();
+                            _finish(startPushUp: true);
                           } else {
                             _controller.nextPage(
                                 duration:
@@ -217,9 +236,15 @@ class _OnboardingPageState extends State<OnboardingPage> {
                                 curve: Curves.easeOut);
                           }
                         },
+                  key: const Key('onboarding-primary'),
                   child: Text(_page == 2
-                      ? context.l10n.legacyOnboardingPageStartTraining
+                      ? context.l10n.onboardingStartFirstPushUp
                       : context.l10n.commonContinue)),
+              if (_page == 2)
+                TextButton(
+                    key: const Key('onboarding-explore'),
+                    onPressed: _saving ? null : _finish,
+                    child: Text(context.l10n.onboardingExploreApp)),
             ])),
       ])));
 }

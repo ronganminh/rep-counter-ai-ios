@@ -20028,5 +20028,50 @@
   "activationTimerEmpty": "Not recorded on this install",
   "@activationTimerEmpty": {
     "description": "ON-01 A · diag only: no first-install record (the app was already set up)."
+  },
+  "onboardingStartFirstPushUp": "Start my first push-up",
+  "@onboardingStartFirstPushUp": {
+    "description": "ON-01 B (BR-04) · source EN · VI needs native review (D-41)"
+  },
+  "onboardingExploreApp": "Explore the app",
+  "@onboardingExploreApp": {
+    "description": "ON-01 B (BR-04) · source EN · VI needs native review (D-41)"
+  },
+  "firstWorkoutTitle": "Your first workout",
+  "@firstWorkoutTitle": {
+    "description": "ON-01 B (BR-04) · source EN · VI needs native review (D-41)"
+  },
+  "firstWorkoutBody": "No goal needed. Start, and the camera counts your reps.",
+  "@firstWorkoutBody": {
+    "description": "ON-01 B (BR-04) · source EN · VI needs native review (D-41)"
+  },
+  "firstWorkoutStart": "Start",
+  "@firstWorkoutStart": {
+    "description": "ON-01 B (BR-04) · source EN · VI needs native review (D-41)"
+  },
+  "placementPushUpLine1": "Phone upright on the floor, about 1 m in front of your head.",
+  "@placementPushUpLine1": {
+    "description": "ON-01 B (BR-04) · source EN · VI needs native review (D-41)"
+  },
+  "placementPushUpLine2": "Keep shoulders, arms and hips in the frame.",
+  "@placementPushUpLine2": {
+    "description": "ON-01 B (BR-04) · source EN · VI needs native review (D-41)"
+  },
+  "placementCurlLine1": "Phone upright at waist height, 1.5–2 m away.",
+  "@placementCurlLine1": {
+    "description": "ON-01 B (BR-04) · source EN · VI needs native review (D-41)"
+  },
+  "placementCurlLine2": "Keep shoulders and both forearms in the frame.",
+  "@placementCurlLine2": {
+    "description": "ON-01 B (BR-04) · source EN · VI needs native review (D-41)"
+  },
+  "placementArtLabel": "Picture: where to put the phone for {exercise}",
+  "@placementArtLabel": {
+    "description": "ON-01 B (BR-04) · source EN · VI needs native review (D-41)",
+    "placeholders": {
+      "exercise": {
+        "type": "String"
+      }
+    }
   }
 }

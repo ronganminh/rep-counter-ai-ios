@@ -35,7 +35,11 @@ class ActivationTimer {
   ActivationTimer({Stopwatch? stopwatch})
       : _stopwatch = stopwatch ?? Stopwatch();
 
-  static final ActivationTimer instance = ActivationTimer();
+  static ActivationTimer instance = ActivationTimer();
+
+  /// A fresh timer, as after a process start (journeys and tests).
+  @visibleForTesting
+  static void resetForTest() => instance = ActivationTimer();
 
   static const prefsKey = 'activation_v1';
 

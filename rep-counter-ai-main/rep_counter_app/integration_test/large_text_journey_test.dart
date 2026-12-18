@@ -71,7 +71,6 @@ void main() {
           prefs: {'onboarding_v1': true, 'app_language': language.code},
           textScale: 2);
       await tapKey(tester, 'tab-train');
-      await tapKey(tester, 'mode-free');
       await tapKey(tester, 'start-free-workout');
       expect(find.byType(CameraPage), findsOneWidget);
       expect(find.text(s.cameraPermissionTitle), findsOneWidget);
@@ -84,7 +83,6 @@ void main() {
           prefs: {'onboarding_v1': true, 'app_language': language.code},
           textScale: 2);
       await tapKey(tester, 'tab-train');
-      await tapKey(tester, 'mode-free');
       await tapKey(tester, 'start-free-workout');
       expect(find.byType(CameraOffNotice), findsOneWidget);
       expect(tester.takeException(), isNull);

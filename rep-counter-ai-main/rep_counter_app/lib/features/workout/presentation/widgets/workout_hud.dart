@@ -11,6 +11,7 @@ import '../../../../theme/app_typography.dart';
 import '../../../../widgets/product_ui.dart';
 import '../../application/workout_ui_state.dart';
 import '../../domain/workout_mode.dart';
+import 'placement_help.dart';
 import 'rep_feedback_pill.dart';
 
 String workoutTime(Duration time) =>
@@ -228,13 +229,19 @@ class WorkoutHud extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: AppTypography.display40),
                   const SizedBox(height: 16),
-                  Text(
-                      context.tr(
-                          'Đặt máy theo hướng dẫn. Khi tư thế ổn định, app đếm ngược 3–2–1.',
-                          'Position the camera as shown. Once your pose is stable, the app counts down 3–2–1.'),
-                      textAlign: TextAlign.center,
-                      style: AppTypography.body16
-                          .copyWith(color: AppColors.textMuted)),
+                  // ON-01 B: picture + two lines for the camera exercises.
+                  if (PlacementHelp.supports(state.exerciseId))
+                    PlacementHelp(
+                        exerciseId: state.exerciseId,
+                        exerciseName: exerciseName)
+                  else
+                    Text(
+                        context.tr(
+                            'Đặt máy theo hướng dẫn. Khi tư thế ổn định, app đếm ngược 3–2–1.',
+                            'Position the camera as shown. Once your pose is stable, the app counts down 3–2–1.'),
+                        textAlign: TextAlign.center,
+                        style: AppTypography.body16
+                            .copyWith(color: AppColors.textMuted)),
                   const SizedBox(height: 20),
                   if (!state.startRequested)
                     FilledButton(
@@ -375,11 +382,14 @@ class WorkoutHud extends StatelessWidget {
                             style: AppTypography.body14
                                 .copyWith(color: AppColors.textMuted))),
                   if (positioning) ...[
-                    const SizedBox(height: 10),
-                    Text(hint,
-                        textAlign: TextAlign.center,
-                        style: AppTypography.body14
-                            .copyWith(color: AppColors.textMuted)),
+                    // The placement card above already says this (ON-01 B).
+                    if (!PlacementHelp.supports(state.exerciseId)) ...[
+                      const SizedBox(height: 10),
+                      Text(hint,
+                          textAlign: TextAlign.center,
+                          style: AppTypography.body14
+                              .copyWith(color: AppColors.textMuted)),
+                    ],
                     TextButton.icon(
                         onPressed: onCalibrate,
                         icon:
