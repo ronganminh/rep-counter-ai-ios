@@ -4581,5 +4581,7 @@
   "ptBodyRejectTitle": "Chưa dùng được ảnh này",
   "ptBodyRejectBody": "Chuyện này bình thường. Ảnh tốt nhất khi thấy toàn thân, đủ sáng và chỉ có bạn trong ảnh.",
   "ptBodyRejectPolicy": "Mọi ảnh đều được kiểm tra trước khi phân tích. Ảnh lộ vùng kín, có nội dung khiêu dâm, có trẻ em hoặc không có người sẽ không được phân tích.",
-  "ptBodyRejectNote": "Ảnh đã bị hủy. Không dùng lượt AI nào."
+  "ptBodyRejectNote": "Ảnh đã bị hủy. Không dùng lượt AI nào.",
+  "activationTimerTitle": "Đồng hồ rep đầu (diag)",
+  "activationTimerEmpty": "Lần cài này không ghi"
 }

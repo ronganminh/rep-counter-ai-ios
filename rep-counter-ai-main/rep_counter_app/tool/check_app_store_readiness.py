@@ -246,12 +246,12 @@ def check_privacy_manifest(manifest=None, declared=None):
 
 
 def check_flag_defaults():
-    """Every ENABLE_* switch in the app defaults to off, so a build without
+    """Every ENABLE_* / SHOW_* switch in the app defaults to off, so a build without
     --dart-define never ships accounts, sync, credits, XP, social, billing
     or push."""
     for path in sorted((ROOT / "lib").rglob("*.dart")):
         text = path.read_text(encoding="utf-8")
-        for match in re.finditer(r"fromEnvironment\(\s*'(ENABLE_\w+)'([^)]*)\)", text):
+        for match in re.finditer(r"fromEnvironment\(\s*'((?:ENABLE|SHOW)_\w+)'([^)]*)\)", text):
             ensure("defaultValue: true" not in match.group(2),
                    f"{match.group(1)} must default to false ({path.relative_to(ROOT)})")
 
