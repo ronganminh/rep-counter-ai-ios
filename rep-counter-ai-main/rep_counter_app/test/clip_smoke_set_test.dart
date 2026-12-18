@@ -29,6 +29,7 @@ void main() {
         clips.keys,
         containsAll(
             ['clip-pull-up-l02', 'clip-curl-b01', 'clip-real-curl-img0967']));
+    expect(clips.keys.where((k) => k.startsWith('clip-pexels-')).length, 8);
     final ids = allExercises.map((p) => p.id).toSet();
     for (final entry in clips.entries) {
       final c = entry.value as Map<String, dynamic>;
@@ -82,6 +83,39 @@ void main() {
             }
           }
           expect(total, c['human_ground_truth']);
+        case 'pexels':
+          // Plan 11 PR B: whole-body Pexels clips, kept out of the repo.
+          final id = c['pexels_id'] as String;
+          expect(entry.key, endsWith('-$id'));
+          expect(c['exercise'], anyOf('push_up', 'curl'));
+          expect(c['loops'], 1);
+          expect(c['license'], 'Pexels License');
+          expect(c['credit'], 'pexels.com/video/$id');
+          expect(c['page'], 'https://www.pexels.com/video/$id/');
+          expect(c['download'], 'https://www.pexels.com/download/video/$id/');
+          expect(c['url'],
+              startsWith('https://videos.pexels.com/video-files/$id/'));
+          expect(c['counted_by'], startsWith('eye'));
+          expect(c['human_reviewed'], isFalse,
+              reason: 'flip only after the owner confirms the count');
+          final tc = c['transcode'] as Map<String, dynamic>;
+          expect(tc['fps'], 5);
+          expect({tc['width'], tc['height']}, {720, 1280});
+          final duration = c['duration_ms'] as int;
+          final trim = c['trim'] as Map<String, dynamic>?;
+          final start = trim == null ? 0 : trim['start_ms'] as int;
+          final end = trim == null ? duration : trim['end_ms'] as int;
+          expect(0 <= start && start < end && end <= duration, isTrue);
+          final times = (c['rep_times_ms'] as List).cast<int>();
+          expect(times.length, c['human_ground_truth']);
+          for (var i = 0; i < times.length; i++) {
+            expect(times[i] - start, greaterThanOrEqualTo(0));
+            expect(times[i], lessThan(end));
+            if (i > 0) expect(times[i], greaterThan(times[i - 1]));
+          }
+          if (c.containsKey('rep_arms')) {
+            expect((c['rep_arms'] as List).length, times.length);
+          }
         default:
           fail('${entry.key}: unknown kind ${c['kind']}');
       }
@@ -93,6 +127,14 @@ void main() {
     final clips = read('test/fixtures/clip_smoke_set.json')['clips'] as Map;
     for (final entry in clips.entries) {
       final c = entry.value as Map<String, dynamic>;
+      if (c['kind'] == 'pexels') {
+        // No Pexels video file is committed anywhere in the repo.
+        final tracked = Process.runSync(
+                'git', ['ls-files', '--', '*${c['pexels_id']}*.mp4']).stdout
+            as String;
+        expect(tracked.trim(), isEmpty, reason: entry.key);
+        continue;
+      }
       if (c['kind'] != 'owner_recording') continue;
       final name = c['source_name'] as String;
       final tracked =
