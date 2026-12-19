@@ -29,8 +29,9 @@ abstract final class CoachCost {
   /// Pain / injury safety reply (D-34).
   static const safetyReply = 0;
 
-  /// Next-week suggestion in My plan.
-  static const weekPlan = 2;
+  /// Next-week suggestion in My plan. The server charges 1 (L-D45 (3));
+  /// QA-22 / DN-3 = B.
+  static const weekPlan = 1;
 }
 
 /// D-32 minimum data before the coach is asked.
@@ -59,11 +60,46 @@ class CoachConsentStore {
     }
   }
 
-  Future<void> give() async => (await SharedPreferences.getInstance())
-      .setBool(AiCoachV2.consentKey, true);
+  Future<void> give() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(AiCoachV2.consentKey, true);
+    await _dropStale(prefs);
+  }
 
-  Future<void> withdraw() async =>
-      (await SharedPreferences.getInstance()).remove(AiCoachV2.consentKey);
+  Future<void> withdraw() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(AiCoachV2.consentKey);
+    await _dropStale(prefs);
+  }
+
+  static Future<void> _dropStale(SharedPreferences prefs) async {
+    for (final key in AiCoachV2.staleConsentKeys) {
+      await prefs.remove(key);
+    }
+  }
+}
+
+/// Settings › AI & privacy "Daily pick" switch (L-D68). With AI Coach on,
+/// Home asks the server's free `daily_pick` at most once a day; turning this
+/// off stops that automatic request (the rest of the coach keeps working).
+/// On by default; stored on this phone only. Read it with [enabled] before
+/// sending `daily_pick`.
+abstract final class CoachDailyPickSetting {
+  /// SharedPreferences bool; absent means on.
+  static const key = 'ai_daily_pick_enabled';
+
+  /// Whether the automatic daily pick may be sent. False when the
+  /// preference cannot be read, so nothing is sent by mistake.
+  static Future<bool> enabled() async {
+    try {
+      return (await SharedPreferences.getInstance()).getBool(key) ?? true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<void> setEnabled(bool on) async =>
+      (await SharedPreferences.getInstance()).setBool(key, on);
 }
 
 /// Whether the AI Coach UI can show here: the flag is on and AI credits

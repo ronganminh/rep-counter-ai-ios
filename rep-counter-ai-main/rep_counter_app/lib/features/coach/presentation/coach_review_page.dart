@@ -17,6 +17,9 @@ import '../../plan/presentation/plan_copy.dart';
 import '../../workout/data/workout_history_store.dart';
 import '../../workout/data/workout_record.dart';
 import '../coach_apply.dart';
+import '../coach_review_fallback.dart';
+import '../coach_review_payload.dart';
+import '../coach_review_rules.dart';
 import '../coach_trend.dart';
 import '../coach_v2.dart';
 import 'coach_apply_sheet.dart';
@@ -28,6 +31,13 @@ import 'coach_widgets.dart';
 /// on Results stays free (D-07). The workout is saved before anything is
 /// asked; a failed or invalid answer is not charged and Retry reuses the
 /// request id (D-09, D-33).
+///
+/// BR-05: the review is three sentences, one per line (06 §1), checked
+/// again on the phone ([CoachReviewValidator]). Offline nothing is sent;
+/// offline, on an error, or when an answer has not the three sentences or
+/// fails the check, the on-phone summary ([CoachReviewFallback], labelled
+/// "Summary from your numbers") is shown instead, with the on-phone
+/// "Compared with last time" card.
 class CoachReviewPage extends StatefulWidget {
   const CoachReviewPage({
     super.key,
@@ -58,6 +68,10 @@ class _CoachReviewPageState extends State<CoachReviewPage> {
   List<WorkoutRecord> _all = const [];
   PlanView? _view;
   bool _started = false;
+  CoachReviewRules? _rules;
+
+  /// The balance read found no network: nothing is sent (BR-05 AC7).
+  bool _offline = false;
 
   CoachConversation _newConversation() =>
       CoachConversation(widget.credits, v2: true, newId: widget.newId)
@@ -71,6 +85,8 @@ class _CoachReviewPageState extends State<CoachReviewPage> {
   }
 
   Future<void> _load() async {
+    // Started first, read while the workouts and the plan load.
+    final rules = CoachReviewRules.load();
     try {
       final all = await (widget.loadWorkouts ?? WorkoutHistoryStore().load)();
       if (mounted) setState(() => _all = all);
@@ -79,35 +95,62 @@ class _CoachReviewPageState extends State<CoachReviewPage> {
       final v = await _plans.load();
       if (mounted) setState(() => _view = v);
     } catch (_) {}
+    try {
+      final r = await rules;
+      if (mounted) setState(() => _rules = r);
+    } catch (_) {}
+    await _start();
+  }
+
+  /// Reads the balance first: without a network nothing is sent and no
+  /// credit is used; the on-phone summary is shown (BR-05 AC7).
+  Future<void> _start() async {
     if (!mounted) return;
+    await widget.credits.refresh();
+    if (!mounted) return;
+    if (widget.credits.offline) {
+      setState(() => _offline = true);
+      return;
+    }
     final b = widget.credits.balance;
     if (b == null || b.balance >= CoachCost.review) _ask();
   }
 
-  void _ask() {
+  /// The `workout_review` context: this workout, the previous one of the
+  /// same exercise (BR-05) and the plan.
+  Map<String, Object?> _context() => {
+        ...CoachReviewPayload.context(widget.record, _all, context.l10n),
+        ...CoachPlan.context(_view),
+      };
+
+  void _ask({String? requestId}) {
     _started = true;
     _conversation.analyze(
-        CreditedRequest.workoutReview,
-        context.l10n.ptReviewTitle,
-        {
-          ...CoachContext.lastWorkout(widget.record),
-          ...CoachPlan.context(_view)
-        },
-        locale: context.coachLocale);
+        CreditedRequest.workoutReview, context.l10n.ptReviewTitle, _context(),
+        locale: context.coachLocale, requestId: requestId);
   }
 
   void _retry() {
+    if (_offline) {
+      setState(() => _offline = false);
+      _start();
+      return;
+    }
     final turn = _conversation.turns.lastOrNull;
     if (turn != null && turn.state == CoachTurnState.failed) {
       _conversation.retry(turn, locale: context.coachLocale);
       return;
     }
-    // An invalid answer was not charged: ask again with a new request.
+    // The answer came back but the phone could not show it (it failed the
+    // check here). Ask again with the SAME request id: the server gives the
+    // first credit back and charges the retry once, so this review never
+    // costs two credits (BR-05 B, QA #144).
+    final requestId = turn?.requestId;
     _conversation
       ..removeListener(_changed)
       ..dispose();
     setState(() => _conversation = _newConversation());
-    _ask();
+    _ask(requestId: requestId);
   }
 
   void _changed() {
@@ -131,7 +174,9 @@ class _CoachReviewPageState extends State<CoachReviewPage> {
         turn == null ? null : CoachAnswer.parse(turn.kind, turn.data);
     final b = widget.credits.balance;
     final Widget body;
-    if (turn == null && _started) {
+    if (_offline) {
+      body = _summaryOnly(offline: true);
+    } else if (turn == null && _started) {
       body = _busy();
     } else if (turn == null) {
       body = b != null && b.balance < CoachCost.review ? _noCredits() : _busy();
@@ -141,7 +186,7 @@ class _CoachReviewPageState extends State<CoachReviewPage> {
         CoachTurnState.outOfCredits => _noCredits(),
         CoachTurnState.answered when answer is CoachWorkoutReview =>
           _ready(answer),
-        _ => _failed(),
+        _ => _summaryOnly(offline: false),
       };
     }
     return Scaffold(
@@ -216,16 +261,64 @@ class _CoachReviewPageState extends State<CoachReviewPage> {
             lines: 5),
       );
 
-  Widget _failed() {
+  /// No answer to show (offline, error, `invalid_answer`): the on-phone
+  /// summary, the on-phone comparison, and why, with Retry.
+  Widget _summaryOnly({required bool offline}) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ..._review(_fallback(_context()), fromCoach: false),
+          const SizedBox(height: 12),
+          _failed(offline: offline),
+        ],
+      );
+
+  CoachReviewLines _fallback(Map<String, Object?> ctx) =>
+      CoachReviewFallback.build(ctx,
+          l: context.l10n,
+          locale: context.coachLocale,
+          exerciseName: context.exerciseName(widget.record.exerciseId));
+
+  /// The three sentences, one per line, no bullets (06 §1); the on-phone
+  /// comparison only with the on-phone summary (its sentence 1 is not
+  /// the coach's).
+  List<Widget> _review(CoachReviewLines lines, {required bool fromCoach}) {
+    final l = context.l10n;
+    return [
+      CoachCard(
+        key: Key(fromCoach ? 'coach-review-lines' : 'coach-review-fallback'),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (fromCoach)
+            CoachCaption(l.ptReviewTitle, trailing: const CoachChip())
+          else
+            Text(l.coachReviewFallbackLabel,
+                key: const Key('coach-review-fallback-label'),
+                style: AppTypography.caption12.copyWith(
+                    color: AppColors.text2, fontWeight: FontWeight.w700)),
+          for (final (i, line) in lines.lines.indexed) ...[
+            SizedBox(height: i == 0 ? 8 : 10),
+            Text(line,
+                key: Key('coach-review-line-$i'),
+                style: i == 0 ? AppTypography.row15 : AppTypography.body14),
+          ],
+        ]),
+      ),
+      if (!fromCoach) ...[
+        const SizedBox(height: 12),
+        _trend(),
+      ],
+    ];
+  }
+
+  Widget _failed({bool offline = false}) {
     final l = context.l10n;
     return CoachCard(
-      key: const Key('coach-review-failed'),
+      key: Key(offline ? 'coach-review-offline' : 'coach-review-failed'),
       child: CoachStatus(
         icon: LucideIcons.cloudOff,
-        title: l.ptReviewErrorTitle,
+        title: offline ? l.ptOfflineTitle : l.ptReviewErrorTitle,
         body: l.ptReviewErrorBody,
         children: [
-          CoachNote(l.aiCoachChargedOnce, icon: LucideIcons.info),
+          if (!offline) CoachNote(l.aiCoachChargedOnce, icon: LucideIcons.info),
           const SizedBox(height: 12),
           AppButton(
               key: const Key('coach-review-retry'),
@@ -262,6 +355,22 @@ class _CoachReviewPageState extends State<CoachReviewPage> {
 
   Widget _ready(CoachWorkoutReview a) {
     final l = context.l10n;
+    final ctx = _context();
+    final rules = _rules;
+    final server = a.hasThreeLines
+        ? CoachReviewLines(
+            compare: a.compare!,
+            good: a.good!,
+            next: a.next!,
+            nextAction: a.nextAction,
+            nextSession: a.nextSession)
+        : null;
+    // The phone checks the server's answer again (06 §6); an older answer
+    // without the three sentences, or one that fails, shows the summary.
+    final fromCoach = server != null &&
+        rules != null &&
+        CoachReviewValidator.valid(server,
+            context: ctx, locale: context.coachLocale, rules: rules);
     final view = _view;
     final session = view == null ? null : CoachApply.nextSession(view);
     final proposed = session == null
@@ -270,81 +379,11 @@ class _CoachReviewPageState extends State<CoachReviewPage> {
     final changed = session == null
         ? const <int>[]
         : CoachApply.changed(session.exerciseTargets, proposed!);
-    Widget item(IconData icon, Color color, String text, {String? sr}) =>
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Semantics(
-            container: true,
-            label: sr == null ? text : '$sr. $text',
-            excludeSemantics: true,
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Container(
-                width: 28,
-                height: 28,
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: .14),
-                  borderRadius: BorderRadius.circular(AppRadius.r8),
-                ),
-                child: Icon(icon, size: 16, color: color),
-              ),
-              const SizedBox(width: 12),
-              Expanded(child: Text(text, style: AppTypography.body14)),
-            ]),
-          ),
-        );
     return Column(
       key: const Key('coach-review-ready'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CoachCard(
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            CoachCaption(l.ptStrengths, trailing: const CoachChip()),
-            const SizedBox(height: 6),
-            item(LucideIcons.check, AppColors.success, a.summary),
-          ]),
-        ),
-        const SizedBox(height: 12),
-        CoachCard(
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            CoachCaption(l.ptFixes),
-            const SizedBox(height: 6),
-            for (final f in a.fixes.take(3))
-              item(LucideIcons.gauge, AppColors.warningText, f),
-          ]),
-        ),
-        const SizedBox(height: 12),
-        CoachCard(
-          key: const Key('coach-review-trend'),
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            CoachCaption(l.ptTrend),
-            const SizedBox(height: 6),
-            for (final t in CoachTrend.rows(widget.record, _all))
-              item(
-                  switch (t.direction) {
-                    TrendDirection.up => LucideIcons.trendingUp,
-                    TrendDirection.down => LucideIcons.trendingDown,
-                    _ => LucideIcons.minus,
-                  },
-                  switch (t.direction) {
-                    TrendDirection.none ||
-                    TrendDirection.same =>
-                      AppColors.text2,
-                    TrendDirection.up when !t.lowerIsBetter => AppColors.accent,
-                    TrendDirection.down when t.lowerIsBetter =>
-                      AppColors.accent,
-                    _ => AppColors.warningText,
-                  },
-                  _trendText(t),
-                  sr: switch (t.direction) {
-                    TrendDirection.up => l.ptTrendUp,
-                    TrendDirection.down => l.ptTrendDown,
-                    _ => l.ptTrendSame,
-                  }),
-          ]),
-        ),
+        ..._review(fromCoach ? server : _fallback(ctx), fromCoach: fromCoach),
         if (session != null && a.nextSession.isNotEmpty) ...[
           const SizedBox(height: 12),
           CoachCard(
@@ -396,6 +435,60 @@ class _CoachReviewPageState extends State<CoachReviewPage> {
               onPressed: widget.onAskFollowUp),
         ],
       ],
+    );
+  }
+
+  Widget _item(IconData icon, Color color, String text, {String? sr}) =>
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Semantics(
+          container: true,
+          label: sr == null ? text : '$sr. $text',
+          excludeSemantics: true,
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Container(
+              width: 28,
+              height: 28,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: .14),
+                borderRadius: BorderRadius.circular(AppRadius.r8),
+              ),
+              child: Icon(icon, size: 16, color: color),
+            ),
+            const SizedBox(width: 12),
+            Expanded(child: Text(text, style: AppTypography.body14)),
+          ]),
+        ),
+      );
+
+  /// "Compared with last time", on the phone (AC-02a).
+  Widget _trend() {
+    final l = context.l10n;
+    return CoachCard(
+      key: const Key('coach-review-trend'),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        CoachCaption(l.ptTrend),
+        const SizedBox(height: 6),
+        for (final t in CoachTrend.rows(widget.record, _all))
+          _item(
+              switch (t.direction) {
+                TrendDirection.up => LucideIcons.trendingUp,
+                TrendDirection.down => LucideIcons.trendingDown,
+                _ => LucideIcons.minus,
+              },
+              switch (t.direction) {
+                TrendDirection.none || TrendDirection.same => AppColors.text2,
+                TrendDirection.up when !t.lowerIsBetter => AppColors.accent,
+                TrendDirection.down when t.lowerIsBetter => AppColors.accent,
+                _ => AppColors.warningText,
+              },
+              _trendText(t),
+              sr: switch (t.direction) {
+                TrendDirection.up => l.ptTrendUp,
+                TrendDirection.down => l.ptTrendDown,
+                _ => l.ptTrendSame,
+              }),
+      ]),
     );
   }
 

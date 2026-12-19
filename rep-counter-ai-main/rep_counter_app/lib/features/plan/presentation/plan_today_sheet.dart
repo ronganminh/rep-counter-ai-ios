@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../../camera_page.dart';
 import '../../../exercise.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_typography.dart';
@@ -54,19 +53,16 @@ Future<void> showPlanTodaySheet(BuildContext context, ExerciseProfile profile,
                       ExerciseGuideCard(exerciseId: profile.id),
                       const SizedBox(height: 20),
                     ],
-                    GoalSetupContent(
+                    // ON-01 B: the first workout starts without a goal.
+                    StartWorkoutContent(
                         profile: profile,
                         onStart: (config) {
                           final navigator =
                               Navigator.of(context, rootNavigator: true);
                           Navigator.of(sheetContext).pop();
                           navigator.push(MaterialPageRoute(
-                              builder: (_) => CameraPage(
-                                    profile: profile,
-                                    targetReps: config.targetReps,
-                                    timedChallenge: config.timedChallenge,
-                                    challengeBestReps: config.previousBestReps,
-                                  )));
+                              builder: (_) =>
+                                  freeWorkoutPage(profile, config)));
                         }),
                   ]),
             )));

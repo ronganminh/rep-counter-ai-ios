@@ -1,5 +1,5 @@
 {
-  "description": "AI-1 credits. The app calls ai_credit_balance (PostgREST RPC) and the ai-request Edge Function; ai-request calls ai_credit_consume / ai_credit_refund with the service role. Checked by supabase/tests/credits.test.sql, supabase/functions/ai-request/handler_test.ts and the Flutter test test/features/credits/supabase_ai_credits_api_test.dart. v2 (L-D43, ENABLE_AI_COACH_V2): body \"version\": 2 with kinds_v2 and an optional memory; response adds data (the validated JSON answer or null) and memory; 429 limit_reached when a per-user daily or monthly total limit is reached. Checked also by supabase/tests/ai_coach_v2.test.sql.",
+  "description": "AI-1 credits. The app calls ai_credit_balance (PostgREST RPC) and the ai-request Edge Function; ai-request calls ai_credit_consume / ai_credit_refund with the service role. Checked by supabase/tests/credits.test.sql, supabase/functions/ai-request/handler_test.ts and the Flutter test test/features/credits/supabase_ai_credits_api_test.dart. v2 (L-D43, ENABLE_AI_COACH_V2): body \"version\": 2 with kinds_v2 and an optional memory; response adds data (the validated JSON answer or null) and memory; 429 limit_reached when a per-user daily or monthly total limit is reached. Checked also by supabase/tests/ai_coach_v2.test.sql. BR-05 PR B (review v3): workout_review answers {compare, good, next, next_action, next_session} plus summary (the three sentences joined) and fixes ([next]) for older apps; every review is checked against docs/product/06_COACH_REVIEW_STANDARD.md §6 (coach_review_rules.json), a failing answer gets one repair call at no extra charge, and a second failure is refunded and answered 422 invalid_answer. BR-05 PR C (L-D67, DN-3 = B): ai_credit_consume takes the price p_amount from ai-request's KIND_COST (daily_pick 0, every other kind 1); kinds_v2 adds daily_pick (once per user per UTC day, the answer kept in ai_daily_pick and returned again with cached true, no provider call, no charge; counts toward the monthly total limit only) and week_plan (1 credit). Checked also by supabase/tests/ai_daily_pick.test.sql.",
   "functions": {
     "ai_credit_balance": {
       "params": [],
@@ -16,7 +16,8 @@
       "params": [
         "p_user",
         "p_request_id",
-        "p_kind"
+        "p_kind",
+        "p_amount"
       ],
       "returns": {
         "balance": "number",
@@ -54,6 +55,33 @@
         "p_days"
       ],
       "returns": "array"
+    },
+    "ai_daily_pick_claim": {
+      "params": [
+        "p_user",
+        "p_request_id"
+      ],
+      "returns": {
+        "status": "string",
+        "day": "string",
+        "answer": "object",
+        "balance": "number"
+      }
+    },
+    "ai_daily_pick_save": {
+      "params": [
+        "p_user",
+        "p_request_id",
+        "p_answer"
+      ],
+      "returns": "boolean"
+    },
+    "ai_daily_pick_release": {
+      "params": [
+        "p_user",
+        "p_request_id"
+      ],
+      "returns": "boolean"
     }
   },
   "edge_functions": {
@@ -82,7 +110,8 @@
         "409": "duplicate_request",
         "502": "provider_error",
         "503": "not_configured",
-        "429": "limit_reached"
+        "429": "limit_reached",
+        "422": "invalid_answer"
       },
       "request_v2": [
         "request_id",
@@ -98,7 +127,9 @@
         "workout_review",
         "plan_suggestion",
         "progress_review",
-        "reminder_batch"
+        "reminder_batch",
+        "daily_pick",
+        "week_plan"
       ],
       "response_v2": [
         "request_id",
@@ -106,7 +137,92 @@
         "balance",
         "data",
         "memory"
-      ]
+      ],
+      "workout_review": {
+        "request_v2_optional": [
+          "review_version"
+        ],
+        "review_version": 3,
+        "data_v3": [
+          "compare",
+          "good",
+          "next",
+          "next_action",
+          "next_session",
+          "summary",
+          "fixes"
+        ],
+        "next_action": [
+          "same",
+          "add_rep",
+          "add_set",
+          "less_rest",
+          "more_rest",
+          "depth",
+          "pace",
+          "placement"
+        ],
+        "invalid_answer": {
+          "status": 422,
+          "body": [
+            "error",
+            "balance"
+          ]
+        },
+        "headers": [
+          "x-review-attempts",
+          "x-review-rules",
+          "x-review-final-rules"
+        ]
+      },
+      "kind_cost": {
+        "daily_pick": 0,
+        "default": 1
+      },
+      "daily_pick": {
+        "context": [
+          "today"
+        ],
+        "data": [
+          "exercise_id",
+          "sets",
+          "reps",
+          "seconds",
+          "rest_seconds",
+          "reason"
+        ],
+        "response_extra": [
+          "cached"
+        ],
+        "reason_max_chars": 160,
+        "used_today": {
+          "status": 429,
+          "error": "limit_reached",
+          "scope": "daily_pick"
+        }
+      },
+      "week_plan": {
+        "context": [
+          "week"
+        ],
+        "data": [
+          "days",
+          "summary"
+        ],
+        "day": [
+          "date",
+          "current",
+          "suggested",
+          "move_to",
+          "rest"
+        ],
+        "target": [
+          "exercise_id",
+          "sets",
+          "reps",
+          "seconds"
+        ]
+      }
     }
   }
 }

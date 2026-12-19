@@ -20,12 +20,15 @@ import 'features/credits/credits_controller.dart';
 import 'features/credits/reminder_ai.dart';
 import 'features/inbox/inbox_controller.dart';
 import 'features/legal/onboarding_page.dart';
+import 'features/onboarding/application/activation_timer.dart';
 import 'features/progression/xp_controller.dart';
 import 'features/social/social.dart';
 import 'features/social/supabase_social_api.dart';
 import 'features/sync/sync_controller.dart';
 import 'features/sync/sync_scope.dart';
 import 'camera_page.dart';
+import 'features/workout/domain/workout_mode.dart';
+import 'features/workout/presentation/goal_setup_page.dart';
 import 'exercise.dart';
 
 const _ciVideoAsset = String.fromEnvironment('REPCOACH_CI_VIDEO_ASSET');
@@ -42,7 +45,11 @@ const _ciVideoExercise = String.fromEnvironment('REPCOACH_CI_VIDEO_EXERCISE',
 ExerciseProfile ciVideoProfile(String id) =>
     allExercises.where((p) => p.id == id).firstOrNull ?? pushUp;
 
-void main() => runApp(const RepCounterApp());
+void main() {
+  // ON-01 A: first-install timing, on this device only.
+  if (_ciVideoAsset.isEmpty) ActivationTimer.instance.appOpened();
+  runApp(const RepCounterApp());
+}
 
 class RepCounterApp extends StatefulWidget {
   const RepCounterApp({super.key});
@@ -52,6 +59,7 @@ class RepCounterApp extends StatefulWidget {
 
 class _RepCounterAppState extends State<RepCounterApp> {
   bool? _onboarded;
+  final _navigator = GlobalKey<NavigatorState>();
   // English until the saved choice loads, so a fresh install never flashes
   // Vietnamese (decision log L-D15).
   final _locale = LocaleController(AppLanguage.en);
@@ -110,9 +118,23 @@ class _RepCounterAppState extends State<RepCounterApp> {
     await _locale
         .load(WidgetsBinding.instance.platformDispatcher.locale.languageCode);
     final prefs = await SharedPreferences.getInstance();
+    await ActivationTimer.instance.load(prefs: prefs);
     if (mounted) {
       setState(() => _onboarded = prefs.getBool('onboarding_v1') ?? false);
     }
+  }
+
+  /// ON-01 B: "Start my first push-up" on the last onboarding page. Home
+  /// goes underneath (Back from the workout lands there) and the push-up
+  /// camera opens straight away for a free workout: no Train sheet, no goal
+  /// screen, nothing else before the first rep.
+  void _startFirstPushUp() {
+    setState(() => _onboarded = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _navigator.currentState?.push(MaterialPageRoute<void>(
+          builder: (_) =>
+              freeWorkoutPage(pushUp, const WorkoutStartConfig.free())));
+    });
   }
 
   @override
@@ -158,6 +180,7 @@ class _RepCounterAppState extends State<RepCounterApp> {
             theme: RepCoachTheme.light(),
             darkTheme: RepCoachTheme.dark(),
             themeMode: ThemeMode.dark,
+            navigatorKey: _navigator,
             navigatorObservers: [appRouteObserver],
             home: _ciVideoAsset.isNotEmpty
                 ? CameraPage(
@@ -176,7 +199,8 @@ class _RepCounterAppState extends State<RepCounterApp> {
                             child: _withSync(const AuthRecoveryListener(
                                 child: AppShell()))))
                     : OnboardingPage(
-                        onDone: () => setState(() => _onboarded = true)),
+                        onDone: () => setState(() => _onboarded = true),
+                        onStartFirstPushUp: _startFirstPushUp),
           ),
         ),
       );

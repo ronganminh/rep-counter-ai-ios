@@ -1,4 +1,4 @@
-/// Dumbbell curl accuracy on real clips (PM 2026-12-18, L-D59).
+/// Dumbbell curl accuracy on real clips (PM 2026-12-18, L-D62).
 ///
 /// Pose fixtures (MediaPipe, 5 fps like the CI replay; tool/make_pose_fixture.py)
 /// of the owner's 65-rep video and Pexels 34957899 / 35075300 are fed through

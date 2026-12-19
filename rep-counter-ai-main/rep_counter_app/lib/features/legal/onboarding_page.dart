@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../onboarding/application/activation_timer.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_typography.dart';
 import '../../widgets/product_ui.dart';
@@ -9,8 +11,14 @@ import 'legal_page.dart';
 import '../../core/i18n/l10n.dart';
 
 class OnboardingPage extends StatefulWidget {
-  const OnboardingPage({super.key, required this.onDone});
+  const OnboardingPage(
+      {super.key, required this.onDone, this.onStartFirstPushUp});
   final VoidCallback onDone;
+
+  /// ON-01 B: the last page's main button. Saves onboarding, then opens the
+  /// push-up camera for a free workout (no Home, Train sheet or goal screen).
+  /// Without it the main button behaves like [onDone].
+  final VoidCallback? onStartFirstPushUp;
   @override
   State<OnboardingPage> createState() => _OnboardingPageState();
 }
@@ -19,7 +27,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
   final _controller = PageController();
   int _page = 0;
   bool _saving = false;
-  Future<void> _finish() async {
+  Future<void> _finish({bool startPushUp = false}) async {
     if (_saving) return;
     setState(() => _saving = true);
     try {
@@ -27,13 +35,26 @@ class _OnboardingPageState extends State<OnboardingPage> {
       if (!await prefs.setBool('onboarding_v1', true)) {
         throw StateError('Could not save');
       }
-      if (mounted) widget.onDone();
+      ActivationTimer.instance.mark(ActivationMark.onboardingDone);
+      if (!mounted) return;
+      final start = widget.onStartFirstPushUp;
+      startPushUp && start != null ? start() : widget.onDone();
     } catch (_) {
       if (mounted) {
         setState(() => _saving = false);
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(context.l10n.legacyOnboardingPageCouldNotSavePlease)));
+            content:
+                Text(context.l10n.legacyOnboardingPageCouldNotSavePlease)));
       }
+    }
+  }
+
+  void _skipToLast() {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.jumpToPage(2);
+    } else {
+      _controller.animateToPage(2,
+          duration: const Duration(milliseconds: 280), curve: Curves.easeOut);
     }
   }
 
@@ -53,7 +74,9 @@ class _OnboardingPageState extends State<OnboardingPage> {
               const Expanded(child: RepCoachWordmark()),
               if (_page < 2)
                 TextButton(
-                    onPressed: _saving ? null : _finish,
+                    // ON-01 B: Skip goes to the last page, where the first
+                    // push-up is one tap away (and "Explore the app" too).
+                    onPressed: _saving ? null : _skipToLast,
                     child: Text(context.l10n.legacyOnboardingPageSkip,
                         style: const TextStyle(color: AppColors.text2))),
               if (_page == 2) const SizedBox(height: 48),
@@ -84,8 +107,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
                   ]),
                   title: context.tr('Điện thoại đếm rep.\nAI chấm và nhận xét.',
                       'Your phone counts.\nAI coaches.'),
-                  body: Text(
-                      context.l10n.legacyOnboardingPageStartPushUpsSquats,
+                  // QA-09 / BR-02 (DN-2 = B): what the camera counts today.
+                  body: Text(context.l10n.onboardingCameraCountsBody,
                       style: AppTypography.body16
                           .copyWith(color: AppColors.text2))),
               _IntroPage(
@@ -109,7 +132,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
                             top: 100,
                             right: 12,
                             child: Text(
-                                context.l10n.legacyOnboardingPageFrontCameraPortrait,
+                                context.l10n
+                                    .legacyOnboardingPageFrontCameraPortrait,
                                 style: const TextStyle(
                                     fontSize: 12, color: AppColors.accent))),
                         const Positioned(
@@ -121,15 +145,14 @@ class _OnboardingPageState extends State<OnboardingPage> {
                   title: context.l10n.legacyOnboardingPagePlacePhoneFrontFront,
                   titleSize: 34,
                   body: Column(children: [
-                    _Tip(
-                        LucideIcons.smartphone,
+                    _Tip(LucideIcons.smartphone,
                         context.l10n.legacyOnboardingPagePhoneUprightAboutM),
-                    _Tip(
-                        LucideIcons.userRound,
+                    _Tip(LucideIcons.userRound,
                         context.l10n.legacyOnboardingPageKeepShouldersArmsHips),
                     _Tip(
                         LucideIcons.sun,
-                        context.l10n.legacyOnboardingPageGoodLightingClearBackground),
+                        context.l10n
+                            .legacyOnboardingPageGoodLightingClearBackground),
                   ])),
               _IntroPage(
                   art: const PrivacyArt(),
@@ -142,22 +165,26 @@ class _OnboardingPageState extends State<OnboardingPage> {
                             child: Column(children: [
                           _Tip(
                               LucideIcons.videoOff,
-                              context.l10n.legacyOnboardingPageCameraImagesProcessedDevice,
+                              context.l10n
+                                  .legacyOnboardingPageCameraImagesProcessedDevice,
                               privacy: true),
                           const Divider(),
                           _Tip(
                               LucideIcons.wifiOff,
-                              context.l10n.legacyOnboardingPageCountRepsWithoutInternet,
+                              context.l10n
+                                  .legacyOnboardingPageCountRepsWithoutInternet,
                               privacy: true),
                           const Divider(),
                           _Tip(
                               LucideIcons.sparkles,
-                              context.l10n.legacyOnboardingPageAiReceivesWorkoutStatistics,
+                              context.l10n
+                                  .legacyOnboardingPageAiReceivesWorkoutStatistics,
                               privacy: true),
                         ])),
                         const SizedBox(height: 8),
                         Text(
-                            context.l10n.legacyOnboardingPageExerciseWithinLimitsStop,
+                            context.l10n
+                                .legacyOnboardingPageExerciseWithinLimitsStop,
                             style: const TextStyle(
                                 color: AppColors.text3, fontSize: 12)),
                         Wrap(alignment: WrapAlignment.center, children: [
@@ -199,7 +226,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                       ? null
                       : () {
                           if (_page == 2) {
-                            _finish();
+                            _finish(startPushUp: true);
                           } else {
                             _controller.nextPage(
                                 duration:
@@ -209,9 +236,15 @@ class _OnboardingPageState extends State<OnboardingPage> {
                                 curve: Curves.easeOut);
                           }
                         },
+                  key: const Key('onboarding-primary'),
                   child: Text(_page == 2
-                      ? context.l10n.legacyOnboardingPageStartTraining
+                      ? context.l10n.onboardingStartFirstPushUp
                       : context.l10n.commonContinue)),
+              if (_page == 2)
+                TextButton(
+                    key: const Key('onboarding-explore'),
+                    onPressed: _saving ? null : _finish,
+                    child: Text(context.l10n.onboardingExploreApp)),
             ])),
       ])));
 }

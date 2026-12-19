@@ -1,0 +1,90 @@
+{
+  "description": "BR-05 workout_review: rules shared by the ai-request validator (TS, PR B) and the app (Dart, lib/features/coach/coach_review_rules.dart). Source: docs/product/06_COACH_REVIEW_STANDARD.md §1, §2 and §6. The app keeps a byte-identical copy at rep-counter-ai-main/rep_counter_app/assets/coach/coach_review_rules.json (checked by test/features/coach/coach_review_rules_test.dart).",
+  "version": 1,
+  "fields": ["compare", "good", "next"],
+  "limits": {
+    "sentences": 3,
+    "chars_per_sentence": 160
+  },
+  "banned": {
+    "en": [
+      "great job",
+      "good job",
+      "well done",
+      "nice work",
+      "awesome",
+      "amazing",
+      "incredible",
+      "fantastic",
+      "keep it up",
+      "keep up the good work",
+      "keep going",
+      "you got this",
+      "crushing it",
+      "beast",
+      "stay consistent",
+      "consistency is key",
+      "every rep counts",
+      "no pain no gain",
+      "listen to your body",
+      "perfect form",
+      "perfect",
+      "flawless",
+      "diet",
+      "calories",
+      "protein",
+      "weight loss",
+      "fat",
+      "skinny",
+      "bulky"
+    ],
+    "vi": [
+      "làm tốt lắm",
+      "tuyệt vời",
+      "xuất sắc",
+      "quá đỉnh",
+      "đỉnh",
+      "giỏi lắm",
+      "cố lên",
+      "tiếp tục phát huy",
+      "giữ vững phong độ",
+      "chiến tiếp",
+      "hãy kiên trì",
+      "kiên trì là chìa khoá",
+      "kiên trì là chìa khóa",
+      "mỗi rep đều có giá trị",
+      "lắng nghe cơ thể",
+      "form hoàn hảo",
+      "hoàn hảo",
+      "chuẩn không cần chỉnh",
+      "ăn kiêng",
+      "calo",
+      "protein",
+      "giảm cân",
+      "mỡ",
+      "gầy",
+      "béo"
+    ]
+  },
+  "banned_match": "case-insensitive, whole words: a phrase matches only when no letter touches either end; both lists apply to both locales",
+  "next_action": [
+    "same",
+    "add_rep",
+    "add_set",
+    "less_rest",
+    "more_rest",
+    "depth",
+    "pace",
+    "placement"
+  ],
+  "technique_actions": ["depth", "pace", "placement"],
+  "rest_words": {
+    "en": ["rest", "rested", "resting"],
+    "vi": ["nghỉ"]
+  },
+  "numbers": {
+    "decimal_separators": [".", ","],
+    "round_to_decimals": [0, 1],
+    "always_allowed": [0]
+  }
+}

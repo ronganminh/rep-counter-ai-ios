@@ -175,6 +175,10 @@ void main() {
     await pump(tester, OnboardingPage(onDone: () => done++));
     await tester.tap(find.text('Bỏ qua'));
     await tester.pumpAndSettle();
+    // ON-01 B: Skip lands on the last page; "Explore the app" finishes.
+    expect(done, 0);
+    await tester.tap(find.byKey(const Key('onboarding-explore')));
+    await tester.pumpAndSettle();
     expect(done, 1);
     expect((await SharedPreferences.getInstance()).getBool('onboarding_v1'),
         isTrue);

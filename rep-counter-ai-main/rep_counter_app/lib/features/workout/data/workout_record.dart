@@ -1,3 +1,4 @@
+import '../domain/set_metric.dart';
 import '../domain/workout_summary.dart';
 import '../domain/workout_mode.dart';
 import '../../routine/domain/routine_preset.dart';
@@ -23,6 +24,7 @@ class WorkoutRecord {
     this.routine,
     this.partial = false,
     this.manual = false,
+    this.restAvgSeconds,
   }) : _mode = mode;
 
   /// Số liệu chất lượng lấy từ `WorkoutSummary`.
@@ -58,6 +60,7 @@ class WorkoutRecord {
         challengeSeconds: challengeSeconds,
         aiFeedback: aiFeedback,
         routine: routine,
+        restAvgSeconds: restBetweenSets(summary.sets),
         quality: WorkoutQuality.fromSummary(summary),
         repDetails: [
           for (final set in summary.sets)
@@ -98,6 +101,52 @@ class WorkoutRecord {
 
   /// Optional local-only timing detail; legacy records remain readable.
   final List<StoredRep>? repDetails;
+
+  /// BR-05: average rest between sets in whole seconds, measured from the
+  /// rep timestamps of the workout (end of a set's last rep to the start of
+  /// the next set's first rep). Null when it cannot be measured: one set,
+  /// manual or resumed workouts, legacy records, or a gap over
+  /// [maxMeasuredRestSeconds] (the workout was paused or left).
+  final int? restAvgSeconds;
+
+  static const maxMeasuredRestSeconds = 600;
+
+  /// Average rest between [summarySets] from their rep timestamps, or null
+  /// when it cannot be measured (see [restAvgSeconds]).
+  static int? restBetweenSets(List<SetMetric> summarySets) {
+    final sets = [
+      for (final set in summarySets)
+        if (set.reps.isNotEmpty) set
+    ]..sort((a, b) => a.index.compareTo(b.index));
+    if (sets.length < 2) return null;
+    var total = 0.0;
+    for (var i = 1; i < sets.length; i++) {
+      final gap =
+          (sets[i].startedAt - sets[i - 1].endedAt).inMilliseconds / 1000;
+      if (!gap.isFinite || gap <= 0 || gap > maxMeasuredRestSeconds) {
+        return null;
+      }
+      total += gap;
+    }
+    return (total / (sets.length - 1)).round();
+  }
+
+  /// BR-05: counted reps per set (set 1 first), from [repDetails]. Null
+  /// when there is no per-rep detail, or when it does not add up to [reps]
+  /// (a resumed workout keeps detail only for the reps after resuming).
+  List<int>? get setReps {
+    final details = repDetails;
+    if (details == null || details.isEmpty) return null;
+    var last = 0;
+    for (final r in details) {
+      if (r.setIndex > last) last = r.setIndex;
+    }
+    final out = List<int>.filled(last, 0);
+    for (final r in details) {
+      out[r.setIndex - 1]++;
+    }
+    return out.fold<int>(0, (a, b) => a + b) == reps ? out : null;
+  }
 
   /// Old records did not store a mode. Infer it from their existing goal fields
   /// instead of rewriting history semantics.
@@ -140,6 +189,7 @@ class WorkoutRecord {
         if (repDetails != null) 'rep_details_version': 2,
         if (partial) 'partial': true,
         if (manual) 'source': 'manual',
+        if (restAvgSeconds != null) 'rest_avg_sec': restAvgSeconds,
       };
 
   /// Aggregate workout fields only. API contract metadata such as
@@ -182,6 +232,7 @@ class WorkoutRecord {
         routine: routine,
         partial: partial,
         manual: manual,
+        restAvgSeconds: restAvgSeconds,
       );
 
   factory WorkoutRecord.fromJson(Map<String, dynamic> j) {
@@ -207,6 +258,7 @@ class WorkoutRecord {
       routine: _readRoutine(j['routine']),
       partial: j['partial'] == true,
       manual: j['source'] == 'manual',
+      restAvgSeconds: _readRest(j['rest_avg_sec']),
     );
   }
 
@@ -224,6 +276,9 @@ class WorkoutRecord {
     if (targetReps != null) return WorkoutMode.targetReps;
     return null;
   }
+
+  static int? _readRest(Object? value) =>
+      value is num && value.isFinite && value > 0 ? value.round() : null;
 
   static RoutineSnapshot? _readRoutine(Object? value) {
     try {

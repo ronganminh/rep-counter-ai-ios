@@ -83,6 +83,7 @@ The in-app "not medical advice" disclaimer is unchanged.
 **Consent.**
 - `aiConsentVersion` (`2026-10-01-groq`) covers the free post-workout feedback. That flow does not change, so the version is **not** bumped.
 - The AI Coach consent (`coachConsentBody`, key `ai_coach_consent_v1`) says the app sends "your message, and for analyses a summary of your workout numbers". v2 also reads 4 weeks of synced history and sends the chat memory and plan, which is a material change. PR-B therefore shows a v2 coach consent (new key `ai_coach_consent_v2`) when the flag is on.
+- L-D68 (2026-12-19): the automatic daily pick (BR-05 PR C, at most one free request a day when Home opens) is another material change, so the key is now `ai_coach_consent_v3` (consent copy `ptConsentDaily`); a v2 agreement no longer counts and the stale key is removed on give / withdraw. Settings › AI & privacy has a Daily pick switch (`CoachDailyPickSetting`, `ai_daily_pick_enabled`, default on).
 
 ## 5. Privacy, App Privacy and Data safety
 

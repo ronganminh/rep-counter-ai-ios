@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../core/config/feature_flags.dart';
 import '../../../exercise.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_typography.dart';
@@ -134,18 +135,28 @@ class _TargetsEditorPageState extends State<TargetsEditorPage> {
               step: 1,
               onChanged: (v) => _set(i, t.copyWith(reps: v))),
         const SizedBox(height: 8),
-        Wrap(spacing: 8, children: [
-          SegmentChip(
-              key: Key('target-$i-camera'),
-              label: context.tr('Camera đếm', 'Camera count'),
-              selected: t.tracking == TrackingMode.camera,
-              onTap: () => _set(i, _tracking(t, TrackingMode.camera))),
-          SegmentChip(
-              key: Key('target-$i-manual'),
-              label: context.tr('Ghi thủ công', 'Manual log'),
-              selected: t.tracking == TrackingMode.manual,
-              onTap: () => _set(i, _tracking(t, TrackingMode.manual))),
-        ]),
+        if (FeatureFlags.usesCamera(t.exerciseId))
+          Wrap(spacing: 8, children: [
+            SegmentChip(
+                key: Key('target-$i-camera'),
+                label: context.tr('Camera đếm', 'Camera count'),
+                selected: t.tracking == TrackingMode.camera,
+                onTap: () => _set(i, _tracking(t, TrackingMode.camera))),
+            SegmentChip(
+                key: Key('target-$i-manual'),
+                label: context.tr('Ghi thủ công', 'Manual log'),
+                selected: t.tracking == TrackingMode.manual,
+                onTap: () => _set(i, _tracking(t, TrackingMode.manual))),
+          ])
+        else
+          // LIB-01: no camera choice for an exercise whose counting engine is
+          // not released; say why instead of offering a dead option.
+          Text(
+              key: Key('target-$i-manual-only'),
+              context.tr('Ghi thủ công · camera chưa đếm được bài này',
+                  'Manual log · the camera can\'t count this exercise yet'),
+              style:
+                  AppTypography.caption12.copyWith(color: AppColors.textMuted)),
       ]),
     );
   }

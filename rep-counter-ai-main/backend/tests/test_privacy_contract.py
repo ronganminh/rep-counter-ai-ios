@@ -58,10 +58,10 @@ class PrivacyContractTests(unittest.TestCase):
         self.assertIn('lang="vi"', POLICY)
 
     def test_policy_and_app_share_effective_date_and_consent_version(self):
-        self.assertIn("November 25, 2026", POLICY)
+        self.assertIn("December 19, 2026", POLICY)
         self.assertIn("2026-10-01-groq", POLICY)
-        self.assertIn("effectiveDate = '25/11/2026'", LEGAL)
-        self.assertIn("effectiveDateEn = 'November 25, 2026'", LEGAL)
+        self.assertIn("effectiveDate = '19/12/2026'", LEGAL)
+        self.assertIn("effectiveDateEn = 'December 19, 2026'", LEGAL)
         self.assertIn("aiConsentVersion = '2026-10-01-groq'", LEGAL)
         self.assertIn("LegalConfig.aiConsentVersion", CONSENT)
 
@@ -134,6 +134,35 @@ class PrivacyContractTests(unittest.TestCase):
         self.assertIn("raw pose-landmark coordinates", POLICY)
         self.assertIn("ảnh camera", POLICY)
         self.assertIn("tọa độ landmark thô", POLICY)
+
+    def test_policy_discloses_daily_pick(self):
+        # L-D68: the automatic free daily request (section 8) and the
+        # server's copy of its answer (section 15), EN and VI.
+        en, vi = POLICY.split('id="vi"', 1)
+        for value in (
+            "at most 1 free request a day</strong> when you open Home",
+            "today's target from your plan",
+            "last 4 weeks",
+            "It contains no video or photos.",
+            "<code>daily_pick</code>): 0 credits",
+            "<code>week_plan</code>): 1 credit",
+            "Daily pick answers:",
+            "deleted after 7 days",
+            "deleted when you delete your account",
+        ):
+            self.assertIn(value, en)
+        for value in (
+            "tối đa 1 yêu cầu miễn phí</strong> khi bạn mở Trang chủ",
+            "mục tiêu hôm nay trong kế hoạch",
+            "4 tuần gần nhất",
+            "Yêu cầu không chứa video hay ảnh.",
+            "<code>daily_pick</code>): 0 tín dụng",
+            "<code>week_plan</code>): 1 tín dụng",
+            "Câu trả lời gợi ý hằng ngày:",
+            "bị xoá sau 7 ngày",
+            "khi bạn xoá tài khoản",
+        ):
+            self.assertIn(value, vi)
 
     def test_policy_has_no_external_scripts(self):
         self.assertNotIn("<script", POLICY.lower())

@@ -11,6 +11,7 @@ import 'package:rep_counter_app/features/credits/credits_controller.dart';
 import 'package:rep_counter_app/features/plan/application/plan_repository.dart';
 import 'package:rep_counter_app/features/plan/domain/local_date.dart';
 import 'package:rep_counter_app/features/plan/domain/plan_templates.dart';
+import 'package:rep_counter_app/features/plan/domain/workout_plan.dart';
 import 'package:rep_counter_app/features/workout/data/workout_record.dart';
 import 'package:rep_counter_app/theme/app_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -184,29 +185,49 @@ void main() {
                 credits: credits,
                 loadWorkouts: () async => workouts)));
 
-    Map<String, Object?> week(CreditedRequest _) {
-      final today = LocalDate.of(now);
-      final nextMonday = today.startOfWeek.addDays(7);
+    /// BR-05 PR C week_plan: the first session gets +1 set on its first
+    /// rep target, the second moves to the next free day.
+    Map<String, Object?> week(CreditedRequest kind, Map<String, Object?>? c) {
+      expect(kind, CreditedRequest.weekPlan);
+      final days = [for (final d in c!['week'] as List) d as Map];
+      final sessions = [
+        for (final d in days)
+          if ((d['targets'] as List).isNotEmpty) d
+      ];
+      final first = sessions[0], second = sessions[1];
+      final free = days.firstWhere((d) =>
+          (d['targets'] as List).isEmpty &&
+          (d['date'] as String).compareTo(second['date'] as String) > 0);
+      final targets = [for (final t in first['targets'] as List) t as Map];
+      final i = targets.indexWhere((t) => t['reps'] != null);
       return {
-        'summary': 'Add one push-up per set.',
-        'horizon': 'next_week',
-        'sessions': [
+        'summary': 'One more set on Monday and a rest day before Thursday.',
+        'days': [
           {
-            'day_offset': today.daysUntil(nextMonday).clamp(1, 7),
-            'focus': 'Full body',
-            // Every beginner template has one of these two.
-            'exercises': [
-              for (final id in ['curl', 'overhead_extension'])
-                {
-                  'exercise_id': id,
-                  'sets': 4,
-                  'reps': 10,
-                  'rest_seconds': 90,
-                  'change': 'increase',
-                  'note': '+1 set.',
-                }
-            ]
-          }
+            'date': first['date'],
+            'current': targets,
+            'suggested': [
+              {...targets[i], 'sets': (targets[i]['sets'] as int) + 1}
+            ],
+            'move_to': null,
+            'rest': false,
+          },
+          {
+            'date': second['date'],
+            'current': second['targets'],
+            'suggested': [],
+            'move_to': free['date'],
+            'rest': false,
+          },
+          for (final d in days)
+            if ((d['targets'] as List).isEmpty)
+              {
+                'date': d['date'],
+                'current': [],
+                'suggested': [],
+                'move_to': null,
+                'rest': true
+              },
         ],
       };
     }
@@ -219,46 +240,69 @@ void main() {
       expect(api.calls, isEmpty);
     });
 
-    testWidgets('suggest → apply a day → undo; apply all; keep my plan',
+    testWidgets(
+        'BR-05 C week_plan: 1 credit; apply targets / a move → undo; apply all; keep',
         (tester) async {
-      api.data = week;
+      api.reply = week;
       await pump(tester, card());
       expect(find.byKey(const Key('coach-week-offer')), findsOneWidget);
+      expect(find.text('Suggest next week · 1 AI credit'), findsOneWidget);
       await tester.tap(find.byKey(const Key('coach-week-generate')));
       await settle(tester);
-      expect(api.calls.single.kind, CreditedRequest.planSuggestion);
+      final call = api.calls.single;
+      expect(call.kind, CreditedRequest.weekPlan);
+      expect(call.kind.wireName, 'week_plan');
+      expect(api.credits, 9, reason: 'exactly 1');
+      final sent = call.context!['week'] as List;
+      final monday = LocalDate.of(now).startOfWeek.addDays(7);
+      expect([for (final d in sent) (d as Map)['date']],
+          [for (var i = 0; i < 7; i++) monday.addDays(i).toIso()]);
       expect(find.byKey(const Key('coach-week')), findsOneWidget);
-      expect(find.textContaining('2 AI credits used'), findsOneWidget);
+      expect(find.textContaining('1 AI credit used'), findsOneWidget);
       final apply = find.byWidgetPredicate((w) =>
           w.key is ValueKey<String> &&
           (w.key as ValueKey<String>).value.startsWith('coach-week-apply-') &&
           !(w.key as ValueKey<String>)
               .value
               .startsWith('coach-week-apply-all'));
-      expect(apply, findsOneWidget);
-      expect(tester.getSize(apply).height, greaterThanOrEqualTo(48));
-      final id = (tester.widget(apply).key as ValueKey<String>)
+      expect(apply, findsNWidgets(2));
+      expect(tester.getSize(apply.first).height, greaterThanOrEqualTo(48));
+      String idOf(Finder f) => (tester.widget(f).key as ValueKey<String>)
           .value
           .substring('coach-week-apply-'.length);
-      final before = (await tester.runAsync(plans.load))!
-          .sessions
-          .firstWhere((x) => x.id == id)
-          .exerciseTargets;
-      await tester.tap(apply);
+      final targetsId = idOf(apply.at(0)), moveId = idOf(apply.at(1));
+      Future<PlannedSession> load(String id) async =>
+          (await tester.runAsync(plans.load))!
+              .sessions
+              .firstWhere((x) => x.id == id);
+
+      // Targets: +1 set, then Undo.
+      final before = (await load(targetsId)).exerciseTargets;
+      await tester.tap(find.byKey(Key('coach-week-apply-$targetsId')));
       await settle(tester);
-      var s = (await tester.runAsync(plans.load))!
-          .sessions
-          .firstWhere((x) => x.id == id);
+      var s = await load(targetsId);
       expect(s.exerciseTargets, isNot(before));
-      expect(s.exerciseTargets.where((t) => t.sets == 4), isNotEmpty);
       expect(find.text('Applied'), findsOneWidget);
-      await tester.tap(find.byKey(Key('coach-week-undo-$id')));
+      await tester.tap(find.byKey(Key('coach-week-undo-$targetsId')));
       await settle(tester);
-      s = (await tester.runAsync(plans.load))!
-          .sessions
-          .firstWhere((x) => x.id == id);
-      expect(s.exerciseTargets, before);
-      // Apply all asks first, then writes.
+      expect((await load(targetsId)).exerciseTargets, before);
+
+      // The move: shown, applied through reschedule, undone.
+      expect(find.byKey(Key('coach-week-move-$moveId')), findsOneWidget);
+      expect(find.textContaining('Move to'), findsOneWidget);
+      final was = await load(moveId);
+      await tester.tap(find.byKey(Key('coach-week-apply-$moveId')));
+      await settle(tester);
+      s = await load(moveId);
+      expect(s.scheduledLocalDate, isNot(was.scheduledLocalDate));
+      expect(s.scheduledLocalDate.isAfter(was.scheduledLocalDate), isTrue);
+      expect(s.exerciseTargets, was.exerciseTargets, reason: 'move only');
+      expect(s.rescheduledFrom, was.scheduledLocalDate);
+      await tester.tap(find.byKey(Key('coach-week-undo-$moveId')));
+      await settle(tester);
+      expect((await load(moveId)).scheduledLocalDate, was.scheduledLocalDate);
+
+      // Apply all asks first, then writes both.
       await tester.tap(find.byKey(const Key('coach-week-apply-all')));
       await settle(tester);
       expect(
@@ -269,15 +313,32 @@ void main() {
           findsOneWidget);
       await tester.tap(find.byKey(const Key('coach-week-apply-all-confirm')));
       await settle(tester);
-      s = (await tester.runAsync(plans.load))!
-          .sessions
-          .firstWhere((x) => x.id == id);
-      expect(s.exerciseTargets, isNot(before));
+      expect((await load(targetsId)).exerciseTargets, isNot(before));
+      expect((await load(moveId)).scheduledLocalDate,
+          isNot(was.scheduledLocalDate));
       await tester.ensureVisible(find.byKey(const Key('coach-week-keep')));
       await tester.tap(find.byKey(const Key('coach-week-keep')));
       await settle(tester);
       expect(find.byKey(const Key('coach-week')), findsNothing);
       expect(api.calls, hasLength(1));
+    });
+
+    testWidgets('week_plan in Vietnamese: the move line, no overflow at 375',
+        (tester) async {
+      api.reply = week;
+      await pump(tester, card(), lang: AppLanguage.vi, width: 375);
+      await tester.tap(find.byKey(const Key('coach-week-generate')));
+      await settle(tester);
+      expect(find.textContaining('Dời sang'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('week_plan: no change at all says so', (tester) async {
+      api.reply = (_, __) => {'summary': 'Keep it as it is for 1 week.', 'days': []};
+      await pump(tester, card());
+      await tester.tap(find.byKey(const Key('coach-week-generate')));
+      await settle(tester);
+      expect(find.byKey(const Key('coach-week-nothing')), findsOneWidget);
     });
 
     testWidgets('failure: plan unchanged, no credit', (tester) async {

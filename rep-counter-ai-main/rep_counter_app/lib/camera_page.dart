@@ -24,6 +24,7 @@ import 'features/pose/domain/pose_mapper.dart';
 import 'features/workout/data/calibration_store.dart';
 import 'features/routine/domain/routine_preset.dart';
 import 'features/routine/presentation/rest_overlay.dart';
+import 'features/onboarding/application/activation_timer.dart';
 import 'features/workout/application/workout_draft_recorder.dart';
 import 'features/workout/application/workout_controller.dart';
 import 'features/workout/application/workout_ui_state.dart';
@@ -104,6 +105,12 @@ class CameraPage extends StatefulWidget {
 
   @override
   State<CameraPage> createState() => _CameraPageState();
+
+  /// QA journeys only (ON-01 B, AC5): the open workout's controller, so the
+  /// first-rep journey can feed a fake rep through its public API while the
+  /// camera sends no frames. App code never reads it.
+  @visibleForTesting
+  static WorkoutController? debugActiveWorkout;
 }
 
 enum _CameraState {
@@ -236,6 +243,7 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
   ExerciseProfile get p => widget.profile;
   WorkoutUiState get _ui => _workout.state;
   WorkoutDraftRecorder? _draftRecorder;
+  ActivationRecorder? _activation;
   bool get _finishing => _ui.isFinishing;
   TrainingPreferences get _feedbackPreferences => TrainingPreferences(
         coachingEnabled: _preferences.coachingEnabled,
@@ -274,6 +282,9 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
     if (widget.ciVideoPath == null) {
       _draftRecorder = WorkoutDraftRecorder(_workout,
           startedAt: widget.resume?.startedAt);
+      // ON-01 A: placement_ready and first_rep from the UI state only.
+      _activation = ActivationRecorder(_workout);
+      CameraPage.debugActiveWorkout = _workout;
     }
     // Ban store tra ve false ngay, nen nut ghi khong bao gio hien o ban do.
     DiagRecorder.instance.available.then((ok) {
@@ -555,6 +566,7 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
       status = await Permission.camera.status;
     } catch (_) {
       // Không đọc được trạng thái quyền thì cứ hiện màn giải thích.
+      _markExplainer();
       return;
     }
     if (!mounted) return;
@@ -562,6 +574,14 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
       await _start();
     } else if (status.isPermanentlyDenied || status.isRestricted) {
       setState(() => _cameraState = _CameraState.cameraOff);
+    } else {
+      _markExplainer();
+    }
+  }
+
+  void _markExplainer() {
+    if (widget.ciVideoPath == null) {
+      ActivationTimer.instance.mark(ActivationMark.cameraExplainerShown);
     }
   }
 
@@ -580,6 +600,7 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
       // Plugin unavailable: the camera plugin shows the system prompt itself.
       debugPrint('camera permission: $error');
     }
+    ActivationTimer.instance.mark(ActivationMark.cameraPermissionResult);
     if (!mounted) return;
     setState(() => _requestingCamera = false);
     if (status != null && !(status.isGranted || status.isLimited)) {
@@ -962,6 +983,7 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
         _cam = ctrl;
         _cameraState = _CameraState.ready;
       });
+      ActivationTimer.instance.mark(ActivationMark.cameraPreview);
     } on CameraException catch (error) {
       await ctrl?.dispose();
       if (!_cameraRequestCurrent(epoch)) return;
@@ -1541,6 +1563,10 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     _cameraEpoch++;
     _workout.removeListener(_workoutChanged);
+    _activation?.dispose();
+    if (identical(CameraPage.debugActiveWorkout, _workout)) {
+      CameraPage.debugActiveWorkout = null;
+    }
     _draftRecorder?.dispose();
     _workout.dispose();
     // Roi man hinh ma con dang quay thi MediaProjection se treo lai cung thong

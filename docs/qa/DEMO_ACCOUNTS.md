@@ -143,7 +143,7 @@ and a full week of AI credits.
 
 1) Camera rep counter: Train tab (or Home > "Start plan session"). Allow the
    camera, place the phone about 2 m away so your whole body is visible,
-   choose Push-up or Dumbbell curl and start. Reps are counted on screen
+   choose Push-up and start. Reps are counted on screen
    and read aloud; Results shows reps, sets and form scores. You can also
    aim the camera at a video of someone doing push-ups.
 2) History and plan: the Progress tab lists the saved workouts; My plan

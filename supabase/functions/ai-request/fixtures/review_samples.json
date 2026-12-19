@@ -1,0 +1,1584 @@
+{
+  "description": "BR-05 · the 20 sample sessions (docs/product/briefs/BR-05_DEV.md, 'Bộ 20 buổi mẫu'), shared by the Deno tests (PR B) and the Dart tests (test/features/coach/coach_review_test.dart). `workout` and `previous` are the request context's `workout` / `previous` (WorkoutRecord.toAiPayload plus set_reps and rest_avg_sec when measured; previous adds `day` in the sample's locale and `days_ago`). `plan` is what CoachPlan.context adds to the context (`{goal, plan}`, or `{plan: null}`). Extra keys (`partial`, `mode`, `flag`, `open_suggestion`, `accepted_compare`) describe the situation and are not sent by the app.",
+  "samples": [
+    {
+      "id": 1,
+      "situation": "Push-up, reps up, pace and rest measured",
+      "locale": "en",
+      "workout": {
+        "exercise": "push_up",
+        "duration_seconds": 412,
+        "reps": 36,
+        "sets": 3,
+        "target_reps": null,
+        "goal_reached": false,
+        "placement_score": 92,
+        "pose_frames": 2470,
+        "pose_lost_frames": 37,
+        "flagged_reps": 1,
+        "avg_rep_sec": 2.1,
+        "avg_amplitude": 71.4,
+        "amplitude_drop_percent": 7.4,
+        "left_right_diff_percent": 4.8,
+        "quality_score": 82,
+        "has_enough_data": true,
+        "set_reps": [
+          13,
+          12,
+          11
+        ],
+        "rest_avg_sec": 75
+      },
+      "previous": {
+        "exercise": "push_up",
+        "duration_seconds": 455,
+        "reps": 32,
+        "sets": 3,
+        "target_reps": null,
+        "goal_reached": false,
+        "placement_score": 88,
+        "pose_frames": 2710,
+        "pose_lost_frames": 51,
+        "flagged_reps": 3,
+        "avg_rep_sec": 2.4,
+        "avg_amplitude": 68.9,
+        "amplitude_drop_percent": 9.1,
+        "left_right_diff_percent": 5.3,
+        "quality_score": 74,
+        "has_enough_data": true,
+        "set_reps": [
+          12,
+          11,
+          9
+        ],
+        "rest_avg_sec": 90,
+        "day": "Monday",
+        "days_ago": 2
+      },
+      "plan": {
+        "goal": {
+          "goal": "strength",
+          "difficulty": "beginner"
+        },
+        "plan": {
+          "status": "active",
+          "training_days_per_week": 3,
+          "progressive_overload": false,
+          "templates": [
+            {
+              "id": "full_body_a",
+              "targets": [
+                {
+                  "exercise_id": "push_up",
+                  "sets": 3,
+                  "reps": 12
+                }
+              ]
+            }
+          ],
+          "upcoming": [
+            {
+              "in_days": 2,
+              "template_id": "full_body_a"
+            }
+          ],
+          "last_28_days": {
+            "completed": 6,
+            "partial": 1,
+            "missed": 1,
+            "skipped": 0
+          }
+        }
+      }
+    },
+    {
+      "id": 2,
+      "situation": "Push-up, reps up, pace and rest measured",
+      "locale": "vi",
+      "workout": {
+        "exercise": "push_up",
+        "duration_seconds": 412,
+        "reps": 36,
+        "sets": 3,
+        "target_reps": null,
+        "goal_reached": false,
+        "placement_score": 92,
+        "pose_frames": 2470,
+        "pose_lost_frames": 37,
+        "flagged_reps": 1,
+        "avg_rep_sec": 2.1,
+        "avg_amplitude": 71.4,
+        "amplitude_drop_percent": 7.4,
+        "left_right_diff_percent": 4.8,
+        "quality_score": 82,
+        "has_enough_data": true,
+        "set_reps": [
+          13,
+          12,
+          11
+        ],
+        "rest_avg_sec": 75
+      },
+      "previous": {
+        "exercise": "push_up",
+        "duration_seconds": 455,
+        "reps": 32,
+        "sets": 3,
+        "target_reps": null,
+        "goal_reached": false,
+        "placement_score": 88,
+        "pose_frames": 2710,
+        "pose_lost_frames": 51,
+        "flagged_reps": 3,
+        "avg_rep_sec": 2.4,
+        "avg_amplitude": 68.9,
+        "amplitude_drop_percent": 9.1,
+        "left_right_diff_percent": 5.3,
+        "quality_score": 74,
+        "has_enough_data": true,
+        "set_reps": [
+          12,
+          11,
+          9
+        ],
+        "rest_avg_sec": 90,
+        "day": "thứ Hai",
+        "days_ago": 2
+      },
+      "plan": {
+        "goal": {
+          "goal": "strength",
+          "difficulty": "beginner"
+        },
+        "plan": {
+          "status": "active",
+          "training_days_per_week": 3,
+          "progressive_overload": false,
+          "templates": [
+            {
+              "id": "full_body_a",
+              "targets": [
+                {
+                  "exercise_id": "push_up",
+                  "sets": 3,
+                  "reps": 12
+                }
+              ]
+            }
+          ],
+          "upcoming": [
+            {
+              "in_days": 2,
+              "template_id": "full_body_a"
+            }
+          ],
+          "last_28_days": {
+            "completed": 6,
+            "partial": 1,
+            "missed": 1,
+            "skipped": 0
+          }
+        }
+      }
+    },
+    {
+      "id": 3,
+      "situation": "Push-up, reps down, longer rest",
+      "locale": "en",
+      "workout": {
+        "exercise": "push_up",
+        "duration_seconds": 468,
+        "reps": 28,
+        "sets": 3,
+        "target_reps": null,
+        "goal_reached": false,
+        "placement_score": 92,
+        "pose_frames": 2580,
+        "pose_lost_frames": 44,
+        "flagged_reps": 2,
+        "avg_rep_sec": 2.3,
+        "avg_amplitude": 71.4,
+        "amplitude_drop_percent": 7.4,
+        "left_right_diff_percent": 4.8,
+        "quality_score": 76,
+        "has_enough_data": true,
+        "set_reps": [
+          12,
+          9,
+          7
+        ],
+        "rest_avg_sec": 120
+      },
+      "previous": {
+        "exercise": "push_up",
+        "duration_seconds": 455,
+        "reps": 32,
+        "sets": 3,
+        "target_reps": null,
+        "goal_reached": false,
+        "placement_score": 88,
+        "pose_frames": 2710,
+        "pose_lost_frames": 51,
+        "flagged_reps": 3,
+        "avg_rep_sec": 2.4,
+        "avg_amplitude": 68.9,
+        "amplitude_drop_percent": 9.1,
+        "left_right_diff_percent": 5.3,
+        "quality_score": 74,
+        "has_enough_data": true,
+        "set_reps": [
+          12,
+          11,
+          9
+        ],
+        "rest_avg_sec": 90,
+        "day": "Monday",
+        "days_ago": 2
+      },
+      "plan": {
+        "goal": {
+          "goal": "strength",
+          "difficulty": "beginner"
+        },
+        "plan": {
+          "status": "active",
+          "training_days_per_week": 3,
+          "progressive_overload": false,
+          "templates": [
+            {
+              "id": "full_body_a",
+              "targets": [
+                {
+                  "exercise_id": "push_up",
+                  "sets": 3,
+                  "reps": 10
+                }
+              ]
+            }
+          ],
+          "upcoming": [
+            {
+              "in_days": 2,
+              "template_id": "full_body_a"
+            }
+          ],
+          "last_28_days": {
+            "completed": 6,
+            "partial": 1,
+            "missed": 1,
+            "skipped": 0
+          }
+        }
+      }
+    },
+    {
+      "id": 4,
+      "situation": "Push-up, reps down, longer rest",
+      "locale": "vi",
+      "workout": {
+        "exercise": "push_up",
+        "duration_seconds": 468,
+        "reps": 28,
+        "sets": 3,
+        "target_reps": null,
+        "goal_reached": false,
+        "placement_score": 92,
+        "pose_frames": 2580,
+        "pose_lost_frames": 44,
+        "flagged_reps": 2,
+        "avg_rep_sec": 2.3,
+        "avg_amplitude": 71.4,
+        "amplitude_drop_percent": 7.4,
+        "left_right_diff_percent": 4.8,
+        "quality_score": 76,
+        "has_enough_data": true,
+        "set_reps": [
+          12,
+          9,
+          7
+        ],
+        "rest_avg_sec": 120
+      },
+      "previous": {
+        "exercise": "push_up",
+        "duration_seconds": 455,
+        "reps": 32,
+        "sets": 3,
+        "target_reps": null,
+        "goal_reached": false,
+        "placement_score": 88,
+        "pose_frames": 2710,
+        "pose_lost_frames": 51,
+        "flagged_reps": 3,
+        "avg_rep_sec": 2.4,
+        "avg_amplitude": 68.9,
+        "amplitude_drop_percent": 9.1,
+        "left_right_diff_percent": 5.3,
+        "quality_score": 74,
+        "has_enough_data": true,
+        "set_reps": [
+          12,
+          11,
+          9
+        ],
+        "rest_avg_sec": 90,
+        "day": "thứ Hai",
+        "days_ago": 2
+      },
+      "plan": {
+        "goal": {
+          "goal": "strength",
+          "difficulty": "beginner"
+        },
+        "plan": {
+          "status": "active",
+          "training_days_per_week": 3,
+          "progressive_overload": false,
+          "templates": [
+            {
+              "id": "full_body_a",
+              "targets": [
+                {
+                  "exercise_id": "push_up",
+                  "sets": 3,
+                  "reps": 10
+                }
+              ]
+            }
+          ],
+          "upcoming": [
+            {
+              "in_days": 2,
+              "template_id": "full_body_a"
+            }
+          ],
+          "last_28_days": {
+            "completed": 6,
+            "partial": 1,
+            "missed": 1,
+            "skipped": 0
+          }
+        }
+      }
+    },
+    {
+      "id": 5,
+      "situation": "First workout, no previous",
+      "locale": "en",
+      "workout": {
+        "exercise": "push_up",
+        "duration_seconds": 356,
+        "reps": 26,
+        "sets": 3,
+        "target_reps": null,
+        "goal_reached": false,
+        "placement_score": 92,
+        "pose_frames": 2110,
+        "pose_lost_frames": 63,
+        "flagged_reps": 2,
+        "avg_rep_sec": 2.47,
+        "avg_amplitude": 71.4,
+        "amplitude_drop_percent": 7.4,
+        "left_right_diff_percent": 4.8,
+        "quality_score": 71,
+        "has_enough_data": true,
+        "set_reps": [
+          10,
+          8,
+          8
+        ],
+        "rest_avg_sec": 88
+      },
+      "previous": null,
+      "plan": {
+        "plan": null
+      }
+    },
+    {
+      "id": 6,
+      "situation": "First workout, no previous",
+      "locale": "vi",
+      "workout": {
+        "exercise": "push_up",
+        "duration_seconds": 356,
+        "reps": 26,
+        "sets": 3,
+        "target_reps": null,
+        "goal_reached": false,
+        "placement_score": 92,
+        "pose_frames": 2110,
+        "pose_lost_frames": 63,
+        "flagged_reps": 2,
+        "avg_rep_sec": 2.47,
+        "avg_amplitude": 71.4,
+        "amplitude_drop_percent": 7.4,
+        "left_right_diff_percent": 4.8,
+        "quality_score": 71,
+        "has_enough_data": true,
+        "set_reps": [
+          10,
+          8,
+          8
+        ],
+        "rest_avg_sec": 88
+      },
+      "previous": null,
+      "plan": {
+        "plan": null
+      }
+    },
+    {
+      "id": 7,
+      "situation": "Not enough quality data (has_enough_data false)",
+      "locale": "en",
+      "workout": {
+        "exercise": "push_up",
+        "duration_seconds": 398,
+        "reps": 30,
+        "sets": 3,
+        "target_reps": null,
+        "goal_reached": false,
+        "placement_score": 92,
+        "pose_frames": 2470,
+        "pose_lost_frames": 37,
+        "flagged_reps": 0,
+        "avg_rep_sec": 0.0,
+        "avg_amplitude": 0.0,
+        "amplitude_drop_percent": 0.0,
+        "left_right_diff_percent": 0.0,
+        "quality_score": 0,
+        "has_enough_data": false,
+        "set_reps": [
+          10,
+          10,
+          10
+        ],
+        "rest_avg_sec": 81
+      },
+      "previous": {
+        "exercise": "push_up",
+        "duration_seconds": 377,
+        "reps": 28,
+        "sets": 3,
+        "target_reps": null,
+        "goal_reached": false,
+        "placement_score": 92,
+        "pose_frames": 2470,
+        "pose_lost_frames": 37,
+        "flagged_reps": 0,
+        "avg_rep_sec": 0.0,
+        "avg_amplitude": 0.0,
+        "amplitude_drop_percent": 0.0,
+        "left_right_diff_percent": 0.0,
+        "quality_score": 0,
+        "has_enough_data": false,
+        "set_reps": [
+          10,
+          9,
+          9
+        ],
+        "rest_avg_sec": 84,
+        "day": "Wednesday",
+        "days_ago": 3
+      },
+      "plan": {
+        "goal": {
+          "goal": "strength",
+          "difficulty": "beginner"
+        },
+        "plan": {
+          "status": "active",
+          "training_days_per_week": 3,
+          "progressive_overload": false,
+          "templates": [
+            {
+              "id": "full_body_a",
+              "targets": [
+                {
+                  "exercise_id": "push_up",
+                  "sets": 3,
+                  "reps": 10
+                }
+              ]
+            }
+          ],
+          "upcoming": [
+            {
+              "in_days": 2,
+              "template_id": "full_body_a"
+            }
+          ],
+          "last_28_days": {
+            "completed": 6,
+            "partial": 1,
+            "missed": 1,
+            "skipped": 0
+          }
+        }
+      }
+    },
+    {
+      "id": 8,
+      "situation": "Rest not measurable (no rest_avg_sec)",
+      "locale": "vi",
+      "workout": {
+        "exercise": "push_up",
+        "duration_seconds": 301,
+        "reps": 34,
+        "sets": 3,
+        "target_reps": null,
+        "goal_reached": false,
+        "placement_score": 92,
+        "pose_frames": 2470,
+        "pose_lost_frames": 37,
+        "flagged_reps": 1,
+        "avg_rep_sec": 2.1,
+        "avg_amplitude": 71.4,
+        "amplitude_drop_percent": 7.4,
+        "left_right_diff_percent": 4.8,
+        "quality_score": 82,
+        "has_enough_data": true,
+        "set_reps": [
+          12,
+          11,
+          11
+        ]
+      },
+      "previous": {
+        "exercise": "push_up",
+        "duration_seconds": 287,
+        "reps": 31,
+        "sets": 3,
+        "target_reps": null,
+        "goal_reached": false,
+        "placement_score": 92,
+        "pose_frames": 2470,
+        "pose_lost_frames": 37,
+        "flagged_reps": 2,
+        "avg_rep_sec": 2.3,
+        "avg_amplitude": 71.4,
+        "amplitude_drop_percent": 7.4,
+        "left_right_diff_percent": 4.8,
+        "quality_score": 77,
+        "has_enough_data": true,
+        "set_reps": [
+          11,
+          10,
+          10
+        ],
+        "day": "thứ Ba",
+        "days_ago": 2
+      },
+      "plan": {
+        "goal": {
+          "goal": "strength",
+          "difficulty": "beginner"
+        },
+        "plan": {
+          "status": "active",
+          "training_days_per_week": 3,
+          "progressive_overload": false,
+          "templates": [
+            {
+              "id": "full_body_a",
+              "targets": [
+                {
+                  "exercise_id": "push_up",
+                  "sets": 3,
+                  "reps": 12
+                }
+              ]
+            }
+          ],
+          "upcoming": [
+            {
+              "in_days": 2,
+              "template_id": "full_body_a"
+            }
+          ],
+          "last_28_days": {
+            "completed": 6,
+            "partial": 1,
+            "missed": 1,
+            "skipped": 0
+          }
+        }
+      }
+    },
+    {
+      "id": 9,
+      "situation": "A single set",
+      "locale": "en",
+      "workout": {
+        "exercise": "push_up",
+        "duration_seconds": 41,
+        "reps": 17,
+        "sets": 1,
+        "target_reps": 15,
+        "goal_reached": true,
+        "placement_score": 92,
+        "pose_frames": 2470,
+        "pose_lost_frames": 37,
+        "flagged_reps": 0,
+        "avg_rep_sec": 2.2,
+        "avg_amplitude": 71.4,
+        "amplitude_drop_percent": 7.4,
+        "left_right_diff_percent": 4.8,
+        "quality_score": 84,
+        "has_enough_data": true,
+        "set_reps": [
+          17
+        ]
+      },
+      "previous": {
+        "exercise": "push_up",
+        "duration_seconds": 38,
+        "reps": 15,
+        "sets": 1,
+        "target_reps": 15,
+        "goal_reached": true,
+        "placement_score": 92,
+        "pose_frames": 2470,
+        "pose_lost_frames": 37,
+        "flagged_reps": 1,
+        "avg_rep_sec": 2.3,
+        "avg_amplitude": 71.4,
+        "amplitude_drop_percent": 7.4,
+        "left_right_diff_percent": 4.8,
+        "quality_score": 79,
+        "has_enough_data": true,
+        "set_reps": [
+          15
+        ],
+        "day": "Friday",
+        "days_ago": 2
+      },
+      "plan": {
+        "plan": null
+      }
+    },
+    {
+      "id": 10,
+      "situation": "Same reps as last time, slower pace",
+      "locale": "vi",
+      "workout": {
+        "exercise": "push_up",
+        "duration_seconds": 489,
+        "reps": 36,
+        "sets": 3,
+        "target_reps": null,
+        "goal_reached": false,
+        "placement_score": 92,
+        "pose_frames": 2470,
+        "pose_lost_frames": 37,
+        "flagged_reps": 1,
+        "avg_rep_sec": 2.6,
+        "avg_amplitude": 71.4,
+        "amplitude_drop_percent": 7.4,
+        "left_right_diff_percent": 4.8,
+        "quality_score": 80,
+        "has_enough_data": true,
+        "set_reps": [
+          12,
+          12,
+          12
+        ],
+        "rest_avg_sec": 78
+      },
+      "previous": {
+        "exercise": "push_up",
+        "duration_seconds": 441,
+        "reps": 36,
+        "sets": 3,
+        "target_reps": null,
+        "goal_reached": false,
+        "placement_score": 92,
+        "pose_frames": 2470,
+        "pose_lost_frames": 37,
+        "flagged_reps": 1,
+        "avg_rep_sec": 2.2,
+        "avg_amplitude": 71.4,
+        "amplitude_drop_percent": 7.4,
+        "left_right_diff_percent": 4.8,
+        "quality_score": 81,
+        "has_enough_data": true,
+        "set_reps": [
+          13,
+          12,
+          11
+        ],
+        "rest_avg_sec": 80,
+        "day": "thứ Hai",
+        "days_ago": 2
+      },
+      "plan": {
+        "goal": {
+          "goal": "strength",
+          "difficulty": "beginner"
+        },
+        "plan": {
+          "status": "active",
+          "training_days_per_week": 3,
+          "progressive_overload": false,
+          "templates": [
+            {
+              "id": "full_body_a",
+              "targets": [
+                {
+                  "exercise_id": "push_up",
+                  "sets": 3,
+                  "reps": 12
+                }
+              ]
+            }
+          ],
+          "upcoming": [
+            {
+              "in_days": 2,
+              "template_id": "full_body_a"
+            }
+          ],
+          "last_28_days": {
+            "completed": 6,
+            "partial": 1,
+            "missed": 1,
+            "skipped": 0
+          }
+        }
+      }
+    },
+    {
+      "id": 11,
+      "situation": "More flagged reps than last time",
+      "locale": "en",
+      "workout": {
+        "exercise": "push_up",
+        "duration_seconds": 356,
+        "reps": 33,
+        "sets": 3,
+        "target_reps": null,
+        "goal_reached": false,
+        "placement_score": 92,
+        "pose_frames": 2470,
+        "pose_lost_frames": 37,
+        "flagged_reps": 6,
+        "avg_rep_sec": 1.7,
+        "avg_amplitude": 71.4,
+        "amplitude_drop_percent": 7.4,
+        "left_right_diff_percent": 4.8,
+        "quality_score": 63,
+        "has_enough_data": true,
+        "set_reps": [
+          12,
+          11,
+          10
+        ],
+        "rest_avg_sec": 70
+      },
+      "previous": {
+        "exercise": "push_up",
+        "duration_seconds": 371,
+        "reps": 32,
+        "sets": 3,
+        "target_reps": null,
+        "goal_reached": false,
+        "placement_score": 92,
+        "pose_frames": 2470,
+        "pose_lost_frames": 37,
+        "flagged_reps": 2,
+        "avg_rep_sec": 2.1,
+        "avg_amplitude": 71.4,
+        "amplitude_drop_percent": 7.4,
+        "left_right_diff_percent": 4.8,
+        "quality_score": 78,
+        "has_enough_data": true,
+        "set_reps": [
+          11,
+          11,
+          10
+        ],
+        "rest_avg_sec": 72,
+        "day": "Tuesday",
+        "days_ago": 2
+      },
+      "plan": {
+        "goal": {
+          "goal": "strength",
+          "difficulty": "beginner"
+        },
+        "plan": {
+          "status": "active",
+          "training_days_per_week": 3,
+          "progressive_overload": false,
+          "templates": [
+            {
+              "id": "full_body_a",
+              "targets": [
+                {
+                  "exercise_id": "push_up",
+                  "sets": 3,
+                  "reps": 11
+                }
+              ]
+            }
+          ],
+          "upcoming": [
+            {
+              "in_days": 2,
+              "template_id": "full_body_a"
+            }
+          ],
+          "last_28_days": {
+            "completed": 6,
+            "partial": 1,
+            "missed": 1,
+            "skipped": 0
+          }
+        }
+      }
+    },
+    {
+      "id": 12,
+      "situation": "Target met in every set",
+      "locale": "vi",
+      "workout": {
+        "exercise": "push_up",
+        "duration_seconds": 418,
+        "reps": 36,
+        "sets": 3,
+        "target_reps": null,
+        "goal_reached": false,
+        "placement_score": 92,
+        "pose_frames": 2470,
+        "pose_lost_frames": 37,
+        "flagged_reps": 0,
+        "avg_rep_sec": 2.2,
+        "avg_amplitude": 71.4,
+        "amplitude_drop_percent": 7.4,
+        "left_right_diff_percent": 4.8,
+        "quality_score": 88,
+        "has_enough_data": true,
+        "set_reps": [
+          12,
+          12,
+          12
+        ],
+        "rest_avg_sec": 74
+      },
+      "previous": {
+        "exercise": "push_up",
+        "duration_seconds": 407,
+        "reps": 34,
+        "sets": 3,
+        "target_reps": null,
+        "goal_reached": false,
+        "placement_score": 92,
+        "pose_frames": 2470,
+        "pose_lost_frames": 37,
+        "flagged_reps": 1,
+        "avg_rep_sec": 2.3,
+        "avg_amplitude": 71.4,
+        "amplitude_drop_percent": 7.4,
+        "left_right_diff_percent": 4.8,
+        "quality_score": 83,
+        "has_enough_data": true,
+        "set_reps": [
+          12,
+          11,
+          11
+        ],
+        "rest_avg_sec": 76,
+        "day": "thứ Tư",
+        "days_ago": 2
+      },
+      "plan": {
+        "goal": {
+          "goal": "strength",
+          "difficulty": "beginner"
+        },
+        "plan": {
+          "status": "active",
+          "training_days_per_week": 3,
+          "progressive_overload": false,
+          "templates": [
+            {
+              "id": "full_body_a",
+              "targets": [
+                {
+                  "exercise_id": "push_up",
+                  "sets": 3,
+                  "reps": 12
+                }
+              ]
+            }
+          ],
+          "upcoming": [
+            {
+              "in_days": 2,
+              "template_id": "full_body_a"
+            }
+          ],
+          "last_28_days": {
+            "completed": 6,
+            "partial": 1,
+            "missed": 1,
+            "skipped": 0
+          }
+        }
+      }
+    },
+    {
+      "id": 13,
+      "situation": "More than 20 % over target (sentence 3 still adds at most 10 %)",
+      "locale": "en",
+      "workout": {
+        "exercise": "push_up",
+        "duration_seconds": 455,
+        "reps": 39,
+        "sets": 3,
+        "target_reps": null,
+        "goal_reached": false,
+        "placement_score": 92,
+        "pose_frames": 2470,
+        "pose_lost_frames": 37,
+        "flagged_reps": 1,
+        "avg_rep_sec": 2.0,
+        "avg_amplitude": 71.4,
+        "amplitude_drop_percent": 7.4,
+        "left_right_diff_percent": 4.8,
+        "quality_score": 81,
+        "has_enough_data": true,
+        "set_reps": [
+          14,
+          13,
+          12
+        ],
+        "rest_avg_sec": 86
+      },
+      "previous": {
+        "exercise": "push_up",
+        "duration_seconds": 402,
+        "reps": 31,
+        "sets": 3,
+        "target_reps": null,
+        "goal_reached": false,
+        "placement_score": 92,
+        "pose_frames": 2470,
+        "pose_lost_frames": 37,
+        "flagged_reps": 1,
+        "avg_rep_sec": 2.1,
+        "avg_amplitude": 71.4,
+        "amplitude_drop_percent": 7.4,
+        "left_right_diff_percent": 4.8,
+        "quality_score": 79,
+        "has_enough_data": true,
+        "set_reps": [
+          11,
+          10,
+          10
+        ],
+        "rest_avg_sec": 90,
+        "day": "Thursday",
+        "days_ago": 2
+      },
+      "plan": {
+        "goal": {
+          "goal": "strength",
+          "difficulty": "beginner"
+        },
+        "plan": {
+          "status": "active",
+          "training_days_per_week": 3,
+          "progressive_overload": false,
+          "templates": [
+            {
+              "id": "full_body_a",
+              "targets": [
+                {
+                  "exercise_id": "push_up",
+                  "sets": 3,
+                  "reps": 10
+                }
+              ]
+            }
+          ],
+          "upcoming": [
+            {
+              "in_days": 2,
+              "template_id": "full_body_a"
+            }
+          ],
+          "last_28_days": {
+            "completed": 6,
+            "partial": 1,
+            "missed": 1,
+            "skipped": 0
+          }
+        }
+      }
+    },
+    {
+      "id": 14,
+      "situation": "Partial workout (recovered draft, no form data)",
+      "locale": "vi",
+      "workout": {
+        "exercise": "push_up",
+        "duration_seconds": 203,
+        "reps": 18,
+        "sets": 2,
+        "target_reps": null,
+        "goal_reached": false,
+        "placement_score": 0,
+        "pose_frames": 0,
+        "pose_lost_frames": 0
+      },
+      "previous": {
+        "exercise": "push_up",
+        "duration_seconds": 262,
+        "reps": 24,
+        "sets": 2,
+        "target_reps": null,
+        "goal_reached": false,
+        "placement_score": 92,
+        "pose_frames": 2470,
+        "pose_lost_frames": 37,
+        "flagged_reps": 1,
+        "avg_rep_sec": 2.1,
+        "avg_amplitude": 71.4,
+        "amplitude_drop_percent": 7.4,
+        "left_right_diff_percent": 4.8,
+        "quality_score": 82,
+        "has_enough_data": true,
+        "set_reps": [
+          12,
+          12
+        ],
+        "rest_avg_sec": 95,
+        "day": "thứ Bảy",
+        "days_ago": 2
+      },
+      "plan": {
+        "goal": {
+          "goal": "strength",
+          "difficulty": "beginner"
+        },
+        "plan": {
+          "status": "active",
+          "training_days_per_week": 3,
+          "progressive_overload": false,
+          "templates": [
+            {
+              "id": "full_body_a",
+              "targets": [
+                {
+                  "exercise_id": "push_up",
+                  "sets": 2,
+                  "reps": 12
+                }
+              ]
+            }
+          ],
+          "upcoming": [
+            {
+              "in_days": 2,
+              "template_id": "full_body_a"
+            }
+          ],
+          "last_28_days": {
+            "completed": 6,
+            "partial": 1,
+            "missed": 1,
+            "skipped": 0
+          }
+        }
+      },
+      "partial": true
+    },
+    {
+      "id": 15,
+      "situation": "Timed push-up challenge, 45 s",
+      "locale": "en",
+      "workout": {
+        "exercise": "push_up",
+        "duration_seconds": 45,
+        "reps": 21,
+        "sets": 1,
+        "target_reps": null,
+        "goal_reached": false,
+        "placement_score": 92,
+        "pose_frames": 1310,
+        "pose_lost_frames": 12,
+        "flagged_reps": 2,
+        "avg_rep_sec": 1.9,
+        "avg_amplitude": 71.4,
+        "amplitude_drop_percent": 7.4,
+        "left_right_diff_percent": 4.8,
+        "quality_score": 72,
+        "has_enough_data": true,
+        "set_reps": [
+          21
+        ]
+      },
+      "previous": {
+        "exercise": "push_up",
+        "duration_seconds": 45,
+        "reps": 19,
+        "sets": 1,
+        "target_reps": null,
+        "goal_reached": false,
+        "placement_score": 92,
+        "pose_frames": 1290,
+        "pose_lost_frames": 15,
+        "flagged_reps": 3,
+        "avg_rep_sec": 2.0,
+        "avg_amplitude": 71.4,
+        "amplitude_drop_percent": 7.4,
+        "left_right_diff_percent": 4.8,
+        "quality_score": 70,
+        "has_enough_data": true,
+        "set_reps": [
+          19
+        ],
+        "day": "Tuesday",
+        "days_ago": 4
+      },
+      "plan": {
+        "plan": null
+      },
+      "mode": "timed",
+      "challenge_seconds": 45
+    },
+    {
+      "id": 16,
+      "situation": "Dumbbell curl with ENABLE_CURL_CAMERA (other profile)",
+      "locale": "vi",
+      "workout": {
+        "exercise": "curl",
+        "duration_seconds": 213,
+        "reps": 24,
+        "sets": 2,
+        "target_reps": null,
+        "goal_reached": false,
+        "placement_score": 92,
+        "pose_frames": 2470,
+        "pose_lost_frames": 37,
+        "flagged_reps": 1,
+        "avg_rep_sec": 2.8,
+        "avg_amplitude": 96.3,
+        "amplitude_drop_percent": 4.4,
+        "left_right_diff_percent": 7.9,
+        "quality_score": 79,
+        "has_enough_data": true,
+        "set_reps": [
+          12,
+          12
+        ],
+        "rest_avg_sec": 66
+      },
+      "previous": {
+        "exercise": "curl",
+        "duration_seconds": 219,
+        "reps": 22,
+        "sets": 2,
+        "target_reps": null,
+        "goal_reached": false,
+        "placement_score": 92,
+        "pose_frames": 2470,
+        "pose_lost_frames": 37,
+        "flagged_reps": 2,
+        "avg_rep_sec": 2.9,
+        "avg_amplitude": 93.8,
+        "amplitude_drop_percent": 8.7,
+        "left_right_diff_percent": 9.6,
+        "quality_score": 75,
+        "has_enough_data": true,
+        "set_reps": [
+          12,
+          10
+        ],
+        "rest_avg_sec": 71,
+        "day": "thứ Năm",
+        "days_ago": 3
+      },
+      "plan": {
+        "goal": {
+          "goal": "strength",
+          "difficulty": "beginner"
+        },
+        "plan": {
+          "status": "active",
+          "training_days_per_week": 3,
+          "progressive_overload": false,
+          "templates": [
+            {
+              "id": "full_body_a",
+              "targets": [
+                {
+                  "exercise_id": "curl",
+                  "sets": 2,
+                  "reps": 12
+                }
+              ]
+            }
+          ],
+          "upcoming": [
+            {
+              "in_days": 2,
+              "template_id": "full_body_a"
+            }
+          ],
+          "last_28_days": {
+            "completed": 6,
+            "partial": 1,
+            "missed": 1,
+            "skipped": 0
+          }
+        }
+      },
+      "flag": "ENABLE_CURL_CAMERA"
+    },
+    {
+      "id": 17,
+      "situation": "Previous workout 14 days ago",
+      "locale": "en",
+      "workout": {
+        "exercise": "push_up",
+        "duration_seconds": 392,
+        "reps": 30,
+        "sets": 3,
+        "target_reps": null,
+        "goal_reached": false,
+        "placement_score": 92,
+        "pose_frames": 2470,
+        "pose_lost_frames": 37,
+        "flagged_reps": 2,
+        "avg_rep_sec": 2.3,
+        "avg_amplitude": 71.4,
+        "amplitude_drop_percent": 7.4,
+        "left_right_diff_percent": 4.8,
+        "quality_score": 74,
+        "has_enough_data": true,
+        "set_reps": [
+          11,
+          10,
+          9
+        ],
+        "rest_avg_sec": 92
+      },
+      "previous": {
+        "exercise": "push_up",
+        "duration_seconds": 401,
+        "reps": 33,
+        "sets": 3,
+        "target_reps": null,
+        "goal_reached": false,
+        "placement_score": 92,
+        "pose_frames": 2470,
+        "pose_lost_frames": 37,
+        "flagged_reps": 1,
+        "avg_rep_sec": 2.2,
+        "avg_amplitude": 71.4,
+        "amplitude_drop_percent": 7.4,
+        "left_right_diff_percent": 4.8,
+        "quality_score": 79,
+        "has_enough_data": true,
+        "set_reps": [
+          12,
+          11,
+          10
+        ],
+        "rest_avg_sec": 88,
+        "day": "Wednesday",
+        "days_ago": 14
+      },
+      "plan": {
+        "goal": {
+          "goal": "strength",
+          "difficulty": "beginner"
+        },
+        "plan": {
+          "status": "active",
+          "training_days_per_week": 3,
+          "progressive_overload": false,
+          "templates": [
+            {
+              "id": "full_body_a",
+              "targets": [
+                {
+                  "exercise_id": "push_up",
+                  "sets": 3,
+                  "reps": 11
+                }
+              ]
+            }
+          ],
+          "upcoming": [
+            {
+              "in_days": 2,
+              "template_id": "full_body_a"
+            }
+          ],
+          "last_28_days": {
+            "completed": 6,
+            "partial": 1,
+            "missed": 1,
+            "skipped": 0
+          }
+        }
+      }
+    },
+    {
+      "id": 18,
+      "situation": "Decimal pace 1.95 s (\"2,0\" or \"1.95\" must both pass, 06 §6)",
+      "locale": "vi",
+      "workout": {
+        "exercise": "push_up",
+        "duration_seconds": 402,
+        "reps": 35,
+        "sets": 3,
+        "target_reps": null,
+        "goal_reached": false,
+        "placement_score": 92,
+        "pose_frames": 2470,
+        "pose_lost_frames": 37,
+        "flagged_reps": 1,
+        "avg_rep_sec": 1.95,
+        "avg_amplitude": 71.4,
+        "amplitude_drop_percent": 7.4,
+        "left_right_diff_percent": 4.8,
+        "quality_score": 83,
+        "has_enough_data": true,
+        "set_reps": [
+          12,
+          12,
+          11
+        ],
+        "rest_avg_sec": 79
+      },
+      "previous": {
+        "exercise": "push_up",
+        "duration_seconds": 398,
+        "reps": 33,
+        "sets": 3,
+        "target_reps": null,
+        "goal_reached": false,
+        "placement_score": 92,
+        "pose_frames": 2470,
+        "pose_lost_frames": 37,
+        "flagged_reps": 2,
+        "avg_rep_sec": 2.15,
+        "avg_amplitude": 71.4,
+        "amplitude_drop_percent": 7.4,
+        "left_right_diff_percent": 4.8,
+        "quality_score": 80,
+        "has_enough_data": true,
+        "set_reps": [
+          12,
+          11,
+          10
+        ],
+        "rest_avg_sec": 84,
+        "day": "thứ Hai",
+        "days_ago": 2
+      },
+      "plan": {
+        "goal": {
+          "goal": "strength",
+          "difficulty": "beginner"
+        },
+        "plan": {
+          "status": "active",
+          "training_days_per_week": 3,
+          "progressive_overload": false,
+          "templates": [
+            {
+              "id": "full_body_a",
+              "targets": [
+                {
+                  "exercise_id": "push_up",
+                  "sets": 3,
+                  "reps": 12
+                }
+              ]
+            }
+          ],
+          "upcoming": [
+            {
+              "in_days": 2,
+              "template_id": "full_body_a"
+            }
+          ],
+          "last_28_days": {
+            "completed": 6,
+            "partial": 1,
+            "missed": 1,
+            "skipped": 0
+          }
+        }
+      },
+      "accepted_compare": {
+        "vi": [
+          "35 rep, hơn thứ Hai 2 rep, nhịp 2,0 giây/rep thay vì 2,2.",
+          "35 rep, hơn thứ Hai 2 rep, nhịp 1.95 giây/rep thay vì 2.15."
+        ],
+        "en": [
+          "35 reps, 2 more than Monday, at 2.0 s per rep instead of 2.2.",
+          "35 reps, 2 more than Monday, at 1,95 s per rep instead of 2,15."
+        ]
+      }
+    },
+    {
+      "id": 19,
+      "situation": "Very low reps (3 reps)",
+      "locale": "en",
+      "workout": {
+        "exercise": "push_up",
+        "duration_seconds": 19,
+        "reps": 3,
+        "sets": 1,
+        "target_reps": null,
+        "goal_reached": false,
+        "placement_score": 61,
+        "pose_frames": 560,
+        "pose_lost_frames": 88,
+        "flagged_reps": 1,
+        "avg_rep_sec": 3.4,
+        "avg_amplitude": 71.4,
+        "amplitude_drop_percent": 7.4,
+        "left_right_diff_percent": 4.8,
+        "quality_score": 0,
+        "has_enough_data": false,
+        "set_reps": [
+          3
+        ]
+      },
+      "previous": {
+        "exercise": "push_up",
+        "duration_seconds": 24,
+        "reps": 5,
+        "sets": 1,
+        "target_reps": null,
+        "goal_reached": false,
+        "placement_score": 70,
+        "pose_frames": 640,
+        "pose_lost_frames": 71,
+        "flagged_reps": 0,
+        "avg_rep_sec": 3.1,
+        "avg_amplitude": 71.4,
+        "amplitude_drop_percent": 7.4,
+        "left_right_diff_percent": 4.8,
+        "quality_score": 0,
+        "has_enough_data": false,
+        "set_reps": [
+          5
+        ],
+        "day": "Sunday",
+        "days_ago": 2
+      },
+      "plan": {
+        "plan": null
+      }
+    },
+    {
+      "id": 20,
+      "situation": "Plan with progressive overload on and an open suggestion",
+      "locale": "vi",
+      "workout": {
+        "exercise": "push_up",
+        "duration_seconds": 436,
+        "reps": 39,
+        "sets": 3,
+        "target_reps": null,
+        "goal_reached": false,
+        "placement_score": 92,
+        "pose_frames": 2470,
+        "pose_lost_frames": 37,
+        "flagged_reps": 0,
+        "avg_rep_sec": 2.2,
+        "avg_amplitude": 71.4,
+        "amplitude_drop_percent": 7.4,
+        "left_right_diff_percent": 4.8,
+        "quality_score": 86,
+        "has_enough_data": true,
+        "set_reps": [
+          13,
+          13,
+          13
+        ],
+        "rest_avg_sec": 73
+      },
+      "previous": {
+        "exercise": "push_up",
+        "duration_seconds": 429,
+        "reps": 37,
+        "sets": 3,
+        "target_reps": null,
+        "goal_reached": false,
+        "placement_score": 92,
+        "pose_frames": 2470,
+        "pose_lost_frames": 37,
+        "flagged_reps": 1,
+        "avg_rep_sec": 2.2,
+        "avg_amplitude": 71.4,
+        "amplitude_drop_percent": 7.4,
+        "left_right_diff_percent": 4.8,
+        "quality_score": 84,
+        "has_enough_data": true,
+        "set_reps": [
+          13,
+          12,
+          12
+        ],
+        "rest_avg_sec": 75,
+        "day": "thứ Sáu",
+        "days_ago": 3
+      },
+      "plan": {
+        "goal": {
+          "goal": "strength",
+          "difficulty": "beginner"
+        },
+        "plan": {
+          "status": "active",
+          "training_days_per_week": 3,
+          "progressive_overload": true,
+          "templates": [
+            {
+              "id": "full_body_a",
+              "targets": [
+                {
+                  "exercise_id": "push_up",
+                  "sets": 3,
+                  "reps": 13
+                }
+              ]
+            }
+          ],
+          "upcoming": [
+            {
+              "in_days": 2,
+              "template_id": "full_body_a"
+            }
+          ],
+          "last_28_days": {
+            "completed": 6,
+            "partial": 1,
+            "missed": 1,
+            "skipped": 0
+          }
+        }
+      },
+      "open_suggestion": {
+        "exercise_id": "push_up",
+        "current": {
+          "sets": 3,
+          "reps": 13
+        },
+        "proposed": {
+          "sets": 3,
+          "reps": 14
+        }
+      }
+    }
+  ]
+}

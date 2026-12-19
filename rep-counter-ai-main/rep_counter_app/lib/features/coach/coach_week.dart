@@ -15,14 +15,16 @@ import '../workout/data/workout_record.dart';
 import 'coach_apply.dart';
 import 'coach_v2.dart';
 
-/// AC-04 "Coach · next week" in My plan (`/home/plan`, D-36), 2 credits
-/// (D-29).
+/// AC-04 "Coach · next week" in My plan (`/home/plan`, D-36), 1 credit
+/// (DN-3 = B).
 ///
-/// Backend gap (10 §stubs 5): `plan_suggestion` (horizon `next_week`)
-/// proposes exercise targets per day offset; it cannot move sessions or
-/// rest days and has no per-day reason, and the server charges 1 credit
-/// per request. The card shows next week's planned sessions with the
-/// targets the coach changed; applying a day writes that session only.
+/// BR-05 PR C (L-D67) replaces 10 §stub 5: the server's `week_plan` answers
+/// per day of next week (the dates and targets the app sends): suggested
+/// targets and a move to a free day of the same week. The card shows next
+/// week's planned sessions with what the coach changed; Accept writes only
+/// that scheduled session (D-35) — its targets through
+/// [PlanRepository.editTargets] and its day through the existing
+/// [PlanRepository.reschedule] — and Undo puts both back.
 @immutable
 class CoachWeek {
   const CoachWeek({
@@ -32,6 +34,8 @@ class CoachWeek {
     this.notes = const {},
     this.summary = '',
     this.previous = const {},
+    this.moves = const {},
+    this.movedFrom = const {},
     this.dismissed = false,
   });
 
@@ -48,11 +52,22 @@ class CoachWeek {
   /// Session id → targets before "Apply" (for Undo).
   final Map<String, List<ExerciseTarget>> previous;
 
+  /// Session id → the free day of the week the coach moves it to.
+  final Map<String, LocalDate> moves;
+
+  /// Session id → its day before an applied move (for Undo).
+  final Map<String, LocalDate> movedFrom;
+
+  /// Sessions with a change (targets, a move or both), in no order.
+  Set<String> get changedIds => {...proposed.keys, ...moves.keys};
+
   /// "Keep my plan" for this week.
   final bool dismissed;
 
   CoachWeek copyWith(
-          {Map<String, List<ExerciseTarget>>? previous, bool? dismissed}) =>
+          {Map<String, List<ExerciseTarget>>? previous,
+          Map<String, LocalDate>? movedFrom,
+          bool? dismissed}) =>
       CoachWeek(
           weekStart: weekStart,
           madeOn: madeOn,
@@ -60,7 +75,17 @@ class CoachWeek {
           notes: notes,
           summary: summary,
           previous: previous ?? this.previous,
+          moves: moves,
+          movedFrom: movedFrom ?? this.movedFrom,
           dismissed: dismissed ?? this.dismissed);
+
+  static Map<String, String> _dates(Map<String, LocalDate> m) =>
+      {for (final e in m.entries) e.key: e.value.toIso()};
+
+  static Map<String, LocalDate> _readDates(Object? v) => {
+        for (final e in ((v as Map?) ?? const {}).entries)
+          '${e.key}': LocalDate.parse('${e.value}')
+      };
 
   static Map<String, dynamic> _targets(Map<String, List<ExerciseTarget>> m) => {
         for (final e in m.entries) e.key: [for (final t in e.value) t.toJson()]
@@ -81,6 +106,8 @@ class CoachWeek {
         'notes': notes,
         'summary': summary,
         'previous': _targets(previous),
+        'moves': _dates(moves),
+        'moved_from': _dates(movedFrom),
         'dismissed': dismissed,
       };
 
@@ -97,6 +124,8 @@ class CoachWeek {
         },
         summary: (j['summary'] as String?) ?? '',
         previous: _read(j['previous']),
+        moves: _readDates(j['moves']),
+        movedFrom: _readDates(j['moved_from']),
         dismissed: j['dismissed'] == true,
       );
     } catch (_) {
@@ -232,12 +261,12 @@ class CoachWeekController extends ChangeNotifier {
     if (user != null) await _store.save(user, w);
   }
 
-  /// Asks the coach (2 credits shown, D-29). Nothing is sent at 0 credits.
+  /// Asks the coach (`week_plan`, 1 credit). Nothing is sent at 0 credits.
   Future<void> generate({required String locale}) async {
     final v = view;
     if (v == null || phase == CoachWeekPhase.generating) return;
     final b = credits.balance;
-    if (b != null && b.balance < 1) {
+    if (b != null && b.balance < CreditedRequest.weekPlan.cost) {
       issue = CoachWeekIssue.noCredits;
       return _notify();
     }
@@ -248,16 +277,38 @@ class CoachWeekController extends ChangeNotifier {
     final conversation = CoachConversation(credits,
         v2: true, newId: pending == null ? newId : () => pending);
     try {
-      await conversation.analyze(CreditedRequest.planSuggestion, 'week_plan',
-          {'horizon': 'next_week', ...CoachPlan.context(v, upcoming: 14)},
+      await conversation.analyze(
+          CreditedRequest.weekPlan,
+          'week_plan',
+          {
+            ...CoachPlan.context(v, upcoming: 14),
+            // The week to plan: each date with its session's targets (none
+            // on a day without a scheduled session).
+            'week': [
+              for (final d in days)
+                {
+                  'date': d.date.toIso(),
+                  'targets': [
+                    if (d.session case final s? when s.isUpcoming)
+                      for (final t in s.exerciseTargets)
+                        {
+                          'exercise_id': t.exerciseId,
+                          'sets': t.sets,
+                          if (t.reps != null) 'reps': t.reps,
+                          if (t.seconds != null) 'seconds': t.seconds,
+                        }
+                  ],
+                }
+            ],
+          },
           locale: locale);
       final turn = conversation.turns.single;
       final answer = CoachAnswer.parse(turn.kind, turn.data);
       switch (turn.state) {
-        case CoachTurnState.answered when answer is CoachPlanSuggestion:
+        case CoachTurnState.answered when answer is CoachWeekPlan:
           _pendingId = null;
-          final w = _map(v, answer);
-          if (w.proposed.isEmpty) issue = CoachWeekIssue.nothing;
+          final w = _map(answer);
+          if (w.changedIds.isEmpty) issue = CoachWeekIssue.nothing;
           await _save(w);
           phase = CoachWeekPhase.ready;
         case CoachTurnState.outOfCredits:
@@ -283,48 +334,37 @@ class CoachWeekController extends ChangeNotifier {
     }
   }
 
-  /// Coach sessions land on next week's planned sessions: the session on
-  /// the same day first, then the remaining ones in date order.
-  CoachWeek _map(PlanView v, CoachPlanSuggestion a) {
-    final sessions = [
-      for (final d in days)
-        if (d.session != null && d.session!.isUpcoming) d.session!
-    ];
-    final free = [...sessions];
+  /// The coach's days land on next week's planned sessions by date. Only
+  /// targets of exercises the session has change (CoachApply.merge), and a
+  /// move only goes to a day of this week with no session.
+  CoachWeek _map(CoachWeekPlan a) {
+    final week = days;
+    final byDate = {
+      for (final d in week)
+        if (d.session case final s? when s.isUpcoming) d.date: s
+    };
+    final free = {
+      for (final d in week)
+        if (d.session == null) d.date
+    };
     final proposed = <String, List<ExerciseTarget>>{};
-    final notes = <String, String>{};
-    final pending = <CoachSession>[];
-    for (final s in a.sessions) {
-      final date = v.today.addDays(s.dayOffset);
-      final match = free.where((x) => x.scheduledLocalDate == date).firstOrNull;
-      if (match == null) {
-        pending.add(s);
-        continue;
+    final moves = <String, LocalDate>{};
+    for (final d in a.days) {
+      final session = byDate.remove(d.date);
+      if (session == null) continue;
+      final merged = CoachApply.merge(session.exerciseTargets, d.suggested);
+      if (CoachApply.changed(session.exerciseTargets, merged).isNotEmpty) {
+        proposed[session.id] = merged;
       }
-      free.remove(match);
-      _put(match, s, proposed, notes);
-    }
-    for (final s in pending) {
-      if (free.isEmpty) break;
-      _put(free.removeAt(0), s, proposed, notes);
+      final to = d.moveTo;
+      if (to != null && free.remove(to)) moves[session.id] = to;
     }
     return CoachWeek(
         weekStart: weekStart,
-        madeOn: v.today,
+        madeOn: view!.today,
         proposed: proposed,
-        notes: notes,
+        moves: moves,
         summary: a.summary);
-  }
-
-  static void _put(PlannedSession session, CoachSession s,
-      Map<String, List<ExerciseTarget>> proposed, Map<String, String> notes) {
-    final merged = CoachApply.merge(session.exerciseTargets, s.exercises);
-    if (CoachApply.changed(session.exerciseTargets, merged).isEmpty) return;
-    proposed[session.id] = merged;
-    final note = s.exercises
-        .map((e) => e.note)
-        .firstWhere((n) => n.isNotEmpty, orElse: () => s.focus);
-    if (note.isNotEmpty) notes[session.id] = note;
   }
 
   PlannedSession? session(String id) =>
@@ -333,31 +373,64 @@ class CoachWeekController extends ChangeNotifier {
   bool applied(String sessionId) =>
       week?.previous.containsKey(sessionId) ?? false;
 
-  /// Changed days still to apply (scheduled, not applied yet).
+  /// Changed days still to apply (scheduled, not applied yet), by date.
   List<String> get pending => [
-        for (final id in week?.proposed.keys ?? const <String>[])
+        for (final id in week?.changedIds ?? const <String>{})
           if (!applied(id) && (session(id)?.isUpcoming ?? false)) id
-      ];
+      ]..sort((a, b) => session(a)!
+          .scheduledLocalDate
+          .compareTo(session(b)!.scheduledLocalDate));
 
+  /// Accept for one day (D-35): the session's new targets and its move.
+  /// A move the plan refuses (the day was taken since) is left out; the
+  /// targets still apply.
   Future<bool> apply(String sessionId) async {
     final w = week;
-    final targets = w?.proposed[sessionId];
-    if (w == null || targets == null) return false;
-    final done = await CoachApplier(plans).apply(sessionId, targets);
-    if (done == null) return false;
-    await _save(
-        w.copyWith(previous: {...w.previous, sessionId: done.previous}));
+    final s = session(sessionId);
+    if (w == null || s == null || !s.isUpcoming) return false;
+    final targets = w.proposed[sessionId];
+    final to = w.moves[sessionId];
+    if (targets == null && to == null) return false;
+    var changed = false;
+    if (targets != null &&
+        await CoachApplier(plans).apply(sessionId, targets) != null) {
+      changed = true;
+    }
+    LocalDate? from;
+    if (to != null) {
+      // The user accepted the move shown on the card: a recovery day is
+      // confirmed by that tap.
+      final r =
+          await plans.reschedule(sessionId, to, confirmRecovery: true);
+      if (r is ScheduleApplied) {
+        from = s.scheduledLocalDate;
+        changed = true;
+      }
+    }
+    if (!changed) return false;
+    await _save(w.copyWith(
+        previous: {...w.previous, sessionId: s.exerciseTargets},
+        movedFrom: {...w.movedFrom, if (from != null) sessionId: from}));
     view = await plans.load();
     _notify();
     return true;
   }
 
+  /// Undo: the targets and the day the session had before Accept.
   Future<void> undo(String sessionId) async {
     final w = week;
     final before = w?.previous[sessionId];
     if (w == null || before == null) return;
-    await plans.editTargets(sessionId, before);
-    await _save(w.copyWith(previous: {...w.previous}..remove(sessionId)));
+    if (w.proposed.containsKey(sessionId)) {
+      await plans.editTargets(sessionId, before);
+    }
+    final from = w.movedFrom[sessionId];
+    if (from != null) {
+      await plans.reschedule(sessionId, from, confirmRecovery: true);
+    }
+    await _save(w.copyWith(
+        previous: {...w.previous}..remove(sessionId),
+        movedFrom: {...w.movedFrom}..remove(sessionId)));
     view = await plans.load();
     _notify();
   }

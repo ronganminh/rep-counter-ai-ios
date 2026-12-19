@@ -3,21 +3,36 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../camera_page.dart';
+import '../../../core/config/feature_flags.dart';
 import '../../../core/i18n/locale_controller.dart';
 import '../../../exercise.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_typography.dart';
 import '../../../widgets/product_ui.dart';
 import '../../../widgets/tap_target.dart';
+import '../data/workout_history_store.dart';
 import '../domain/workout_mode.dart';
 import '../domain/workout_personal_records.dart';
 import 'exercise_icon.dart';
+import 'manual_log_page.dart';
 import '../../../core/i18n/l10n.dart';
 
 typedef TimedBestLoader = Future<int?> Function(
   String exerciseId,
   int durationSeconds,
 );
+
+/// The workout screen a free workout opens (LIB-01): the camera for an
+/// exercise in [FeatureFlags.cameraExerciseIds], otherwise the manual log.
+Widget freeWorkoutPage(ExerciseProfile profile, WorkoutStartConfig config) =>
+    FeatureFlags.usesCamera(profile.id)
+        ? CameraPage(
+            profile: profile,
+            targetReps: config.targetReps,
+            timedChallenge: config.timedChallenge,
+            challengeBestReps: config.previousBestReps,
+          )
+        : ManualLogPage(profile: profile);
 
 class GoalSetupPage extends StatelessWidget {
   const GoalSetupPage({super.key, required this.profile});
@@ -30,22 +45,92 @@ class GoalSetupPage extends StatelessWidget {
         body: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
-            child: GoalSetupContent(
+            child: StartWorkoutContent(
               profile: profile,
               onStart: (config) => Navigator.of(context).pushReplacement(
                 MaterialPageRoute(
-                  builder: (_) => CameraPage(
-                    profile: profile,
-                    targetReps: config.targetReps,
-                    timedChallenge: config.timedChallenge,
-                    challengeBestReps: config.previousBestReps,
-                  ),
+                  builder: (_) => freeWorkoutPage(profile, config),
                 ),
               ),
             ),
           ),
         ),
       );
+}
+
+/// Whether this device has no workout yet (ON-01 B: the first session
+/// starts without a goal). A history that cannot be read counts as "not
+/// first", so the usual goal screen shows.
+Future<bool> isFirstWorkout() async {
+  try {
+    return (await WorkoutHistoryStore().load()).isEmpty;
+  } catch (_) {
+    return false;
+  }
+}
+
+/// What a free workout start shows (ON-01 B, BR-04 §2): before the first
+/// workout on this device, a camera exercise starts straight away in free
+/// mode, with no goal to pick; from the second workout on, [GoalSetupContent].
+class StartWorkoutContent extends StatefulWidget {
+  const StartWorkoutContent({
+    super.key,
+    required this.profile,
+    required this.onStart,
+    this.loadIsFirstWorkout,
+  });
+
+  final ExerciseProfile profile;
+  final ValueChanged<WorkoutStartConfig> onStart;
+
+  /// Defaults to [isFirstWorkout]; tests pass their own.
+  final Future<bool> Function()? loadIsFirstWorkout;
+
+  @override
+  State<StartWorkoutContent> createState() => _StartWorkoutContentState();
+}
+
+class _StartWorkoutContentState extends State<StartWorkoutContent> {
+  late final Future<bool> _first = FeatureFlags.usesCamera(widget.profile.id)
+      ? (widget.loadIsFirstWorkout ?? isFirstWorkout)()
+      : Future.value(false);
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<bool>(
+      future: _first,
+      builder: (context, snap) {
+        if (!snap.hasData && !snap.hasError) return const SizedBox.shrink();
+        if (snap.data != true) {
+          return GoalSetupContent(
+              profile: widget.profile, onStart: widget.onStart);
+        }
+        return FirstWorkoutStart(
+            onStart: () => widget.onStart(const WorkoutStartConfig.free()));
+      });
+}
+
+/// The first workout's start: one line and one button, free mode.
+class FirstWorkoutStart extends StatelessWidget {
+  const FirstWorkoutStart({super.key, required this.onStart});
+  final VoidCallback onStart;
+
+  @override
+  Widget build(BuildContext context) => Column(
+          key: const Key('first-workout-start'),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(context.l10n.firstWorkoutTitle,
+                style: AppTypography.title22),
+            const SizedBox(height: 8),
+            Text(context.l10n.firstWorkoutBody,
+                style: AppTypography.body16.copyWith(color: AppColors.text2)),
+            const SizedBox(height: 20),
+            FilledButton.icon(
+                key: const Key('start-free-workout'),
+                onPressed: onStart,
+                icon: const Icon(LucideIcons.play),
+                label: Text(context.l10n.firstWorkoutStart)),
+          ]);
 }
 
 class GoalSetupContent extends StatefulWidget {
