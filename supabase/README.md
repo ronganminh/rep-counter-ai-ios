@@ -28,6 +28,7 @@ Staging project: `rvysencgtomkzwgdjaqh` (Tokyo). No production project yet.
 | `20261031000100_achievements.sql`        | G-1 achievements | `achievements_unlocked` gets a writer: a trigger on `workouts` unlocks the app's six achievements from live synced workouts (UTC days), never revoked (D-05); `achievements_list()` for the app; one-time backfill. **Applied to staging 2026-11-01** (SQL editor; version recorded in `supabase_migrations.schema_migrations`)              |
 | `20261125000100_ai_coach_v2.sql`         | AI-1 coach v2    | Kinds `workout_review`, `plan_suggestion` in the ledger and `ai_credit_consume`; `ai_usage_counts(user)` (charged, not refunded: user today, everyone this month, UTC) and `ai_coach_history(user, days)` (live synced workouts, numbers only) for `ai-request` only (service role). **Apply before deploying the new `ai-request`** (08 §6) |
 | `20261125000200_reminder_batch.sql`      | NT-2 layer 2     | Kind `reminder_batch` (AI reminder lines for the next 3–7 planned sessions; the app asks at most once a week) in the ledger and `ai_credit_consume`. Apply before deploying the `ai-request` that knows the kind (L-D44)                                                                                                                     |
+| `20261219000100_ai_daily_pick_week_plan.sql` | BR-05 C | Price per kind (`daily_pick` 0, `week_plan` 1); table `ai_daily_pick` (one answer per user per UTC day, owner reads only, cascade); `purge_ai_daily_pick()` (7 days, pg_cron only). **Apply before deploying the new `ai-request`** (L-D67) |
 
 ## `ai-request`: provider and limits (secrets only)
 
@@ -277,6 +278,30 @@ curl -X POST https://rvysencgtomkzwgdjaqh.supabase.co/functions/v1/send-push \
   -H "x-push-secret: <PUSH_SEND_SECRET>" -H "content-type: application/json" \
   -d '{"user_id":"<user uuid>","kind":"system","link":"repcoach://inbox","title":"Hello"}'
 ```
+
+**BR-05 C daily pick** (`20261219000100_ai_daily_pick_week_plan.sql`): apply
+before deploying the `ai-request` that knows `daily_pick` / `week_plan`. The
+privacy policy (§15, L-D68) promises daily pick answers are removed after 7
+days; schedule the purge once, in the SQL editor (pg_cron as for A-2 sync):
+
+```sql
+-- Every day at 03:29 UTC. Scheduling the same name again replaces the job.
+select cron.schedule(
+  'purge-ai-daily-pick',
+  '29 3 * * *',
+  $$select public.purge_ai_daily_pick()$$
+);
+
+-- Check, and run once by hand (returns how many rows were removed).
+select jobid, jobname, schedule, active
+  from cron.job where jobname = 'purge-ai-daily-pick';
+select public.purge_ai_daily_pick();
+
+-- To stop it: select cron.unschedule('purge-ai-daily-pick');
+```
+
+No app role can call `purge_ai_daily_pick`; account deletion removes a user's
+rows at once (cascade).
 
 **Smoke test on staging, without deleting a real user.** Expect `401`
 (`UNAUTHORIZED_INVALID_JWT_FORMAT` from the gateway, as for `ai-request`):

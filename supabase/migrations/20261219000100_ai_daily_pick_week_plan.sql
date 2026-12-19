@@ -14,9 +14,13 @@
 --    a second request gets the same answer without a provider call. Only
 --    the owner can read their rows; older days are removed when a new day
 --    is claimed, and everything goes with the account (cascade).
+--    Retention (privacy policy §15, L-D68): purge_ai_daily_pick() removes
+--    rows older than 7 days for users who stop opening the app; the owner
+--    schedules it daily with pg_cron (supabase/README.md).
 -- 4. New request kinds: daily_pick (0) and week_plan (1).
 --
--- Down (manual, not run by tooling): drop the ai_daily_pick functions and
+-- Down (manual, not run by tooling): unschedule purge-ai-daily-pick, drop
+-- purge_ai_daily_pick and the ai_daily_pick functions and
 -- table, re-create ai_credit_consume(uuid, text, text) and ai_credit_refund
 -- from 20261125000200_reminder_batch.sql / 20261029000200_ai_credits.sql,
 -- and restore the request_kind check without the two new kinds.
@@ -197,6 +201,24 @@ begin
     where user_id = p_user and request_id = p_request_id and answer is null;
   return found;
 end $$;
+
+-- Retention: daily pick answers older than 7 days are removed (policy §15).
+-- Run by the owner's pg_cron schedule (supabase/README.md); no app role
+-- can call it.
+create or replace function public.purge_ai_daily_pick(
+  p_older_than interval default interval '7 days')
+returns int language plpgsql security definer set search_path = '' as $$
+declare
+  v_rows int;
+begin
+  delete from public.ai_daily_pick
+    where day < (now() at time zone 'utc')::date - p_older_than;
+  get diagnostics v_rows = row_count;
+  return v_rows;
+end $$;
+
+revoke execute on function public.purge_ai_daily_pick(interval)
+  from public, anon, authenticated, service_role;
 
 revoke execute on function
   public.ai_credit_consume(uuid, text, text, int),

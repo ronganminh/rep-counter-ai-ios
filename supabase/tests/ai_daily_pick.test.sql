@@ -176,6 +176,24 @@ begin
   assert (select v #>> '{}' from t where k = 'anon') = '42501';
 end $$;
 
+-- Retention (policy §15): rows older than 7 days are purged, newer kept;
+-- no app role may call the purge.
+insert into public.ai_daily_pick (user_id, day, request_id)
+values (:'u2', (now() at time zone 'utc')::date - 8, 'old-8'),
+       (:'u2', (now() at time zone 'utc')::date - 3, 'recent-3');
+do $$
+begin
+  assert public.purge_ai_daily_pick() >= 1;
+  assert not exists (select 1 from public.ai_daily_pick where request_id = 'old-8');
+  assert exists (select 1 from public.ai_daily_pick where request_id = 'recent-3');
+  assert not has_function_privilege('authenticated',
+    'public.purge_ai_daily_pick(interval)', 'execute');
+  assert not has_function_privilege('anon',
+    'public.purge_ai_daily_pick(interval)', 'execute');
+  assert not has_function_privilege('service_role',
+    'public.purge_ai_daily_pick(interval)', 'execute');
+end $$;
+
 delete from auth.users where id = :'u1';
 do $$
 begin
