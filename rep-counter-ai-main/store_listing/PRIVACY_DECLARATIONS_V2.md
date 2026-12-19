@@ -4,6 +4,8 @@ Checklist để chủ dự án điền trên App Store Connect và Play Console 
 
 Nguồn sự thật (đã đối chiếu code 2026-11-24): `supabase/migrations/*` (bảng), `supabase/functions/ai-request` (GroqCloud, không lưu hội thoại), `supabase/functions/delete-account` (bảng bị xóa), `lib/features/auth` (email/Apple/Google, token trong Keychain/Keystore), `backend/static/privacy-policy.html` (bản policy v2, hiệu lực 24/11/2026).
 
+**Cập nhật 19/12/2026 (L-D68, gợi ý hằng ngày của AI Coach, PR C #147):** policy hiệu lực 19/12/2026 thêm yêu cầu `daily_pick` tự động (tối đa 1 yêu cầu miễn phí mỗi ngày khi mở Trang chủ, gồm mục tiêu hôm nay và số liệu tóm tắt 4 tuần, không video/ảnh) và bảng `ai_daily_pick` (máy chủ lưu câu trả lời theo ngày cho từng người, xoá sau 7 ngày và khi xoá tài khoản). **Không đổi khai báo:** vẫn là dữ liệu Fitness đã khai (A.2 / B.2), cùng mục đích App Functionality, không tracking, không chia sẻ; `PrivacyInfo.xcprivacy` giữ nguyên. Consent AI Coach lên `ai_coach_consent_v3`.
+
 Nguyên tắc chung:
 - **Không tracking**, không quảng cáo, không analytics, không crash SDK.
 - Supabase, GroqCloud và máy chủ RepCoach là **bên xử lý thay mặt** (service provider), nên **không tính là "shared"** trên Play và không phải "third-party partner dùng cho mục đích riêng" trên Apple.

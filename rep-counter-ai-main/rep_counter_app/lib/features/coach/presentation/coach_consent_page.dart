@@ -106,6 +106,12 @@ class CoachConsentPage extends StatelessWidget {
                     child: Text(l.privacyPolicy),
                   ),
                 ),
+                const SizedBox(height: 8),
+                // L-D68: the automatic daily pick request (consent v3).
+                Text(l.ptConsentDaily,
+                    key: const Key('coach-consent-daily'),
+                    style: AppTypography.body14
+                        .copyWith(color: AppColors.textMuted)),
                 const SizedBox(height: 16),
                 list(l.ptSent, [l.ptSent1, l.ptSent2, l.ptSent3], true),
                 const SizedBox(height: 12),
