@@ -105,6 +105,12 @@ class CameraPage extends StatefulWidget {
 
   @override
   State<CameraPage> createState() => _CameraPageState();
+
+  /// QA journeys only (ON-01 B, AC5): the open workout's controller, so the
+  /// first-rep journey can feed a fake rep through its public API while the
+  /// camera sends no frames. App code never reads it.
+  @visibleForTesting
+  static WorkoutController? debugActiveWorkout;
 }
 
 enum _CameraState {
@@ -278,6 +284,7 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
           startedAt: widget.resume?.startedAt);
       // ON-01 A: placement_ready and first_rep from the UI state only.
       _activation = ActivationRecorder(_workout);
+      CameraPage.debugActiveWorkout = _workout;
     }
     // Ban store tra ve false ngay, nen nut ghi khong bao gio hien o ban do.
     DiagRecorder.instance.available.then((ok) {
@@ -1557,6 +1564,9 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
     _cameraEpoch++;
     _workout.removeListener(_workoutChanged);
     _activation?.dispose();
+    if (identical(CameraPage.debugActiveWorkout, _workout)) {
+      CameraPage.debugActiveWorkout = null;
+    }
     _draftRecorder?.dispose();
     _workout.dispose();
     // Roi man hinh ma con dang quay thi MediaProjection se treo lai cung thong

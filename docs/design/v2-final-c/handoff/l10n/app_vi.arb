@@ -4583,5 +4583,15 @@
   "ptBodyRejectPolicy": "Mọi ảnh đều được kiểm tra trước khi phân tích. Ảnh lộ vùng kín, có nội dung khiêu dâm, có trẻ em hoặc không có người sẽ không được phân tích.",
   "ptBodyRejectNote": "Ảnh đã bị hủy. Không dùng lượt AI nào.",
   "activationTimerTitle": "Đồng hồ rep đầu (diag)",
-  "activationTimerEmpty": "Lần cài này không ghi"
+  "activationTimerEmpty": "Lần cài này không ghi",
+  "onboardingStartFirstPushUp": "Tập hít đất đầu tiên",
+  "onboardingExploreApp": "Xem ứng dụng",
+  "firstWorkoutTitle": "Buổi tập đầu tiên",
+  "firstWorkoutBody": "Chưa cần đặt mục tiêu. Bấm bắt đầu, camera sẽ đếm rep cho bạn.",
+  "firstWorkoutStart": "Bắt đầu",
+  "placementPushUpLine1": "Dựng máy dọc trên sàn, cách đầu khoảng 1 m.",
+  "placementPushUpLine2": "Giữ vai, tay và hông trong khung hình.",
+  "placementCurlLine1": "Dựng máy dọc ngang hông, cách 1,5–2 m.",
+  "placementCurlLine2": "Giữ vai và hai cẳng tay trong khung hình.",
+  "placementArtLabel": "Hình: chỗ đặt máy cho bài {exercise}"
 }

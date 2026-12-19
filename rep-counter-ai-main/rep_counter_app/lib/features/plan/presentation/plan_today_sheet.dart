@@ -53,7 +53,8 @@ Future<void> showPlanTodaySheet(BuildContext context, ExerciseProfile profile,
                       ExerciseGuideCard(exerciseId: profile.id),
                       const SizedBox(height: 20),
                     ],
-                    GoalSetupContent(
+                    // ON-01 B: the first workout starts without a goal.
+                    StartWorkoutContent(
                         profile: profile,
                         onStart: (config) {
                           final navigator =

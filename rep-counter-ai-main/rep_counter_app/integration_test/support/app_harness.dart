@@ -8,7 +8,8 @@
 // Faked native boundaries:
 // - permission_handler: camera status / request result / openAppSettings
 //   are scripted and counted (App Store 5.1.1(iv) journeys);
-// - camera: no camera available (the engine is never started);
+// - camera: no camera available (the engine is never started), or with
+//   `withCamera` one camera that opens but sends no frames;
 // - flutter_tts, google_mlkit_pose_detector, repcoach/diag: inert;
 // - flutter_local_notifications: initialised, notifications never granted
 //   (the reminder journeys), nothing scheduled.
@@ -57,8 +58,56 @@ class NoCameraPlatform extends CameraPlatform {
   }
 }
 
+/// A camera platform with one front camera that opens but sends no frames
+/// (ON-01 B first-rep journey): the camera preview appears, the engine sees
+/// nothing, and the journey feeds a fake rep through the read-only
+/// workout state instead.
+class OneCameraPlatform extends NoCameraPlatform {
+  @override
+  Future<List<CameraDescription>> availableCameras() async {
+    requests++;
+    return const [
+      CameraDescription(
+          name: 'qa-front',
+          lensDirection: CameraLensDirection.front,
+          sensorOrientation: 90)
+    ];
+  }
+
+  @override
+  Future<int> createCameraWithSettings(CameraDescription cameraDescription,
+          MediaSettings mediaSettings) async =>
+      1;
+  @override
+  Stream<DeviceOrientationChangedEvent> onDeviceOrientationChanged() =>
+      const Stream.empty();
+  @override
+  Stream<CameraInitializedEvent> onCameraInitialized(int cameraId) =>
+      Stream.value(CameraInitializedEvent(
+          cameraId, 640, 480, ExposureMode.auto, true, FocusMode.auto, true));
+  @override
+  Stream<CameraErrorEvent> onCameraError(int cameraId) => Stream.multi((_) {});
+  @override
+  Future<void> initializeCamera(int cameraId,
+      {ImageFormatGroup imageFormatGroup = ImageFormatGroup.unknown}) async {}
+  @override
+  bool supportsImageStreaming() => true;
+  @override
+  Stream<CameraImageData> onStreamedFrameAvailable(int cameraId,
+          {CameraImageStreamOptions? options}) =>
+      const Stream.empty();
+  @override
+  Future<void> dispose(int cameraId) async {}
+  @override
+  Widget buildPreview(int cameraId) =>
+      const ColoredBox(color: Colors.black, key: Key('qa-camera-preview'));
+}
+
 class PluginFakes {
-  PluginFakes(this.messenger);
+  PluginFakes(this.messenger, {this.withCamera = false});
+
+  /// One working (frameless) camera instead of none.
+  final bool withCamera;
 
   final TestDefaultBinaryMessenger messenger;
 
@@ -94,7 +143,7 @@ class PluginFakes {
 
   void install() {
     _previousCamera = CameraPlatform.instance;
-    _camera = NoCameraPlatform();
+    _camera = withCamera ? OneCameraPlatform() : NoCameraPlatform();
     CameraPlatform.instance = _camera!;
     _cameraGranted = false;
     permissionCalls.clear();
