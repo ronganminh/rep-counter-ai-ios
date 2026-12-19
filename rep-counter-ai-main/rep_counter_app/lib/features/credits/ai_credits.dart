@@ -37,6 +37,13 @@ enum CreditedRequest {
 
   /// NT-2 layer 2: reminder lines for the next planned sessions.
   reminderBatch,
+
+  /// BR-05 PR C: the Coach's pick on Home, once a day, 0 credits
+  /// (replaces the on-phone stub 1).
+  dailyPick,
+
+  /// BR-05 PR C: next week per day with moves, 1 credit (replaces stub 5).
+  weekPlan,
 }
 
 @immutable
@@ -63,7 +70,7 @@ class InsufficientCredits implements Exception {
 abstract interface class AiCreditsApi {
   Future<int> balance();
 
-  /// Charges one credit for [requestId] exactly once (D-09). Throws
+  /// Charges [kind]'s cost for [requestId] exactly once (D-09). Throws
   /// [InsufficientCredits] when the balance would go below zero.
   Future<CreditCharge> consume(String requestId, CreditedRequest kind);
 
@@ -125,8 +132,8 @@ class InMemoryAiCreditsApi implements AiCreditsApi {
       return CreditCharge(
           requestId: requestId, balance: _balance, alreadyCharged: true);
     }
-    if (_balance < 1) throw InsufficientCredits(_balance);
-    ledger.add((kind: 'consume', amount: -1, key: requestId));
+    if (_balance < kind.cost) throw InsufficientCredits(_balance);
+    ledger.add((kind: 'consume', amount: -kind.cost, key: requestId));
     return CreditCharge(
         requestId: requestId, balance: _balance, alreadyCharged: false);
   }
@@ -134,7 +141,11 @@ class InMemoryAiCreditsApi implements AiCreditsApi {
   @override
   Future<int> refund(String requestId) async {
     if (_has('consume', requestId) && !_has('refund', requestId)) {
-      ledger.add((kind: 'refund', amount: 1, key: requestId));
+      // Gives back what the charge took (0 for the free daily pick).
+      final taken = ledger
+          .firstWhere((e) => e.kind == 'consume' && e.key == requestId)
+          .amount;
+      ledger.add((kind: 'refund', amount: -taken, key: requestId));
     }
     return _balance;
   }
@@ -149,7 +160,13 @@ extension CreditedRequestWire on CreditedRequest {
         CreditedRequest.workoutReview => 'workout_review',
         CreditedRequest.planSuggestion => 'plan_suggestion',
         CreditedRequest.reminderBatch => 'reminder_batch',
+        CreditedRequest.dailyPick => 'daily_pick',
+        CreditedRequest.weekPlan => 'week_plan',
       };
+
+  /// Credits the server charges (`KIND_COST` in ai-request, DN-3 = B):
+  /// the daily pick is free, every other kind costs 1.
+  int get cost => this == CreditedRequest.dailyPick ? 0 : 1;
 }
 
 @immutable
@@ -195,7 +212,8 @@ class CreditedAnswer {
 class AiLimitReached implements Exception {
   const AiLimitReached(this.scope);
 
-  /// `user_daily` or `monthly_total`.
+  /// `user_daily` or `monthly_total`; `daily_pick` when today's pick was
+  /// already asked for (BR-05 PR C).
   final String scope;
 }
 
