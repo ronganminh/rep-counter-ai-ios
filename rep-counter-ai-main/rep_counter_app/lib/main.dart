@@ -20,6 +20,7 @@ import 'features/credits/credits_controller.dart';
 import 'features/credits/reminder_ai.dart';
 import 'features/inbox/inbox_controller.dart';
 import 'features/legal/onboarding_page.dart';
+import 'features/onboarding/application/activation_timer.dart';
 import 'features/progression/xp_controller.dart';
 import 'features/social/social.dart';
 import 'features/social/supabase_social_api.dart';
@@ -42,7 +43,11 @@ const _ciVideoExercise = String.fromEnvironment('REPCOACH_CI_VIDEO_EXERCISE',
 ExerciseProfile ciVideoProfile(String id) =>
     allExercises.where((p) => p.id == id).firstOrNull ?? pushUp;
 
-void main() => runApp(const RepCounterApp());
+void main() {
+  // ON-01 A: first-install timing, on this device only.
+  if (_ciVideoAsset.isEmpty) ActivationTimer.instance.appOpened();
+  runApp(const RepCounterApp());
+}
 
 class RepCounterApp extends StatefulWidget {
   const RepCounterApp({super.key});
@@ -110,6 +115,7 @@ class _RepCounterAppState extends State<RepCounterApp> {
     await _locale
         .load(WidgetsBinding.instance.platformDispatcher.locale.languageCode);
     final prefs = await SharedPreferences.getInstance();
+    await ActivationTimer.instance.load(prefs: prefs);
     if (mounted) {
       setState(() => _onboarded = prefs.getBool('onboarding_v1') ?? false);
     }
