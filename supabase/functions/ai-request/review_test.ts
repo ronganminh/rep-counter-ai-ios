@@ -28,6 +28,7 @@ import {
   handleAiRequest,
   type Locale,
   type ProviderPrompt,
+  retryId,
 } from "./handler.ts";
 import { neutralPrompt, PT_RULES, REVIEW_EXAMPLE } from "./prompts.ts";
 import {
@@ -689,4 +690,125 @@ Deno.test("request: review_version 3 only, on v2 workout_review", async () => {
     assertEquals((await handleAiRequest(request(body), f.d)).status, 400);
     assertEquals(f.balance(), 10);
   }
+});
+
+// ------------------------------------------- NFC and Retry (QA #144, PM)
+
+/** A ledger that refunds a charged id at most once, like the SQL. */
+function ledger() {
+  let balance = 10;
+  const charged = new Set<string>();
+  const refunded = new Set<string>();
+  const state = (): CreditState => ({
+    balance,
+    weekly_allowance: 10,
+    week_start: "2026-12-14",
+    pro: false,
+  });
+  const over: Partial<AiRequestDeps> = {
+    consume(_u, id) {
+      if (charged.has(id)) {
+        return Promise.resolve({ ...state(), status: "duplicate" as const });
+      }
+      charged.add(id);
+      balance--;
+      return Promise.resolve({ ...state(), status: "charged" as const });
+    },
+    refund(_u, id) {
+      const ok = charged.has(id) && !refunded.has(id);
+      if (ok) {
+        refunded.add(id);
+        balance++;
+      }
+      return Promise.resolve({ ...state(), refunded: ok });
+    },
+  };
+  return { over, balance: () => balance, charged };
+}
+
+Deno.test("NFC: a Vietnamese review in decomposed form (NFD) is checked and returned composed", async () => {
+  const s = samples[0];
+  const nfc = validAnswer(s, "vi");
+  const nfd = {
+    ...nfc,
+    compare: nfc.compare.normalize("NFD"),
+    good: nfc.good.normalize("NFD"),
+    next: nfc.next.normalize("NFD"),
+  };
+  assert(nfd.compare !== nfc.compare, "the sample has Vietnamese marks");
+  assertEquals(
+    reviewViolations(nfd, sampleContext(s), "vi"),
+    reviewViolations(nfc, sampleContext(s), "vi"),
+  );
+  const ok = deps([nfd]);
+  const res = await handleAiRequest(
+    request({ locale: "vi", context: sampleContext(s) }),
+    ok.d,
+  );
+  assertEquals(res.status, 200);
+  const body = await res.json();
+  assertEquals(body.data.compare, nfc.compare);
+  assertEquals(ok.prompts.length, 1);
+});
+
+Deno.test("Retry with the same request id: one review never costs two credits", async () => {
+  const s = samples[0];
+  const l = ledger();
+  const ok = deps([validAnswer(s, "en")], l.over);
+  const ask = () =>
+    handleAiRequest(
+      request({ locale: "en", context: sampleContext(s) }),
+      ok.d,
+    );
+  assertEquals((await ask()).status, 200);
+  assertEquals(l.balance(), 9);
+  // The app could not show it and retries with the same id.
+  const again = await ask();
+  assertEquals(again.status, 200);
+  assertEquals(l.balance(), 9);
+  assert(l.charged.has(retryId("r-1")));
+  // A second Retry is a duplicate, not a third answer.
+  const third = await ask();
+  assertEquals(third.status, 409);
+  assertEquals(l.balance(), 9);
+});
+
+Deno.test("Retry after invalid_answer (already refunded) charges the retry once", async () => {
+  const s = samples[0];
+  const bad = validAnswer(s, "en");
+  bad.compare = bad.compare.replace(/\d+/, "4321");
+  const l = ledger();
+  const d = deps([bad, bad, validAnswer(s, "en")], l.over);
+  const ask = () =>
+    handleAiRequest(
+      request({ locale: "en", context: sampleContext(s) }),
+      d.d,
+    );
+  assertEquals((await ask()).status, 422);
+  assertEquals(l.balance(), 10);
+  assertEquals((await ask()).status, 200);
+  assertEquals(l.balance(), 9);
+});
+
+Deno.test("a validator that throws refunds the credit", async () => {
+  const s = samples[0];
+  const l = ledger();
+  const d = deps([validAnswer(s, "en")], {
+    ...l.over,
+    checkReview: () => {
+      throw new Error("broken rules");
+    },
+  });
+  const res = await handleAiRequest(
+    request({ locale: "en", context: sampleContext(s) }),
+    d.d,
+  );
+  assertEquals(res.status, 502);
+  assertEquals(l.balance(), 10);
+  assert(d.logs.some((x) => x.includes("review_check_error")));
+});
+
+Deno.test("retryId stays within the 80-character request id limit", () => {
+  assertEquals(retryId("r-1"), "r-1-r");
+  assertEquals(retryId("x".repeat(80)).length, 80);
 });

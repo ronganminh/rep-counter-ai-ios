@@ -97,6 +97,8 @@ export interface UsageLimits {
 }
 
 export interface AiRequestDeps {
+  /** Tests only: replaces the BR-05 review check. */
+  checkReview?: typeof checkReview;
   /** Resolves the bearer token to a user id, or null when invalid. */
   getUserId(jwt: string): Promise<string | null>;
   /** Whether the AI provider key is configured. */
@@ -309,9 +311,26 @@ export async function handleAiRequest(
     }
   }
 
+  // The ledger id actually charged for this answer: the request id, or for a
+  // review Retry its one "-r" id (below).
+  let chargeId = parsed.requestId;
   let charge: CreditState & { status: string };
   try {
     charge = await deps.consume(userId, parsed.requestId, parsed.kind);
+    // BR-05 Retry (QA #144): the app sends the SAME request id again when it
+    // could not show the review it was charged for. The first charge is
+    // given back (a no-op when it was already refunded) and the retry is
+    // charged once under its own id, so one review never costs two credits.
+    // A second Retry finds that id charged too and gets duplicate_request.
+    if (
+      charge.status === "duplicate" && parsed.version === 2 &&
+      parsed.kind === "workout_review"
+    ) {
+      await deps.refund(userId, parsed.requestId);
+      chargeId = retryId(parsed.requestId);
+      charge = await deps.consume(userId, chargeId, parsed.kind);
+      log("ai_request", { ...fields, outcome: "review_retry" });
+    }
   } catch {
     log("ai_request", { ...fields, outcome: "ledger_error" });
     return json(500, { error: "internal" });
@@ -381,7 +400,17 @@ export async function handleAiRequest(
   // A failing answer gets ONE repair call (no extra charge); still failing,
   // the credit is refunded and the app shows its on-phone summary.
   if (parsed.version === 2 && parsed.kind === "workout_review") {
-    let check = checkReview(answer.raw, parsed.context, parsed.locale);
+    // A validator that throws must not keep the credit (PM 2026-12-19).
+    let check: ReturnType<typeof checkReview>;
+    try {
+      check = (deps.checkReview ?? checkReview)(
+        answer.raw,
+        parsed.context,
+        parsed.locale,
+      );
+    } catch {
+      return await refundAndFail("review_check_error");
+    }
     const firstRules = check.rules;
     if (firstRules.length > 0) {
       try {
@@ -392,7 +421,15 @@ export async function handleAiRequest(
       } catch {
         return await refundAndFail();
       }
-      check = checkReview(answer.raw, parsed.context, parsed.locale);
+      try {
+        check = (deps.checkReview ?? checkReview)(
+          answer.raw,
+          parsed.context,
+          parsed.locale,
+        );
+      } catch {
+        return await refundAndFail("review_check_error");
+      }
     }
     const review = check.review;
     if (check.rules.length > 0 || !review) {
@@ -445,7 +482,7 @@ export async function handleAiRequest(
 
   async function refund(): Promise<number> {
     try {
-      return (await deps.refund(userId!, parsed!.requestId)).balance;
+      return (await deps.refund(userId!, chargeId)).balance;
     } catch {
       // The refund is retried by support from the log; never charge twice.
       log("ai_request", { ...fields, outcome: "refund_failed" });
@@ -518,4 +555,9 @@ function reviewHeaders(
     "x-review-rules": first.join(","),
     ...(final ? { "x-review-final-rules": final.join(",") } : {}),
   };
+}
+
+/** The ledger id of a review Retry: the request id plus "-r", within 80. */
+export function retryId(requestId: string): string {
+  return `${requestId.slice(0, 78)}-r`;
 }

@@ -330,7 +330,11 @@ export function validateAnswer(
       // v3: the three sentences must be strings (empty ones are left to the
       // review check, which names the rule); next_action is checked there too.
       const [compare, good, next] = ["compare", "good", "next"].map((k) =>
-        typeof v[k] === "string" ? (v[k] as string).trim() : null
+        // NFC: models may answer Vietnamese in decomposed form (NFD), while
+        // the rules and the app compare composed text (QA #144).
+        typeof v[k] === "string"
+          ? (v[k] as string).normalize("NFC").trim()
+          : null
       );
       if (compare === null || good === null || next === null) return null;
       const action = v["next_action"];

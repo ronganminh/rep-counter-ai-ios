@@ -123,11 +123,11 @@ class _CoachReviewPageState extends State<CoachReviewPage> {
         ...CoachPlan.context(_view),
       };
 
-  void _ask() {
+  void _ask({String? requestId}) {
     _started = true;
     _conversation.analyze(
         CreditedRequest.workoutReview, context.l10n.ptReviewTitle, _context(),
-        locale: context.coachLocale);
+        locale: context.coachLocale, requestId: requestId);
   }
 
   void _retry() {
@@ -141,12 +141,16 @@ class _CoachReviewPageState extends State<CoachReviewPage> {
       _conversation.retry(turn, locale: context.coachLocale);
       return;
     }
-    // An invalid answer was not charged: ask again with a new request.
+    // The answer came back but the phone could not show it (it failed the
+    // check here). Ask again with the SAME request id: the server gives the
+    // first credit back and charges the retry once, so this review never
+    // costs two credits (BR-05 B, QA #144).
+    final requestId = turn?.requestId;
     _conversation
       ..removeListener(_changed)
       ..dispose();
     setState(() => _conversation = _newConversation());
-    _ask();
+    _ask(requestId: requestId);
   }
 
   void _changed() {

@@ -1,0 +1,38 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rep_counter_app/core/text/latin_nfc.dart';
+
+// NFD inputs and NFC expectations generated with Python unicodedata.
+void main() {
+  test('Vietnamese letters in NFD compose to NFC', () {
+    const nfd =
+        'aa\u{300}a\u{301}a\u{323}a\u{309}a\u{303}a\u{302}a\u{302}\u{300}a\u{302}\u{301}a\u{323}\u{302}a\u{302}\u{309}a\u{302}\u{303}a\u{306}a\u{306}\u{300}a\u{306}\u{301}a\u{323}\u{306}a\u{306}\u{309}a\u{306}\u{303}ee\u{300}e\u{301}e\u{323}e\u{309}e\u{303}e\u{302}e\u{302}\u{300}e\u{302}\u{301}e\u{323}\u{302}e\u{302}\u{309}e\u{302}\u{303}ii\u{300}i\u{301}i\u{323}i\u{309}i\u{303}oo\u{300}o\u{301}o\u{323}o\u{309}o\u{303}o\u{302}o\u{302}\u{300}o\u{302}\u{301}o\u{323}\u{302}o\u{302}\u{309}o\u{302}\u{303}o\u{31B}o\u{31B}\u{300}o\u{31B}\u{301}o\u{31B}\u{323}o\u{31B}\u{309}o\u{31B}\u{303}uu\u{300}u\u{301}u\u{323}u\u{309}u\u{303}u\u{31B}u\u{31B}\u{300}u\u{31B}\u{301}u\u{31B}\u{323}u\u{31B}\u{309}u\u{31B}\u{303}yy\u{300}y\u{301}y\u{323}y\u{309}y\u{303}\u{111}AA\u{300}A\u{301}A\u{323}A\u{309}A\u{303}A\u{302}A\u{302}\u{300}A\u{302}\u{301}A\u{323}\u{302}A\u{302}\u{309}A\u{302}\u{303}A\u{306}A\u{306}\u{300}A\u{306}\u{301}A\u{323}\u{306}A\u{306}\u{309}A\u{306}\u{303}EE\u{300}E\u{301}E\u{323}E\u{309}E\u{303}E\u{302}E\u{302}\u{300}E\u{302}\u{301}E\u{323}\u{302}E\u{302}\u{309}E\u{302}\u{303}II\u{300}I\u{301}I\u{323}I\u{309}I\u{303}OO\u{300}O\u{301}O\u{323}O\u{309}O\u{303}O\u{302}O\u{302}\u{300}O\u{302}\u{301}O\u{323}\u{302}O\u{302}\u{309}O\u{302}\u{303}O\u{31B}O\u{31B}\u{300}O\u{31B}\u{301}O\u{31B}\u{323}O\u{31B}\u{309}O\u{31B}\u{303}UU\u{300}U\u{301}U\u{323}U\u{309}U\u{303}U\u{31B}U\u{31B}\u{300}U\u{31B}\u{301}U\u{31B}\u{323}U\u{31B}\u{309}U\u{31B}\u{303}YY\u{300}Y\u{301}Y\u{323}Y\u{309}Y\u{303}\u{110}';
+    const nfc =
+        'a\u{E0}\u{E1}\u{1EA1}\u{1EA3}\u{E3}\u{E2}\u{1EA7}\u{1EA5}\u{1EAD}\u{1EA9}\u{1EAB}\u{103}\u{1EB1}\u{1EAF}\u{1EB7}\u{1EB3}\u{1EB5}e\u{E8}\u{E9}\u{1EB9}\u{1EBB}\u{1EBD}\u{EA}\u{1EC1}\u{1EBF}\u{1EC7}\u{1EC3}\u{1EC5}i\u{EC}\u{ED}\u{1ECB}\u{1EC9}\u{129}o\u{F2}\u{F3}\u{1ECD}\u{1ECF}\u{F5}\u{F4}\u{1ED3}\u{1ED1}\u{1ED9}\u{1ED5}\u{1ED7}\u{1A1}\u{1EDD}\u{1EDB}\u{1EE3}\u{1EDF}\u{1EE1}u\u{F9}\u{FA}\u{1EE5}\u{1EE7}\u{169}\u{1B0}\u{1EEB}\u{1EE9}\u{1EF1}\u{1EED}\u{1EEF}y\u{1EF3}\u{FD}\u{1EF5}\u{1EF7}\u{1EF9}\u{111}A\u{C0}\u{C1}\u{1EA0}\u{1EA2}\u{C3}\u{C2}\u{1EA6}\u{1EA4}\u{1EAC}\u{1EA8}\u{1EAA}\u{102}\u{1EB0}\u{1EAE}\u{1EB6}\u{1EB2}\u{1EB4}E\u{C8}\u{C9}\u{1EB8}\u{1EBA}\u{1EBC}\u{CA}\u{1EC0}\u{1EBE}\u{1EC6}\u{1EC2}\u{1EC4}I\u{CC}\u{CD}\u{1ECA}\u{1EC8}\u{128}O\u{D2}\u{D3}\u{1ECC}\u{1ECE}\u{D5}\u{D4}\u{1ED2}\u{1ED0}\u{1ED8}\u{1ED4}\u{1ED6}\u{1A0}\u{1EDC}\u{1EDA}\u{1EE2}\u{1EDE}\u{1EE0}U\u{D9}\u{DA}\u{1EE4}\u{1EE6}\u{168}\u{1AF}\u{1EEA}\u{1EE8}\u{1EF0}\u{1EEC}\u{1EEE}Y\u{1EF2}\u{DD}\u{1EF4}\u{1EF6}\u{1EF8}\u{110}';
+    expect(nfd == nfc, isFalse);
+    expect(LatinNfc.compose(nfd), nfc);
+  });
+
+  test('review sentences in NFD compose to NFC', () {
+    const cases = {
+      'Ba\u{323}n la\u{300}m 24 la\u{302}\u{300}n, nhie\u{302}\u{300}u ho\u{31B}n 4 la\u{302}\u{300}n so vo\u{31B}\u{301}i thu\u{31B}\u{301} Hai.':
+          'B\u{1EA1}n l\u{E0}m 24 l\u{1EA7}n, nhi\u{1EC1}u h\u{1A1}n 4 l\u{1EA7}n so v\u{1EDB}i th\u{1EE9} Hai.',
+      'Giu\u{31B}\u{303} nhi\u{323}p \u{111}e\u{302}\u{300}u; buo\u{302}\u{309}i sau thu\u{31B}\u{309} 3 hie\u{323}\u{302}p \u{D7} 13 la\u{302}\u{300}n.':
+          'Gi\u{1EEF} nh\u{1ECB}p \u{111}\u{1EC1}u; bu\u{1ED5}i sau th\u{1EED} 3 hi\u{1EC7}p \u{D7} 13 l\u{1EA7}n.',
+      'cafe\u{301} nai\u{308}ve re\u{301}sume\u{301}, 12 reps':
+          'caf\u{E9} na\u{EF}ve r\u{E9}sum\u{E9}, 12 reps',
+    };
+    cases.forEach((nfd, nfc) => expect(LatinNfc.compose(nfd), nfc));
+  });
+
+  test('mark order: dot below typed after the circumflex still composes', () {
+    // e + U+0302 + U+0323 (above first) is canonically the same as ệ.
+    expect(LatinNfc.compose('e\u{302}\u{323}'), '\u{1EC7}');
+  });
+
+  test('NFC and plain text are unchanged', () {
+    const nfc =
+        'a\u{E0}\u{E1}\u{1EA1}\u{1EA3}\u{E3}\u{E2}\u{1EA7}\u{1EA5}\u{1EAD}\u{1EA9}\u{1EAB}\u{103}\u{1EB1}\u{1EAF}\u{1EB7}\u{1EB3}\u{1EB5}e\u{E8}\u{E9}\u{1EB9}\u{1EBB}\u{1EBD}\u{EA}\u{1EC1}\u{1EBF}\u{1EC7}\u{1EC3}\u{1EC5}i\u{EC}\u{ED}\u{1ECB}\u{1EC9}\u{129}o\u{F2}\u{F3}\u{1ECD}\u{1ECF}\u{F5}\u{F4}\u{1ED3}\u{1ED1}\u{1ED9}\u{1ED5}\u{1ED7}\u{1A1}\u{1EDD}\u{1EDB}\u{1EE3}\u{1EDF}\u{1EE1}u\u{F9}\u{FA}\u{1EE5}\u{1EE7}\u{169}\u{1B0}\u{1EEB}\u{1EE9}\u{1EF1}\u{1EED}\u{1EEF}y\u{1EF3}\u{FD}\u{1EF5}\u{1EF7}\u{1EF9}\u{111}A\u{C0}\u{C1}\u{1EA0}\u{1EA2}\u{C3}\u{C2}\u{1EA6}\u{1EA4}\u{1EAC}\u{1EA8}\u{1EAA}\u{102}\u{1EB0}\u{1EAE}\u{1EB6}\u{1EB2}\u{1EB4}E\u{C8}\u{C9}\u{1EB8}\u{1EBA}\u{1EBC}\u{CA}\u{1EC0}\u{1EBE}\u{1EC6}\u{1EC2}\u{1EC4}I\u{CC}\u{CD}\u{1ECA}\u{1EC8}\u{128}O\u{D2}\u{D3}\u{1ECC}\u{1ECE}\u{D5}\u{D4}\u{1ED2}\u{1ED0}\u{1ED8}\u{1ED4}\u{1ED6}\u{1A0}\u{1EDC}\u{1EDA}\u{1EE2}\u{1EDE}\u{1EE0}U\u{D9}\u{DA}\u{1EE4}\u{1EE6}\u{168}\u{1AF}\u{1EEA}\u{1EE8}\u{1EF0}\u{1EEC}\u{1EEE}Y\u{1EF2}\u{DD}\u{1EF4}\u{1EF6}\u{1EF8}\u{110} 3 × 13';
+    expect(LatinNfc.compose(nfc), nfc);
+    expect(LatinNfc.compose('Push-ups 24 ×3'), 'Push-ups 24 ×3');
+  });
+}

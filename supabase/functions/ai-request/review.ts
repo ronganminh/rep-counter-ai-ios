@@ -171,6 +171,13 @@ export function reviewViolations(
   locale: Locale,
 ): ReviewRule[] {
   const out = new Set<ReviewRule>();
+  // NFC first, so decomposed Vietnamese (NFD) is judged like the app does.
+  review = {
+    ...review,
+    compare: review.compare.normalize("NFC"),
+    good: review.good.normalize("NFC"),
+    next: review.next.normalize("NFC"),
+  };
   const lines = [review.compare, review.good, review.next];
   if (
     lines.length !== RULES.limits.sentences ||
