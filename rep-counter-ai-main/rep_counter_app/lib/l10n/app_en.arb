@@ -20342,5 +20342,17 @@
         "type": "int"
       }
     }
+  },
+  "ptConsentDaily": "Once AI Coach is on, the app automatically sends at most 1 free request a day (0 credits) when you open Home: today's target and a 4-week summary of your workout numbers, for today's pick. No video or photos. You can turn the daily pick off in Settings › AI & privacy.",
+  "@ptConsentDaily": {
+    "description": "L-D68 AI Coach daily pick privacy (2026-12-19) · source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "coachDailyPickRow": "Daily pick",
+  "@coachDailyPickRow": {
+    "description": "L-D68 AI Coach daily pick privacy (2026-12-19) · source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "coachDailyPickSub": "At most 1 free request a day when you open Home",
+  "@coachDailyPickSub": {
+    "description": "L-D68 AI Coach daily pick privacy (2026-12-19) · source EN · VI machine-assisted, needs native review (D-41)"
   }
 }

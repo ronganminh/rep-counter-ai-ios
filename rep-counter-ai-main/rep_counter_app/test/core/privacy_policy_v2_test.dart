@@ -69,9 +69,10 @@ void main() {
     });
   }
 
-  test('effective date is the v2 revision in both languages', () {
-    expect(LegalConfig.effectiveDate, '25/11/2026');
-    expect(LegalConfig.effectiveDateEn, 'November 25, 2026');
+  test('effective date is the daily pick revision (L-D68) in both languages',
+      () {
+    expect(LegalConfig.effectiveDate, '19/12/2026');
+    expect(LegalConfig.effectiveDateEn, 'December 19, 2026');
   });
 
   test('web privacy policy matches the app (v2, bilingual)', () {
@@ -127,6 +128,75 @@ void main() {
     }
     expect(html, isNot(contains('Anthropic')));
     expect(html, isNot(contains('The chat is kept in memory on your phone only')));
+  });
+
+  // L-D68: the automatic daily pick (one free request a day when Home
+  // opens) and the server's copy of its answer (7 days, deleted with the
+  // account).
+  for (final (name, s, facts) in [
+    ('en', S.en, [
+      'at most 1 free request a day',
+      'Home',
+      "today's target",
+      '4 weeks',
+      'no video or photos',
+      'costs 0 credits',
+      '1 credit each',
+      'Settings › AI & privacy',
+      'deletes it after 7 days and when you delete your account',
+    ]),
+    ('vi', S.vi, [
+      'tối đa 1 yêu cầu miễn phí',
+      'Trang chủ',
+      'mục tiêu hôm nay',
+      '4 tuần',
+      'không có video hay ảnh',
+      'tốn 0 tín dụng',
+      '1 tín dụng mỗi lần',
+      'Cài đặt › AI & Quyền riêng tư',
+      'bị xoá sau 7 ngày và khi bạn xoá tài khoản',
+    ]),
+  ]) {
+    test('daily pick in the in-app policy ($name)', () {
+      for (final f in facts) {
+        expect(s.privCoachBody, contains(f), reason: 'missing "$f"');
+      }
+      expect(s.privRetentionBody, contains(name == 'en' ? 'daily pick' : 'gợi ý hằng ngày'));
+      expect(s.privDeletionBody, contains(name == 'en' ? 'daily pick' : 'gợi ý hằng ngày'));
+      expect(s.privChoicesBody, contains(name == 'en' ? 'daily pick' : 'gợi ý hằng ngày'));
+    });
+  }
+
+  test('web policy section 8 and 15 describe the daily pick (EN/VI)', () {
+    final html = File('$_web/privacy-policy.html').readAsStringSync();
+    for (final f in [
+      // §8: automatic request, contents, cost, switch.
+      'automatically sends <strong>at most 1 free request a day</strong> when you open Home',
+      "today's target from your plan",
+      'last 4 weeks (totals and averages)',
+      'It contains no video or photos.',
+      '<code>daily_pick</code>): 0 credits',
+      '<code>week_plan</code>): 1 credit',
+      'Settings › AI &amp; privacy',
+      // §8 / §15: the server keeps the answer per day, 7 days.
+      'The one exception is the daily pick answer',
+      'the server stores one daily pick answer per person per day',
+      'Each answer is deleted after 7 days, and all of them are deleted when you delete your account.',
+      'daily pick answers, XP',
+      'current version: v3',
+      'tự động gửi <strong>tối đa 1 yêu cầu miễn phí</strong> khi bạn mở Trang chủ',
+      'mục tiêu hôm nay trong kế hoạch',
+      'Yêu cầu không chứa video hay ảnh.',
+      '<code>daily_pick</code>): 0 tín dụng',
+      '<code>week_plan</code>): 1 tín dụng',
+      'Cài đặt › AI &amp; Quyền riêng tư',
+      'Ngoại lệ duy nhất là câu trả lời gợi ý hằng ngày',
+      'Mỗi câu trả lời bị xoá sau 7 ngày, và tất cả bị xoá khi bạn xoá tài khoản.',
+      'câu trả lời gợi ý hằng ngày, XP',
+      'hiện tại: v3',
+    ]) {
+      expect(html, contains(f), reason: 'missing "$f"');
+    }
   });
 
   test('web delete-account page lets people request deletion without the app',

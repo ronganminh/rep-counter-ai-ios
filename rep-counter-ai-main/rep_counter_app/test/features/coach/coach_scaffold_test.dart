@@ -174,6 +174,108 @@ void main() {
     expect(tester.widget<Switch>(sw).value, isTrue);
   });
 
+  group('L-D68 consent v3 and the daily pick switch', () {
+    test('the consent key is v3; a v2 agreement no longer counts', () async {
+      expect(AiCoachV2.consentKey, 'ai_coach_consent_v3');
+      expect(AiCoachV2.staleConsentKeys, ['ai_coach_consent_v2']);
+      SharedPreferences.setMockInitialValues({'ai_coach_consent_v2': true});
+      expect(await const CoachConsentStore().given(), isFalse);
+      await const CoachConsentStore().give();
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool('ai_coach_consent_v3'), isTrue);
+      expect(prefs.containsKey('ai_coach_consent_v2'), isFalse);
+    });
+
+    test('withdrawing removes v3 and the stale v2 key', () async {
+      SharedPreferences.setMockInitialValues(
+          {'ai_coach_consent_v2': true, 'ai_coach_consent_v3': true});
+      await const CoachConsentStore().withdraw();
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.containsKey('ai_coach_consent_v3'), isFalse);
+      expect(prefs.containsKey('ai_coach_consent_v2'), isFalse);
+    });
+
+    testWidgets('a v2-only user sees the consent screen once more, which '
+        'names the automatic daily request', (tester) async {
+      SharedPreferences.setMockInitialValues({'ai_coach_consent_v2': true});
+      bool? result;
+      await tester.pumpWidget(_app(Builder(
+          builder: (context) => TextButton(
+              onPressed: () async => result = await CoachConsentPage.ensure(
+                  context,
+                  requireAccount: (_) async => true),
+              child: const Text('open')))));
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('coach-consent')), findsOneWidget);
+      expect(find.byKey(const Key('coach-consent-daily')), findsOneWidget);
+      expect(find.textContaining('at most 1 free request a day'),
+          findsOneWidget);
+      await tester.tap(find.byKey(const Key('coach-consent-on')));
+      await tester.pumpAndSettle();
+      expect(result, isTrue);
+      // Once agreed (v3), the screen is not shown again.
+      result = null;
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      expect(result, isTrue);
+      expect(find.byKey(const Key('coach-consent')), findsNothing);
+    });
+
+    test('daily pick preference: on by default, persists off and on',
+        () async {
+      expect(CoachDailyPickSetting.key, 'ai_daily_pick_enabled');
+      expect(await CoachDailyPickSetting.enabled(), isTrue);
+      await CoachDailyPickSetting.setEnabled(false);
+      expect(await CoachDailyPickSetting.enabled(), isFalse);
+      expect((await SharedPreferences.getInstance())
+          .getBool('ai_daily_pick_enabled'), isFalse);
+      await CoachDailyPickSetting.setEnabled(true);
+      expect(await CoachDailyPickSetting.enabled(), isTrue);
+    });
+
+    testWidgets('AI privacy: the daily pick switch persists, and needs the '
+        'coach on', (tester) async {
+      SharedPreferences.setMockInitialValues({AiCoachV2.consentKey: true});
+      await tester.pumpWidget(_app(
+          Scaffold(body: CoachPrivacyRows(requireAccount: (_) async => true))));
+      await tester.pumpAndSettle();
+      expect(find.text('Daily pick'), findsOneWidget);
+      final sw = find.byKey(const Key('settings-ai-daily-pick-switch'));
+      expect(tester.widget<Switch>(sw).value, isTrue);
+      await tester.tap(sw);
+      await tester.pumpAndSettle();
+      expect(tester.widget<Switch>(sw).value, isFalse);
+      expect(await CoachDailyPickSetting.enabled(), isFalse);
+      // A new screen reads the saved value.
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(_app(
+          Scaffold(body: CoachPrivacyRows(requireAccount: (_) async => true))));
+      await tester.pumpAndSettle();
+      expect(tester.widget<Switch>(sw).value, isFalse);
+      await tester.tap(sw);
+      await tester.pumpAndSettle();
+      expect(await CoachDailyPickSetting.enabled(), isTrue);
+      // AI Coach off: the daily pick shows off and cannot be changed; the
+      // saved choice is kept for when the coach is turned on again.
+      await tester.tap(find.byKey(const Key('settings-ai-coach-switch')));
+      await tester.pumpAndSettle();
+      expect(tester.widget<Switch>(sw).value, isFalse);
+      expect(tester.widget<Switch>(sw).onChanged, isNull);
+      expect(await CoachDailyPickSetting.enabled(), isTrue);
+    });
+
+    testWidgets('AI privacy rows in Vietnamese', (tester) async {
+      SharedPreferences.setMockInitialValues({AiCoachV2.consentKey: true});
+      await tester.pumpWidget(_app(
+          Scaffold(body: CoachPrivacyRows(requireAccount: (_) async => true)),
+          locale: const Locale('vi')));
+      await tester.pumpAndSettle();
+      expect(find.text('Gợi ý hằng ngày'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
   testWidgets('busy ring holds still under Reduce Motion', (tester) async {
     for (final still in [false, true]) {
       await tester.pumpWidget(MediaQuery(

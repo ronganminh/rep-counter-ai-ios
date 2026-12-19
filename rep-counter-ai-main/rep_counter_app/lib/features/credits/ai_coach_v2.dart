@@ -18,9 +18,15 @@ class AiCoachV2 {
   /// Chat keeps the last 15 turns (user + assistant), the server's v2 limit.
   static const chatTurns = 15;
 
-  /// v2 sends more than v1 (4-week history, plan, chat memory), so the
-  /// coach consent is asked again (08 §4).
-  static const consentKey = 'ai_coach_consent_v2';
+  /// v2 sent more than v1 (4-week history, plan, chat memory), so the
+  /// coach consent was asked again (08 §4). v3 (L-D68) adds the automatic
+  /// daily pick (at most one free request a day when Home opens), so a v2
+  /// agreement no longer counts and the consent screen shows once more.
+  static const consentKey = 'ai_coach_consent_v3';
+
+  /// Earlier AI Coach consent keys. They never count as consent; they are
+  /// removed when consent is given or withdrawn.
+  static const staleConsentKeys = ['ai_coach_consent_v2'];
 }
 
 enum TargetChange { increase, maintain, decrease }
