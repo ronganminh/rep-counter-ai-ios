@@ -15,22 +15,26 @@ import 'package:rep_counter_app/placement.dart';
 const _view = Size(1080, 1920);
 
 /// Người đứng cuốn tạ, toạ độ chuẩn hoá (x theo bề rộng, y theo chiều cao).
-/// [cx] = điểm giữa hai vai, [sw] = bề rộng vai theo cạnh ngắn.
+/// [cx] = điểm giữa hai vai, [sw] = bề rộng vai theo cạnh ngắn. Chiều dọc
+/// co giãn theo [sw] như người thật quay trực diện (thân ≈ vai / 0,6), để
+/// số đo cỡ người của cuốn tạ (max(vai, 0,6 thân)) bằng đúng [sw].
 Map<PoseLandmarkType, Offset> _standing(
     {double cx = 0.5, double sw = 0.30, double wristOut = 0.0}) {
   final h = sw / 2;
+  final k = sw / 0.30;
+  double y(double at) => 0.22 + (at - 0.22) * k;
   return {
     PoseLandmarkType.leftShoulder: Offset(cx + h, 0.22),
     PoseLandmarkType.rightShoulder: Offset(cx - h, 0.22),
-    PoseLandmarkType.leftElbow: Offset(cx + h * 1.15, 0.36),
-    PoseLandmarkType.rightElbow: Offset(cx - h * 1.15, 0.36),
+    PoseLandmarkType.leftElbow: Offset(cx + h * 1.15, y(0.36)),
+    PoseLandmarkType.rightElbow: Offset(cx - h * 1.15, y(0.36)),
     // Tạ ở hông: cổ tay ra sát (hoặc quá) mép ảnh.
-    PoseLandmarkType.leftWrist: Offset(cx + h * 1.4 + wristOut, 0.48),
-    PoseLandmarkType.rightWrist: Offset(cx - h * 1.4 - wristOut, 0.48),
-    PoseLandmarkType.leftHip: Offset(cx + h * 0.6, 0.50),
-    PoseLandmarkType.rightHip: Offset(cx - h * 0.6, 0.50),
-    PoseLandmarkType.leftKnee: Offset(cx + h * 0.6, 0.74),
-    PoseLandmarkType.rightKnee: Offset(cx - h * 0.6, 0.74),
+    PoseLandmarkType.leftWrist: Offset(cx + h * 1.4 + wristOut, y(0.48)),
+    PoseLandmarkType.rightWrist: Offset(cx - h * 1.4 - wristOut, y(0.48)),
+    PoseLandmarkType.leftHip: Offset(cx + h * 0.6, y(0.50)),
+    PoseLandmarkType.rightHip: Offset(cx - h * 0.6, y(0.50)),
+    PoseLandmarkType.leftKnee: Offset(cx + h * 0.6, y(0.74)),
+    PoseLandmarkType.rightKnee: Offset(cx - h * 0.6, y(0.74)),
   };
 }
 
@@ -156,8 +160,17 @@ void main() {
           _gate(_lm(_standing(), hidden: {PoseLandmarkType.leftHip})), isFalse);
     });
 
-    test('thiếu khuỷu: đóng', () {
+    test('thiếu một khuỷu (tay xa khuất khi quay nghiêng): mở', () {
       expect(_gate(_lm(_standing(), hidden: {PoseLandmarkType.rightElbow})),
+          isTrue);
+    });
+
+    test('thiếu cả hai khuỷu: đóng', () {
+      expect(
+          _gate(_lm(_standing(), hidden: {
+            PoseLandmarkType.leftElbow,
+            PoseLandmarkType.rightElbow,
+          })),
           isFalse);
     });
 

@@ -68,8 +68,10 @@ void main() {
   });
 
   group('cuốn tạ', () {
-    test('chỉ cuốn tạ đặt smoothDuration 350 ms', () {
-      expect(dumbbellCurl.smoothDuration, const Duration(milliseconds: 350));
+    // L-D62: 150 ms trên pose ML Kit (1 mẫu ở 5 fps, 2–3 khung ở 15 fps).
+    // 350 ms san đỉnh ngắn của ML Kit và sót rep cuối set 4.
+    test('chỉ cuốn tạ đặt smoothDuration 150 ms', () {
+      expect(dumbbellCurl.smoothDuration, const Duration(milliseconds: 150));
       expect(dumbbellCurl.smoothWindow, 5);
       for (final p in [pushUp, pullUp, overheadExtension]) {
         expect(p.smoothDuration, isNull, reason: p.id);

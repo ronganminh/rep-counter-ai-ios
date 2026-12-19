@@ -60,6 +60,8 @@ done
 
 xcrun simctl io "$udid" screenshot "$ART/ios-video-result.png" || true
 if [[ -s "$result_file" ]]; then cp "$result_file" "$ART/ci-video-result.txt"; fi
+# Raw ML Kit pose per frame (camera_page._logCiPose), for offline tuning.
+if [[ -s "$data_dir/tmp/ci-video-poses.jsonl" ]]; then cp "$data_dir/tmp/ci-video-poses.jsonl" "$ART/"; fi
 echo "=================== iOS CLIP REPLAY RESULT ==================="
 cat "$ART/ci-video-result.txt" 2>/dev/null || echo "(no result file)"
 echo "=============================================================="

@@ -80,6 +80,8 @@ done
 kill "$logcat_pid" 2>/dev/null || true
 adb exec-out screencap -p > "$ART/android-video-result.png" 2>/dev/null || true
 adb shell "run-as $PKG sh -c 'cat \"$tmp_dir/$RESULT\"'" > "$ART/ci-video-result.txt" 2>/dev/null || true
+# Raw ML Kit pose per frame (camera_page._logCiPose), for offline tuning.
+adb shell "run-as $PKG sh -c 'cat \"$tmp_dir/ci-video-poses.jsonl\"'" > "$ART/ci-video-poses.jsonl" 2>/dev/null || true
 grep -F 'CI_VIDEO_STATUS' "$ART/android-logcat.txt" > "$ART/ci-video-timeline.txt" 2>/dev/null || true
 echo "Captured $(wc -l < "$ART/ci-video-timeline.txt" 2>/dev/null || echo 0) CI_VIDEO_STATUS timeline samples."
 

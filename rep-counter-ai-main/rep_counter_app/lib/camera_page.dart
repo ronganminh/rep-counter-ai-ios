@@ -2,7 +2,8 @@
 library;
 
 import 'dart:async';
-import 'dart:io' show Directory, File, Platform;
+import 'dart:convert' show jsonEncode;
+import 'dart:io' show Directory, File, FileMode, IOSink, Platform;
 import 'dart:math' as math;
 
 import 'package:camera/camera.dart';
@@ -685,6 +686,7 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
     final durationMs = controller.value.duration.inMilliseconds;
     final rawSize = controller.value.size;
     var processed = 0;
+    final poseLog = _openCiPoseLog();
 
     for (var atMs = 0; atMs <= durationMs; atMs += stepMs) {
       if (!mounted || !identical(_ciVideo, controller)) return;
@@ -719,7 +721,11 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
         if (poses.isNotEmpty) pose = poses.first;
       }
 
-      if (!mounted || !identical(_ciVideo, controller)) return;
+      if (!mounted || !identical(_ciVideo, controller)) {
+        await poseLog?.close();
+        return;
+      }
+      _logCiPose(poseLog, atMs, pose, poseImageSize);
       _consumePose(
         pose,
         rawImageSize: poseImageSize,
@@ -736,6 +742,8 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
       }
     }
 
+    await poseLog?.flush();
+    await poseLog?.close();
     await controller.seekTo(controller.value.duration);
     final reps = _ui.reps;
     await _writeCiStatus(
@@ -761,6 +769,62 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
     await _writeCiStatus(
       '[CI_VIDEO_RESULT] mode=production_workout frames=$processed hud_reps=$reps saved_reps=$savedReps result_reps=$savedReps duration_ms=$durationMs',
     );
+  }
+
+  /// CI video mode only: the raw ML Kit pose of every replay frame, one JSON
+  /// line per frame (`{"t":ms,"w":px,"h":px,"p":[[x,y,likelihood],...]}` in
+  /// [_ciPoseLandmarks] order, `"p":null` without a pose), so a profile can be
+  /// tuned offline on the iOS/Android detector's own landmarks
+  /// (tool/ci_poses_to_fixture.py). Written before `_consumePose` and never
+  /// read back: counting is unchanged.
+  static const _ciPoseLandmarks = [
+    PoseLandmarkType.nose,
+    PoseLandmarkType.leftShoulder,
+    PoseLandmarkType.rightShoulder,
+    PoseLandmarkType.leftElbow,
+    PoseLandmarkType.rightElbow,
+    PoseLandmarkType.leftWrist,
+    PoseLandmarkType.rightWrist,
+    PoseLandmarkType.leftHip,
+    PoseLandmarkType.rightHip,
+    PoseLandmarkType.leftKnee,
+    PoseLandmarkType.rightKnee,
+    PoseLandmarkType.leftAnkle,
+    PoseLandmarkType.rightAnkle,
+  ];
+
+  IOSink? _openCiPoseLog() {
+    try {
+      return File('${Directory.systemTemp.path}/ci-video-poses.jsonl')
+          .openWrite(mode: FileMode.writeOnly);
+    } catch (error) {
+      debugPrint('[CI_VIDEO_ERROR] pose_log_open_failed error=$error');
+      return null;
+    }
+  }
+
+  void _logCiPose(IOSink? sink, int atMs, Pose? pose, Size size) {
+    if (sink == null) return;
+    String r(double v) => v.toStringAsFixed(1);
+    final points = pose == null
+        ? null
+        : [
+            for (final t in _ciPoseLandmarks)
+              if (pose.landmarks[t] case final l?)
+                [
+                  double.parse(r(l.x)),
+                  double.parse(r(l.y)),
+                  double.parse(l.likelihood.toStringAsFixed(3)),
+                ]
+              else
+                [0.0, 0.0, 0.0],
+          ];
+    sink.writeln(jsonEncode({
+      't': atMs,
+      'w': size.width.round(),
+      'h': size.height.round(),
+      'p': points,
+    }));
   }
 
   /// See [_ciGuideOutside]. Uses the landmarks `_consumePose` just mapped to
