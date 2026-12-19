@@ -8,6 +8,7 @@ import 'package:rep_counter_app/core/i18n/locale_controller.dart';
 import 'package:rep_counter_app/features/coach/coach_apply.dart';
 import 'package:rep_counter_app/features/coach/coach_pick.dart';
 import 'package:rep_counter_app/features/coach/coach_trend.dart';
+import 'package:rep_counter_app/features/coach/coach_v2.dart';
 import 'package:rep_counter_app/features/coach/presentation/coach_review_entry.dart';
 import 'package:rep_counter_app/features/coach/presentation/coach_review_page.dart';
 import 'package:rep_counter_app/features/coach/presentation/coach_today_card.dart';
@@ -373,6 +374,17 @@ void main() {
     await settle(tester);
     expect(api.calls.single.kind, CreditedRequest.dailyPick);
     expect(find.byKey(const Key('coach-pick-reason')), findsOneWidget);
+  });
+
+  testWidgets('daily pick switched off (L-D68): phone pick, nothing sent',
+      (tester) async {
+    await tester.runAsync(() => CoachDailyPickSetting.setEnabled(false));
+    await tester.pumpWidget(app(card()));
+    await settle(tester);
+    expect(find.byKey(const Key('coach-pick')), findsOneWidget);
+    expect(find.byKey(const Key('coach-pick-reason')), findsNothing);
+    expect(find.text('3 × 6'), findsOneWidget, reason: 'the plan as it is');
+    expect(api.calls, isEmpty, reason: 'switched off: no request');
   });
 
   testWidgets('daily pick: no network mid-request is tried again later',

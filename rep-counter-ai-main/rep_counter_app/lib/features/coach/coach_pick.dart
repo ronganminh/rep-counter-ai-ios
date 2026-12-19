@@ -176,9 +176,11 @@ class CoachPickController extends ChangeNotifier {
     CoachPickStore? store,
     CoachConsentStore consent = const CoachConsentStore(),
     String Function()? newId,
+    Future<bool> Function() dailyPickEnabled = CoachDailyPickSetting.enabled,
   })  : _store = store ?? CoachPickStore(),
         _consent = consent,
-        _newId = newId;
+        _newId = newId,
+        _dailyPickEnabled = dailyPickEnabled;
 
   final CreditsController credits;
   final PlanRepository plans;
@@ -186,6 +188,10 @@ class CoachPickController extends ChangeNotifier {
   final CoachPickStore _store;
   final CoachConsentStore _consent;
   final String Function()? _newId;
+
+  /// Settings › AI & privacy › Daily pick (L-D68). Off: the automatic
+  /// request is never sent; the phone's pick still shows.
+  final Future<bool> Function() _dailyPickEnabled;
 
   CoachPickPhase phase = CoachPickPhase.loading;
   CoachPick? pick;
@@ -293,6 +299,7 @@ class CoachPickController extends ChangeNotifier {
   Future<void> _askDaily(CoachPick p, PlanView v, String? locale) async {
     if (asking || locale == null) return;
     if (credits.offline) return;
+    if (!await _dailyPickEnabled()) return;
     asking = true;
     _notify();
     final conversation = CoachConversation(credits, v2: true, newId: _newId);

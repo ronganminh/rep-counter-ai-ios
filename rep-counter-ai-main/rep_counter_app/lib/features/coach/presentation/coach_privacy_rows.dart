@@ -12,8 +12,10 @@ import 'coach_consent_page.dart';
 
 /// Settings › AI privacy rows for AI Coach (AC-05a, the part shipped now):
 /// the AI Coach switch (consent; turning it off withdraws it, as the
-/// consent screen promises) and Body check-in shown OFF and not tappable,
-/// "later release" (D-37). The body check-in flow itself is not built.
+/// consent screen promises), the Daily pick switch (L-D68: stops the
+/// automatic free `daily_pick` request on Home; usable while AI Coach is on)
+/// and Body check-in shown OFF and not tappable, "later release" (D-37). The
+/// body check-in flow itself is not built.
 class CoachPrivacyRows extends StatefulWidget {
   const CoachPrivacyRows(
       {super.key, this.store = const CoachConsentStore(), this.requireAccount});
@@ -26,6 +28,7 @@ class CoachPrivacyRows extends StatefulWidget {
 
 class _CoachPrivacyRowsState extends State<CoachPrivacyRows> {
   bool? _on;
+  bool _daily = true;
 
   @override
   void initState() {
@@ -35,7 +38,18 @@ class _CoachPrivacyRowsState extends State<CoachPrivacyRows> {
 
   Future<void> _read() async {
     final on = await widget.store.given();
-    if (mounted) setState(() => _on = on);
+    final daily = await CoachDailyPickSetting.enabled();
+    if (mounted) {
+      setState(() {
+        _on = on;
+        _daily = daily;
+      });
+    }
+  }
+
+  Future<void> _setDaily(bool on) async {
+    await CoachDailyPickSetting.setEnabled(on);
+    await _read();
   }
 
   Future<void> _set(bool on) async {
@@ -63,6 +77,16 @@ class _CoachPrivacyRowsState extends State<CoachPrivacyRows> {
               key: const Key('settings-ai-coach-switch'),
               value: _on ?? false,
               onChanged: _on == null ? null : _set),
+        ),
+        SettingsRow(
+          key: const Key('settings-ai-daily-pick'),
+          icon: LucideIcons.calendarCheck,
+          title: l.coachDailyPickRow,
+          subtitle: l.coachDailyPickSub,
+          trailing: Switch(
+              key: const Key('settings-ai-daily-pick-switch'),
+              value: _on == true && _daily,
+              onChanged: _on == true ? _setDaily : null),
         ),
         // Not shown or promised in 2.0 (ENABLE_BODY_PHOTO, default off).
         if (FeatureFlags.enableBodyPhoto) ...[

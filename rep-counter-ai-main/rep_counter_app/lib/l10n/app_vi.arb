@@ -4618,5 +4618,8 @@
   "coachReviewFbKeep": "Giữ {sets} × {target} cho tới khi set nào cũng đạt.",
   "coachReviewFbRepeat": "Buổi sau lặp lại {sets} × {reps} để có số so sánh.",
   "coachReviewFbAllSets": "Bạn đã hoàn thành cả {sets} set.",
+  "ptConsentDaily": "Khi đã bật AI Coach, mỗi ngày ứng dụng tự động gửi tối đa 1 yêu cầu miễn phí (0 lượt AI) khi bạn mở Trang chủ: mục tiêu hôm nay và số liệu tóm tắt 4 tuần gần nhất, để gợi ý bài tập hôm nay. Không gửi video hay ảnh. Bạn có thể tắt gợi ý hằng ngày trong Cài đặt › AI & Quyền riêng tư.",
+  "coachDailyPickRow": "Gợi ý hằng ngày",
+  "coachDailyPickSub": "Tối đa 1 yêu cầu miễn phí mỗi ngày khi mở Trang chủ",
   "coachWeekMoveTo": "Dời sang {day}"
 }
