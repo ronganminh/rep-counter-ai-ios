@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/text/latin_nfc.dart';
 import '../plan/application/plan_repository.dart';
 import '../plan/domain/overload_advisor.dart';
 import '../plan/domain/workout_plan.dart';
@@ -114,9 +115,15 @@ sealed class CoachAnswer {
         final fixes = strs(data['fixes']);
         // BR-05 (review v3): three sentences and a next action; older
         // answers have only `summary` and `fixes`.
-        final compare = str(data['compare']);
-        final good = str(data['good']);
-        final next = str(data['next']);
+        // NFC: the model may send Vietnamese decomposed (QA #144).
+        String? text(Object? v) {
+          final t = str(v);
+          return t == null ? null : LatinNfc.compose(t);
+        }
+
+        final compare = text(data['compare']);
+        final good = text(data['good']);
+        final next = text(data['next']);
         final three = compare != null && good != null && next != null;
         if (!three && (summary == null || fixes.isEmpty)) return null;
         final action = data['next_action'];

@@ -202,16 +202,18 @@ class CoachConversation extends ChangeNotifier {
   }
 
   /// A credited analysis with [context] (aggregate workout numbers only).
+  /// [requestId] repeats an earlier request: the BR-05 review Retry, which
+  /// the server does not charge twice.
   Future<void> analyze(
           CreditedRequest kind, String label, Map<String, Object?> context,
-          {required String locale}) =>
+          {required String locale, String? requestId}) =>
       busy
           ? Future.value()
           : _start(
               CoachTurn(
                   kind: kind,
                   text: label,
-                  requestId: _newId(),
+                  requestId: requestId ?? _newId(),
                   context: context),
               locale);
 
