@@ -1,0 +1,13 @@
+{
+ "ENABLE_ACCOUNTS": "true",
+ "ENABLE_CLOUD_SYNC": "true",
+ "ENABLE_AI_CREDITS": "true",
+ "ENABLE_XP": "true",
+ "ENABLE_SOCIAL": "true",
+ "ENABLE_INBOX": "true",
+ "ENABLE_AI_COACH_V2": "true",
+ "ENABLE_BILLING": "false",
+ "ENABLE_PUSH": "false",
+ "ENABLE_CURL_CAMERA": "true",
+ "APPLE_SIGN_IN_ENABLED": "true"
+}

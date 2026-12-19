@@ -267,10 +267,12 @@ void main() {
       expect(find.byType(ExerciseDetailPage), findsOneWidget);
       await tester.tap(find.byKey(const Key('exercise-start')));
       await tester.pumpAndSettle();
-      expect(find.byType(GoalSetupContent), findsOneWidget);
+      // StartWorkoutContent: goal setup, or (no workout yet, ON-01 B) the
+      // first workout's single Start.
+      expect(find.byType(StartWorkoutContent), findsOneWidget);
       expect(
           tester
-              .widget<GoalSetupContent>(find.byType(GoalSetupContent))
+              .widget<StartWorkoutContent>(find.byType(StartWorkoutContent))
               .profile
               .id,
           profile.id);

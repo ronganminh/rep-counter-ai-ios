@@ -27,6 +27,8 @@ import 'features/social/supabase_social_api.dart';
 import 'features/sync/sync_controller.dart';
 import 'features/sync/sync_scope.dart';
 import 'camera_page.dart';
+import 'features/workout/domain/workout_mode.dart';
+import 'features/workout/presentation/goal_setup_page.dart';
 import 'exercise.dart';
 
 const _ciVideoAsset = String.fromEnvironment('REPCOACH_CI_VIDEO_ASSET');
@@ -57,6 +59,7 @@ class RepCounterApp extends StatefulWidget {
 
 class _RepCounterAppState extends State<RepCounterApp> {
   bool? _onboarded;
+  final _navigator = GlobalKey<NavigatorState>();
   // English until the saved choice loads, so a fresh install never flashes
   // Vietnamese (decision log L-D15).
   final _locale = LocaleController(AppLanguage.en);
@@ -121,6 +124,19 @@ class _RepCounterAppState extends State<RepCounterApp> {
     }
   }
 
+  /// ON-01 B: "Start my first push-up" on the last onboarding page. Home
+  /// goes underneath (Back from the workout lands there) and the push-up
+  /// camera opens straight away for a free workout: no Train sheet, no goal
+  /// screen, nothing else before the first rep.
+  void _startFirstPushUp() {
+    setState(() => _onboarded = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _navigator.currentState?.push(MaterialPageRoute<void>(
+          builder: (_) =>
+              freeWorkoutPage(pushUp, const WorkoutStartConfig.free())));
+    });
+  }
+
   @override
   void dispose() {
     _locale.dispose();
@@ -164,6 +180,7 @@ class _RepCounterAppState extends State<RepCounterApp> {
             theme: RepCoachTheme.light(),
             darkTheme: RepCoachTheme.dark(),
             themeMode: ThemeMode.dark,
+            navigatorKey: _navigator,
             navigatorObservers: [appRouteObserver],
             home: _ciVideoAsset.isNotEmpty
                 ? CameraPage(
@@ -182,7 +199,8 @@ class _RepCounterAppState extends State<RepCounterApp> {
                             child: _withSync(const AuthRecoveryListener(
                                 child: AppShell()))))
                     : OnboardingPage(
-                        onDone: () => setState(() => _onboarded = true)),
+                        onDone: () => setState(() => _onboarded = true),
+                        onStartFirstPushUp: _startFirstPushUp),
           ),
         ),
       );

@@ -168,7 +168,14 @@ void main() {
         ]),
         isTrue,
         reason: "PL-2b: today's plan first in the Train sheet");
-    expect(find.byKey(const Key('mode-free')), findsOneWidget,
+    // The free workout below: goal setup, or (no workout yet, ON-01 B) the
+    // first workout's single Start.
+    expect(
+        await anyAppears(tester, [
+          find.byKey(const Key('mode-free')),
+          find.byKey(const Key('first-workout-start')),
+        ]),
+        isTrue,
         reason: 'free workout still offered below');
     await closeApp(tester);
   });

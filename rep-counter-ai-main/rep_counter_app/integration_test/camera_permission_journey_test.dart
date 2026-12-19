@@ -31,12 +31,13 @@ void main() {
   Finder tab(String label) =>
       find.descendant(of: find.byType(AppTabBar), matching: find.text(label));
 
-  /// Home › Train (centre action) › sheet › Start free workout.
+  /// Home › Train (centre action) › sheet › Start. No workout yet, so the
+  /// sheet has no goal screen (ON-01 B): one Start button, free mode.
   Future<void> startFreeWorkout(WidgetTester tester) async {
     await tapKey(tester, 'tab-train');
-    expect(find.byKey(const Key('mode-free')), findsOneWidget,
-        reason: 'Train sheet with the goal setup');
-    await tapKey(tester, 'mode-free');
+    expect(find.byKey(const Key('first-workout-start')), findsOneWidget,
+        reason: 'ON-01 B: the first workout starts without a goal');
+    expect(find.byKey(const Key('mode-free')), findsNothing);
     await tapKey(tester, 'start-free-workout');
     expect(find.byType(CameraPage), findsOneWidget);
     expect(find.byType(AppTabBar), findsNothing,
@@ -181,7 +182,6 @@ void main() {
     fakes.cameraStatus = permissionDenied;
     await pumpApp(tester, prefs: {'onboarding_v1': true, 'app_language': 'vi'});
     await tapKey(tester, 'tab-train');
-    await tapKey(tester, 'mode-free');
     await tapKey(tester, 'start-free-workout');
     expect(find.text(vi.cameraPermissionTitle), findsOneWidget);
     expect(find.widgetWithText(FilledButton, 'Tiếp tục'), findsOneWidget);
@@ -193,7 +193,6 @@ void main() {
     fakes.cameraStatus = permissionPermanentlyDenied;
     await pumpApp(tester, prefs: {'onboarding_v1': true, 'app_language': 'vi'});
     await tapKey(tester, 'tab-train');
-    await tapKey(tester, 'mode-free');
     await tapKey(tester, 'start-free-workout');
     expect(visibleTexts(tester).toList(),
         [vi.cameraOffMessage, vi.cameraBack, vi.openSettings]);
