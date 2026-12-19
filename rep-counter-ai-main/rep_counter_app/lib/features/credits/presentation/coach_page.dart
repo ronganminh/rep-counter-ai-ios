@@ -502,8 +502,12 @@ class _AnswerCard extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         switch (a) {
           CoachWorkoutReview(:final summary) ||
-          CoachPlanSuggestion(:final summary) =>
+          CoachPlanSuggestion(:final summary) ||
+          CoachWeekPlan(:final summary) =>
             SelectableText(summary, style: AppTypography.body14),
+          // BR-05 PR C kinds are asked from Home and My plan, not here.
+          CoachDailyPick(:final reason) =>
+            SelectableText(reason, style: AppTypography.body14),
         },
         if (a is CoachWorkoutReview) ...[
           const SizedBox(height: 10),

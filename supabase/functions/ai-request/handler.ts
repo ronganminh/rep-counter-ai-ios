@@ -21,6 +21,15 @@
 // docs/product/06_COACH_REVIEW_STANDARD.md), checked by review.ts before
 // delivery; one repair call on failure, then refund and 422 invalid_answer.
 //
+// BR-05 PR C (L-D67): the price of a request comes from KIND_COST (DN-3 =
+// B: daily_pick 0, every other kind 1) and goes to ai_credit_consume.
+// daily_pick is asked at most once per user per UTC day: the first request
+// claims the day (ai_daily_pick_claim), the checked answer is kept for that
+// day, and a later request gets it back with "cached": true, without a
+// provider call or a charge. It counts toward the monthly total limit
+// only. week_plan answers per day of context.week (pick_week.ts). Both are
+// checked before delivery; a failing answer is refunded and answered 422.
+//
 // Pure request handling with injected dependencies (handler_test.ts);
 // index.ts wires Supabase and the providers (providers.ts). Shapes:
 // supabase/contracts/credits.json.
@@ -35,6 +44,15 @@ import {
   validTarget,
   type WorkoutReview,
 } from "./schema.ts";
+import {
+  checkDailyPick,
+  checkWeekPlan,
+  type DailyPick,
+  type PickWeekRule,
+  todayTargets,
+  weekDays,
+  type WeekPlan,
+} from "./pick_week.ts";
 import {
   namesDroppedTarget,
   type ReviewRule,
@@ -53,9 +71,39 @@ export const KINDS_V2 = [
   "plan_suggestion",
   "progress_review",
   "reminder_batch",
+  "daily_pick",
+  "week_plan",
 ] as const;
 export type Kind = typeof KINDS[number] | typeof KINDS_V2[number];
 export type Locale = "en" | "vi";
+
+/**
+ * Credits per request kind (DN-3 = B, every kind at most 1). The function
+ * passes the price to ai_credit_consume.
+ */
+export const KIND_COST: Record<Kind, 0 | 1> = {
+  coach_chat: 1,
+  advanced_analysis: 1,
+  progress_review: 1,
+  workout_review: 1,
+  plan_suggestion: 1,
+  reminder_batch: 1,
+  daily_pick: 0,
+  week_plan: 1,
+};
+
+/** ai_daily_pick_claim: claimed (call the provider), cached or used. */
+export type DailyPickClaim =
+  | { status: "claimed"; balance: number }
+  | { status: "cached"; answer: Record<string, unknown>; balance: number }
+  | { status: "used"; balance: number };
+
+export interface DailyPickStore {
+  claim(userId: string, requestId: string): Promise<DailyPickClaim>;
+  save(userId: string, requestId: string, answer: DailyPick): Promise<void>;
+  /** Gives the day back when nothing reached the provider. */
+  release(userId: string, requestId: string): Promise<void>;
+}
 
 export interface ChatMessage {
   role: "user" | "assistant";
@@ -107,6 +155,8 @@ export interface AiRequestDeps {
     userId: string,
     requestId: string,
     kind: Kind,
+    /** KIND_COST[kind]: 0 or 1. */
+    amount: number,
   ): Promise<
     CreditState & { status: "charged" | "duplicate" | "insufficient" }
   >;
@@ -119,6 +169,8 @@ export interface AiRequestDeps {
   /** Usage for the limits; required when any limit is set. */
   usage?(userId: string): Promise<UsageCounts>;
   limits?: UsageLimits;
+  /** BR-05 PR C: today's daily pick per user (ai_daily_pick). */
+  dailyPick?: DailyPickStore;
   /** v2: the user's synced workouts of the last weeks (numbers only). */
   loadHistory?(userId: string): Promise<HistoryRow[]>;
   now?(): Date;
@@ -240,6 +292,12 @@ export function parseBody(text: string): Parsed | null {
   ) {
     // NT-2 layer 2: the upcoming sessions to word.
     return null;
+  } else if (kind === "daily_pick" && todayTargets(context).length === 0) {
+    // BR-05 PR C: today's planned session to pick from.
+    return null;
+  } else if (kind === "week_plan" && weekDays(context).length === 0) {
+    // BR-05 PR C: the days of the week to plan.
+    return null;
   }
 
   return {
@@ -289,13 +347,71 @@ export async function handleAiRequest(
   const parsed = parseBody(await req.text());
   if (!parsed) return json(400, { error: "invalid_body" });
 
-  // Refuse before charging when the provider cannot be reached at all.
-  if (!deps.providerConfigured) return json(503, { error: "not_configured" });
-
   const fields = { kind: parsed.kind, version: parsed.version };
+  const price = KIND_COST[parsed.kind];
+
+  // BR-05 PR C: today's daily pick is asked once; later requests get the
+  // kept answer back without a provider call or a charge.
+  const pick = parsed.kind === "daily_pick" ? deps.dailyPick : undefined;
+  if (parsed.kind === "daily_pick") {
+    if (!pick) return json(503, { error: "not_configured" });
+    let claim: DailyPickClaim;
+    try {
+      claim = await pick.claim(userId, parsed.requestId);
+    } catch {
+      log("ai_request", { ...fields, outcome: "ledger_error" });
+      return json(500, { error: "internal" });
+    }
+    if (claim.status === "cached") {
+      const cached = checkDailyPick(
+        claim.answer,
+        parsed.context,
+        parsed.locale,
+      ).pick;
+      // The kept answer is shown again even if today's plan changed since;
+      // the app lays it onto the session it has (D-35).
+      const data = cached ?? claim.answer;
+      log("ai_request", { ...fields, outcome: "cached" });
+      return json(200, {
+        request_id: parsed.requestId,
+        text: typeof data["reason"] === "string" ? data["reason"] : "",
+        balance: claim.balance,
+        data,
+        cached: true,
+      });
+    }
+    if (claim.status === "used") {
+      log("ai_request", {
+        ...fields,
+        outcome: "limit_reached",
+        scope: "daily_pick",
+      });
+      return json(429, { error: "limit_reached", scope: "daily_pick" });
+    }
+  }
+  /** Gives today's pick back when the request stops before the provider. */
+  const early = async (res: Response) => {
+    if (pick) {
+      try {
+        await pick.release(userId!, parsed.requestId);
+      } catch {
+        log("ai_request", { ...fields, outcome: "release_failed" });
+      }
+    }
+    return res;
+  };
+
+  // Refuse before charging when the provider cannot be reached at all.
+  if (!deps.providerConfigured) {
+    return await early(json(503, { error: "not_configured" }));
+  }
 
   // Per-user daily and monthly total limits, before anything is charged.
-  const limits = deps.limits ?? { perUserDaily: 0, monthlyTotal: 0 };
+  const configured = deps.limits ?? { perUserDaily: 0, monthlyTotal: 0 };
+  // The free daily pick counts toward the monthly total only.
+  const limits = parsed.kind === "daily_pick"
+    ? { ...configured, perUserDaily: 0 }
+    : configured;
   if (limits.perUserDaily > 0 || limits.monthlyTotal > 0) {
     let scope: ReturnType<typeof limitReached>;
     try {
@@ -303,11 +419,11 @@ export async function handleAiRequest(
       scope = limitReached(await deps.usage(userId), limits);
     } catch {
       log("ai_request", { ...fields, outcome: "usage_error" });
-      return json(500, { error: "internal" });
+      return await early(json(500, { error: "internal" }));
     }
     if (scope) {
       log("ai_request", { ...fields, outcome: "limit_reached", scope });
-      return json(429, { error: "limit_reached", scope });
+      return await early(json(429, { error: "limit_reached", scope }));
     }
   }
 
@@ -316,7 +432,7 @@ export async function handleAiRequest(
   let chargeId = parsed.requestId;
   let charge: CreditState & { status: string };
   try {
-    charge = await deps.consume(userId, parsed.requestId, parsed.kind);
+    charge = await deps.consume(userId, parsed.requestId, parsed.kind, price);
     // BR-05 Retry (QA #144): the app sends the SAME request id again when it
     // could not show the review it was charged for. The first charge is
     // given back (a no-op when it was already refunded) and the retry is
@@ -328,24 +444,26 @@ export async function handleAiRequest(
     ) {
       await deps.refund(userId, parsed.requestId);
       chargeId = retryId(parsed.requestId);
-      charge = await deps.consume(userId, chargeId, parsed.kind);
+      charge = await deps.consume(userId, chargeId, parsed.kind, price);
       log("ai_request", { ...fields, outcome: "review_retry" });
     }
   } catch {
     log("ai_request", { ...fields, outcome: "ledger_error" });
-    return json(500, { error: "internal" });
+    return await early(json(500, { error: "internal" }));
   }
   if (charge.status === "duplicate") {
     log("ai_request", { ...fields, outcome: "duplicate" });
-    return json(409, { error: "duplicate_request", balance: charge.balance });
+    return await early(
+      json(409, { error: "duplicate_request", balance: charge.balance }),
+    );
   }
   if (charge.status === "insufficient") {
     log("ai_request", { ...fields, outcome: "insufficient" });
-    return json(402, {
+    return await early(json(402, {
       error: "insufficient_credits",
       balance: charge.balance,
       weekly_allowance: charge.weekly_allowance,
-    });
+    }));
   }
 
   // v2: the coach's context = the app's numbers + the synced history summary
@@ -394,6 +512,59 @@ export async function handleAiRequest(
     answer = await ask();
   } catch {
     return await refundAndFail();
+  }
+
+  // BR-05 PR C: the pick and the week are checked against the app's numbers
+  // (pick_week.ts). No repair call: a failing answer is refunded (nothing
+  // for the free pick) and the app keeps what it has on the phone.
+  if (parsed.kind === "daily_pick" || parsed.kind === "week_plan") {
+    const raw = parseJsonText(answer.raw);
+    let checked: { data: DailyPick | WeekPlan | null; rules: PickWeekRule[] };
+    try {
+      if (parsed.kind === "daily_pick") {
+        const r = checkDailyPick(raw, parsed.context, parsed.locale);
+        checked = { data: r.pick, rules: r.rules };
+      } else {
+        const r = checkWeekPlan(raw, parsed.context, parsed.locale);
+        checked = { data: r.plan, rules: r.rules };
+      }
+    } catch {
+      return await refundAndFail("check_error");
+    }
+    const data = checked.data;
+    if (!data) {
+      const balance = await refund();
+      log("ai_request", {
+        ...fields,
+        outcome: "invalid",
+        rules: checked.rules,
+      });
+      return json(422, { error: "invalid_answer", balance });
+    }
+    if (pick) {
+      try {
+        await pick.save(userId, parsed.requestId, data as DailyPick);
+      } catch {
+        // The answer is still delivered; the day stays used (no 2nd call).
+        log("ai_request", { ...fields, outcome: "save_failed" });
+      }
+    }
+    log("ai_request", {
+      ...fields,
+      outcome: "ok",
+      provider: answer.provider,
+      fallback: answer.fallback,
+    });
+    return json(200, {
+      request_id: parsed.requestId,
+      text: ("reason" in data ? data.reason : data.summary).slice(
+        0,
+        LIMITS.answerChars,
+      ),
+      balance: charge.balance,
+      data,
+      ...(pick ? { cached: false } : {}),
+    });
   }
 
   // BR-05 review v3: every review is checked (06 §6) before it is delivered.

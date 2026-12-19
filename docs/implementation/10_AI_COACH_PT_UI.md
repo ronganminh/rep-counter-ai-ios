@@ -19,12 +19,12 @@ Everything is behind `ENABLE_AI_COACH_V2` (off by default; `true` in `dart_defin
 
 | Action | Shown | Charged by the server today |
 |---|---|---|
-| Coach's pick, once a day | free | nothing (no AI request: see stubs) |
+| Coach's pick, once a day | free | 0 (`daily_pick`, BR-05 PR C; once per user per UTC day) |
 | New suggestion | 1 | 1 (`plan_suggestion`) |
 | Coach review | 1 | 1 (`workout_review`) |
 | Chat message | 1 | 1 (`coach_chat`) |
 | Pain safety reply | 0 | nothing (answered on the phone, no request) |
-| Next-week suggestion | 2 | **1** (`plan_suggestion`; the ledger charges one credit per request) |
+| Next-week suggestion | 1 | 1 (`week_plan`, BR-05 PR C; DN-3 = B) |
 
 Amounts come from `CoachCost` and go into strings as `{credits}`.
 
@@ -32,11 +32,11 @@ Amounts come from `CoachCost` and go into strings as `{credits}`.
 
 The handoff's `/v1/coach/{task}` contract (§4) is PROPOSED; the app uses the existing `ai-request` kinds only.
 
-1. **Daily pick (AC-01a) — no free AI kind.** Every `ai-request` call is charged one credit, so the free once-a-day pick is built **on the phone** from the plan's next session and the saved workouts (no AI request, no credit, no reason sentence). "New suggestion" is a real AI request (`plan_suggestion`, horizon `tomorrow`, 1 credit) whose summary becomes the reason. Server gap: a `daily_pick` kind at cost 0, once per user per day.
+1. **Daily pick (AC-01a) — replaced by BR-05 PR C (L-D67):** Home asks `daily_pick` (0 credits) on the first open of the day; the pick made on the phone stays as the fallback (offline, errors). Before PR C: Every `ai-request` call is charged one credit, so the free once-a-day pick is built **on the phone** from the plan's next session and the saved workouts (no AI request, no credit, no reason sentence). "New suggestion" is a real AI request (`plan_suggestion`, horizon `tomorrow`, 1 credit) whose summary becomes the reason. Server gap: a `daily_pick` kind at cost 0, once per user per day.
 2. **Review fields (AC-02a).** `workout_review` returns `summary`, `fixes[]`, `next_session[]`. "What went well" shows the summary; fix icons are generic; "Compared with last time" is computed on the phone from saved workouts (recorded numbers, not AI). Server gap: `strengths[]`, `fixes[].icon`, `trend[]`.
 3. **Chat workout card and evidence (AC-03d).** `coach_chat` returns `reply` + `memory` only: no `workout_card`, no `evidence` dates, no `safety` flag. The card and the evidence line are not shown for AI replies. Server gap: `workout_card`, `evidence[]`, `safety`.
 4. **Pain safety reply (AC-03e, D-34 DRAFT).** Pain words (EN/VI list on the phone) get the fixed template and a no-load session built on the phone, with **no request and no credit**. The session card is shown but not applied: squat, lunge and glute bridge are outside the plan's exercise list (D-28). The server's PT prompt still refuses diagnosis for anything the list misses (L-D43).
-5. **Week plan (AC-04a).** `plan_suggestion` (horizon `next_week`) proposes exercise targets per day offset; moving sessions or rest days is not in the schema. The card lists the plan's sessions next week with the targets the coach changed; applying a day writes that session's targets only. Server gap: `week_plan` with per-day current/suggested/moves and cost 2. The not-enough-history state shows the title and "{days} of {needed} days tracked" only: the handoff body names "week 3" literally.
+5. **Week plan (AC-04a) — replaced by BR-05 PR C (L-D67):** `week_plan` (1 credit) answers per day of next week with suggested targets and moves to a free day; Accept writes the targets and moves the session (`reschedule`), Undo restores both. Before PR C: `plan_suggestion` (horizon `next_week`) proposes exercise targets per day offset; moving sessions or rest days is not in the schema. The card lists the plan's sessions next week with the targets the coach changed; applying a day writes that session's targets only. Server gap: `week_plan` with per-day current/suggested/moves and cost 2. The not-enough-history state shows the title and "{days} of {needed} days tracked" only: the handoff body names "week 3" literally.
 6. **Reset date.** The credits response has `week_start` (Monday UTC); "resets {date}" is the next Monday from it.
 
 ## Rules kept

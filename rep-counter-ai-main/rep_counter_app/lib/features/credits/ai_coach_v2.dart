@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/text/latin_nfc.dart';
 import '../plan/application/plan_repository.dart';
+import '../plan/domain/local_date.dart';
 import '../plan/domain/overload_advisor.dart';
 import '../plan/domain/workout_plan.dart';
 import 'ai_credits.dart';
@@ -152,6 +153,52 @@ sealed class CoachAnswer {
             summary: summary,
             nextWeek: horizon == 'next_week',
             sessions: sessions);
+      case CreditedRequest.dailyPick:
+        // BR-05 PR C: {exercise_id, sets, reps|seconds, rest_seconds, reason}.
+        final target = CoachTarget.fromJson({...data, 'change': 'maintain'});
+        final reason = str(data['reason']);
+        if (target == null || reason == null) return null;
+        final r = LatinNfc.compose(reason);
+        return CoachDailyPick(
+            target: target,
+            reason: r.length > 160 ? '${r.substring(0, 159)}…' : r);
+      case CreditedRequest.weekPlan:
+        // BR-05 PR C: {days: [{date, current, suggested, move_to, rest}],
+        // summary}. The server already checked targets and moves; the app
+        // checks the dates again before anything reaches the plan.
+        final summary = str(data['summary']);
+        final raw = data['days'];
+        if (summary == null || raw is! List) return null;
+        LocalDate? date(Object? v) {
+          if (v is! String) return null;
+          try {
+            return LocalDate.parse(v);
+          } catch (_) {
+            return null;
+          }
+        }
+
+        final days = <CoachWeekDay>[];
+        for (final d in raw) {
+          if (d is! Map) continue;
+          final day = date(d['date']);
+          if (day == null) continue;
+          List<CoachTarget> targets(Object? v) => [
+                if (v is List)
+                  for (final t in v)
+                    if (t is Map)
+                      if (CoachTarget.fromJson({...t, 'change': 'maintain'})
+                          case final c?)
+                        c
+              ];
+          days.add(CoachWeekDay(
+              date: day,
+              suggested: targets(d['suggested']),
+              moveTo: date(d['move_to']),
+              rest: d['rest'] == true));
+        }
+        return CoachWeekPlan(
+            summary: LatinNfc.compose(summary), days: days);
       default:
         return null;
     }
@@ -205,6 +252,44 @@ class CoachPlanSuggestion extends CoachAnswer {
           if (seen.add(t.exerciseId)) t
     ];
   }
+}
+
+/// BR-05 PR C: today's pick from the server (`daily_pick`, 0 credits): one
+/// exercise of today's session, its numbers and one sentence why.
+class CoachDailyPick extends CoachAnswer {
+  const CoachDailyPick({required this.target, required this.reason});
+  final CoachTarget target;
+  final String reason;
+
+  @override
+  List<CoachTarget> get targets => [target];
+}
+
+/// One day of a [CoachWeekPlan].
+class CoachWeekDay {
+  const CoachWeekDay(
+      {required this.date,
+      required this.suggested,
+      this.moveTo,
+      this.rest = false});
+  final LocalDate date;
+
+  /// The targets the coach advises for that day's session (empty: no
+  /// change).
+  final List<CoachTarget> suggested;
+
+  /// Another day of the week the session should move to.
+  final LocalDate? moveTo;
+
+  /// No session that day.
+  final bool rest;
+}
+
+/// BR-05 PR C: next week per day (`week_plan`, 1 credit).
+class CoachWeekPlan extends CoachAnswer {
+  const CoachWeekPlan({required this.summary, required this.days});
+  final String summary;
+  final List<CoachWeekDay> days;
 }
 
 abstract final class CoachPlan {

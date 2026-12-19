@@ -17,11 +17,14 @@ import 'coach_v2.dart';
 /// AC-01 Coach's pick for today: one planned session, the coach's numbers
 /// for it, and why.
 ///
-/// Backend gap (docs/implementation/10 §stubs 1): `ai-request` charges one
-/// credit for every request, so the free once-a-day pick (D-29, D-31) is
-/// made **on the phone** from today's planned session (no AI request, no
-/// reason sentence). "New suggestion" is a real AI request
-/// (`plan_suggestion`, 1 credit) and its summary becomes the reason.
+/// BR-05 PR C (L-D67) replaces 10 §stub 1: on the first Home open of the day
+/// (D-31; online, coach consent, never in the background) the app asks the
+/// server's `daily_pick` (0 credits, once per user per UTC day; a second
+/// request gets the same answer back). Until it answers, and when it fails
+/// or the phone is offline, the pick made **on the phone** from today's
+/// planned session is shown (no reason sentence). "New suggestion" is a
+/// real AI request (`plan_suggestion`, 1 credit) and its summary becomes
+/// the reason.
 @immutable
 class CoachPick {
   const CoachPick({
@@ -33,6 +36,7 @@ class CoachPick {
     this.reason,
     this.rest = const {},
     this.ai = false,
+    this.asked = false,
     this.skipped = false,
     this.useSuggestion = true,
   });
@@ -50,6 +54,10 @@ class CoachPick {
   final Map<String, int> rest;
   final bool ai, skipped;
 
+  /// The server answered today's `daily_pick` request (with a pick or an
+  /// error): it is not asked again today (D-31). False while offline.
+  final bool asked;
+
   /// AC-01f: "Use the suggestion" (true) or "Keep as planned".
   final bool useSuggestion;
 
@@ -59,7 +67,8 @@ class CoachPick {
   List<ExerciseTarget> get targets =>
       useSuggestion && adjusted ? suggested : planned;
 
-  CoachPick copyWith({bool? skipped, bool? useSuggestion}) => CoachPick(
+  CoachPick copyWith({bool? skipped, bool? useSuggestion, bool? asked}) =>
+      CoachPick(
         madeOn: madeOn,
         sessionId: sessionId,
         templateId: templateId,
@@ -68,6 +77,7 @@ class CoachPick {
         reason: reason,
         rest: rest,
         ai: ai,
+        asked: asked ?? this.asked,
         skipped: skipped ?? this.skipped,
         useSuggestion: useSuggestion ?? this.useSuggestion,
       );
@@ -81,6 +91,7 @@ class CoachPick {
         if (reason != null) 'reason': reason,
         'rest': rest,
         'ai': ai,
+        'asked': asked,
         'skipped': skipped,
         'use_suggestion': useSuggestion,
       };
@@ -104,6 +115,7 @@ class CoachPick {
             if (e.value is int) '${e.key}': e.value as int,
         },
         ai: j['ai'] == true,
+        asked: j['asked'] == true,
         skipped: j['skipped'] == true,
         useSuggestion: j['use_suggestion'] != false,
       );
@@ -144,7 +156,7 @@ enum CoachPickPhase {
   /// Fewer than [CoachMinimum.pickWorkouts] saved workouts (AC-01b).
   noData,
 
-  /// Reading (first frame only; the free pick is made on the phone).
+  /// Reading (first frame only; the pick on the phone shows right away).
   loading,
   ready,
 
@@ -184,6 +196,9 @@ class CoachPickController extends ChangeNotifier {
   /// {weeks} weeks".
   int weeks = 1;
   bool regenerating = false;
+
+  /// Today's `daily_pick` request is running (the phone's pick is shown).
+  bool asking = false;
   CoachRegenIssue? issue;
   bool _disposed = false;
 
@@ -205,7 +220,9 @@ class CoachPickController extends ChangeNotifier {
     super.dispose();
   }
 
-  Future<void> load() async {
+  /// [locale] (`en`/`vi`) lets the first Home open of the day ask the
+  /// server's pick; without it only the phone's pick is made.
+  Future<void> load({String? locale}) async {
     final user = _userId;
     if (user == null || !await _consent.given()) {
       return _set(CoachPickPhase.hidden);
@@ -254,7 +271,8 @@ class CoachPickController extends ChangeNotifier {
         _same(cached.planned, session.exerciseTargets)) {
       pick = cached;
     } else {
-      // The free pick: made on the phone, no AI request, no credit.
+      // The pick on the phone: shown at once, and the fallback when the
+      // server's pick fails or the phone is offline.
       pick = CoachPick(
         madeOn: v.today,
         sessionId: session.id,
@@ -265,6 +283,67 @@ class CoachPickController extends ChangeNotifier {
       await _store.save(user, pick!);
     }
     _set(pick!.skipped ? CoachPickPhase.skipped : CoachPickPhase.ready);
+    final p = pick!;
+    if (!p.ai && !p.asked && !p.skipped) await _askDaily(p, v, locale);
+  }
+
+  /// BR-05 PR C: today's `daily_pick` (0 credits). Offline, nothing is sent
+  /// and it is tried again on a later Home open; any answer from the server
+  /// (a pick or an error) closes it for today.
+  Future<void> _askDaily(CoachPick p, PlanView v, String? locale) async {
+    if (asking || locale == null) return;
+    if (credits.offline) return;
+    asking = true;
+    _notify();
+    final conversation = CoachConversation(credits, v2: true, newId: _newId);
+    try {
+      await conversation.analyze(
+          CreditedRequest.dailyPick,
+          'daily_pick',
+          {
+            ...CoachPlan.context(v),
+            'today': {
+              'targets': [
+                for (final t in p.planned)
+                  {
+                    'exercise_id': t.exerciseId,
+                    'sets': t.sets,
+                    if (t.reps != null) 'reps': t.reps,
+                    if (t.seconds != null) 'seconds': t.seconds,
+                  }
+              ],
+            },
+          },
+          locale: locale);
+      final turn = conversation.turns.single;
+      final answer = CoachAnswer.parse(turn.kind, turn.data);
+      // The user may have skipped or chosen meanwhile: keep that.
+      final now = pick ?? p;
+      if (turn.state == CoachTurnState.answered && answer is CoachDailyPick) {
+        await _save(CoachPick(
+          madeOn: now.madeOn,
+          sessionId: now.sessionId,
+          templateId: now.templateId,
+          planned: now.planned,
+          suggested: CoachApply.merge(now.planned, [answer.target]),
+          reason: answer.reason,
+          rest: {answer.target.exerciseId: answer.target.restSeconds},
+          ai: true,
+          asked: true,
+          skipped: now.skipped,
+          useSuggestion: now.useSuggestion,
+        ));
+      } else if (!(turn.state == CoachTurnState.failed &&
+          (turn.failure == CoachFailure.offline ||
+              turn.failure == CoachFailure.timeout))) {
+        // Answered with an error: the phone's pick stays for today.
+        await _save(now.copyWith(asked: true));
+      }
+    } finally {
+      conversation.dispose();
+      asking = false;
+      _notify();
+    }
   }
 
   void _set(CoachPickPhase p) {

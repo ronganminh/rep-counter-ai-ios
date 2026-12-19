@@ -24,7 +24,8 @@ import 'coach_widgets.dart';
 /// AC-01 Home "Coach's pick · today" (`/home`, tab 0). Shown only with the
 /// flag, an account, AI Coach consent and a planned session today (D-30);
 /// otherwise it takes no space and Home is unchanged. Training never waits:
-/// Start opens the planned session in every state.
+/// Start opens the planned session in every state, also while the server's
+/// daily pick (BR-05 PR C, 0 credits) is on its way.
 class CoachTodayCard extends StatefulWidget {
   const CoachTodayCard({
     super.key,
@@ -69,7 +70,8 @@ class _CoachTodayCardState extends State<CoachTodayCard> {
       consent: widget.consent,
       store: widget.store,
     )..addListener(_changed);
-    _c!.load();
+    // BR-05 PR C: the first open of the day asks the server's free pick.
+    _c!.load(locale: _locale);
   }
 
   void _changed() {
@@ -94,7 +96,7 @@ class _CoachTodayCardState extends State<CoachTodayCard> {
               ),
             );
     await open(context, sessionId);
-    if (mounted) await _c?.load();
+    if (mounted) await _c?.load(locale: _locale);
   }
 
   /// Start: with the coach's numbers chosen, they are written to today's
@@ -259,7 +261,7 @@ class _CoachTodayCardState extends State<CoachTodayCard> {
             context.coachMeta(shown),
             style: AppTypography.body14.copyWith(color: AppColors.text2),
           ),
-          if (c.regenerating) ...[
+          if (c.regenerating || (c.asking && pick.reason == null)) ...[
             const SizedBox(height: 14),
             CoachBusy(
               title: l.ptGenerating,

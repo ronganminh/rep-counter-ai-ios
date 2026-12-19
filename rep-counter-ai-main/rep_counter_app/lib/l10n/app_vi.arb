@@ -4617,5 +4617,6 @@
   "coachReviewFbNextRest": ", nghỉ {now} giây",
   "coachReviewFbKeep": "Giữ {sets} × {target} cho tới khi set nào cũng đạt.",
   "coachReviewFbRepeat": "Buổi sau lặp lại {sets} × {reps} để có số so sánh.",
-  "coachReviewFbAllSets": "Bạn đã hoàn thành cả {sets} set."
+  "coachReviewFbAllSets": "Bạn đã hoàn thành cả {sets} set.",
+  "coachWeekMoveTo": "Dời sang {day}"
 }

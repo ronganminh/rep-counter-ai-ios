@@ -28,14 +28,31 @@ import '../../support/sync_fixtures.dart';
 /// AC-01 Coach's pick on Home and AC-02 Coach review (L-D45).
 
 class FakeCoachAi implements CreditedAiApi {
-  final calls = <({CreditedRequest kind, String requestId})>[];
+  final calls = <({
+    CreditedRequest kind,
+    String requestId,
+    Map<String, Object?>? context
+  })>[];
   int credits = 10;
   Object? fail;
+
+  /// Makes the balance read fail (e.g. offline: `BackendException('network')`).
+  Object? balanceFail;
   Completer<void>? gate;
   Map<String, Object?> Function(CreditedRequest kind)? data;
 
+  /// Like [data], with the request's context (BR-05 PR C week_plan).
+  Map<String, Object?> Function(
+      CreditedRequest kind, Map<String, Object?>? context)? reply;
+
   @override
-  Future<CreditBalance> balance() async => CreditBalance(
+  Future<CreditBalance> balance() async {
+    final f = balanceFail;
+    if (f != null) throw f;
+    return _balance();
+  }
+
+  CreditBalance _balance() => CreditBalance(
       balance: credits,
       weeklyAllowance: 10,
       weekStart: DateTime.utc(2026, 11, 2),
@@ -51,13 +68,14 @@ class FakeCoachAi implements CreditedAiApi {
     int version = 1,
     String? memory,
   }) async {
-    calls.add((kind: kind, requestId: requestId));
+    calls.add((kind: kind, requestId: requestId, context: context));
     await gate?.future;
     final f = fail;
     if (f != null) throw f;
-    if (credits < 1) throw InsufficientCredits(credits);
-    credits--;
-    final d = (data ?? _default)(kind);
+    // KIND_COST (BR-05 PR C): the daily pick is free.
+    if (credits < kind.cost) throw InsufficientCredits(credits);
+    credits -= kind.cost;
+    final d = reply?.call(kind, context) ?? (data ?? _default)(kind);
     return CreditedAnswer(
         requestId: requestId,
         // The server's `text` for chat is the reply (answerText).
@@ -67,6 +85,14 @@ class FakeCoachAi implements CreditedAiApi {
   }
 
   static Map<String, Object?> _default(CreditedRequest kind) => switch (kind) {
+        CreditedRequest.dailyPick => {
+            'exercise_id': 'push_up',
+            'sets': 3,
+            'reps': 7,
+            'seconds': null,
+            'rest_seconds': 75,
+            'reason': 'You did 20 push-ups on Friday, so go for 7 a set today.',
+          },
         CreditedRequest.planSuggestion => {
             'summary': 'You held 6 push-ups twice, so add one rep.',
             'horizon': 'tomorrow',
@@ -227,6 +253,55 @@ void main() {
     });
   });
 
+  test('BR-05 C answers: daily_pick and week_plan parsed, checked, NFC', () {
+    const vi = 'Thứ Sáu bạn làm 20 rep, hôm nay 3 × 7.';
+    final pick = CoachAnswer.parse(CreditedRequest.dailyPick, {
+      'exercise_id': 'push_up',
+      'sets': 3,
+      'reps': 7,
+      'seconds': null,
+      'rest_seconds': 75,
+      // [vi] in NFD (generated with Python unicodedata).
+      'reason': 'Thu\u{31b}\u{301} Sa\u{301}u ba\u{323}n la\u{300}m 20 rep, ho\u{302}m nay 3 \u{d7} 7.',
+    })! as CoachDailyPick;
+    expect(pick.reason, vi);
+    expect(pick.target.restSeconds, 75);
+    expect(
+        CoachAnswer.parse(CreditedRequest.dailyPick,
+            {'exercise_id': 'push_up', 'sets': 3, 'reps': 7}),
+        isNull,
+        reason: 'no reason');
+    expect(
+        CoachAnswer.parse(CreditedRequest.dailyPick, {
+          'exercise_id': 'push_up',
+          'sets': 30,
+          'reps': 7,
+          'reason': 'x 1'
+        }),
+        isNull,
+        reason: 'outside the plan limits');
+    final week = CoachAnswer.parse(CreditedRequest.weekPlan, {
+      'summary': 'One more set.',
+      'days': [
+        {
+          'date': '2026-11-09',
+          'suggested': [
+            {'exercise_id': 'push_up', 'sets': 4, 'reps': 6, 'seconds': null}
+          ],
+          'move_to': '2026-11-10',
+          'rest': false,
+        },
+        {'date': 'monday', 'suggested': []},
+        {'date': '2026-11-11', 'suggested': [], 'move_to': 'soon'},
+      ],
+    })! as CoachWeekPlan;
+    expect(week.days, hasLength(2));
+    expect(week.days.first.suggested.single.sets, 4);
+    expect(week.days.first.moveTo, LocalDate(2026, 11, 10));
+    expect(week.days.last.moveTo, isNull);
+    expect(CoachAnswer.parse(CreditedRequest.weekPlan, {'days': []}), isNull);
+  });
+
   test('trend: from recorded numbers, "none" without an earlier workout', () {
     final rows = CoachTrend.rows(workouts.first, workouts);
     expect(rows.first.direction, TrendDirection.up);
@@ -235,15 +310,37 @@ void main() {
         TrendDirection.none);
   });
 
-  testWidgets('AC-01a: free pick on the phone, no AI request', (tester) async {
+  testWidgets('AC-01a (BR-05 C): first open asks daily_pick, free, once a day',
+      (tester) async {
     final opened = <String>[];
     await tester.pumpWidget(app(card(opened: opened)));
     await settle(tester);
     expect(find.byKey(const Key('coach-pick')), findsOneWidget);
     expect(find.text("COACH'S PICK · TODAY"), findsOneWidget);
     expect(find.text('FULL BODY A'), findsOneWidget);
-    expect(find.byKey(const Key('coach-pick-reason')), findsNothing);
-    expect(api.calls, isEmpty, reason: 'D-29: free once a day');
+    // The server's pick replaced stub 1: reason, numbers, rest.
+    final call = api.calls.single;
+    expect(call.kind, CreditedRequest.dailyPick);
+    expect(call.kind.wireName, 'daily_pick');
+    expect((call.context!['today'] as Map)['targets'], [
+      {'exercise_id': 'push_up', 'sets': 3, 'reps': 6},
+      {'exercise_id': 'curl', 'sets': 3, 'reps': 10},
+      {'exercise_id': 'overhead_extension', 'sets': 2, 'reps': 10},
+    ]);
+    expect(api.credits, 10, reason: 'D-29: free once a day');
+    expect(find.byKey(const Key('coach-pick-reason')), findsOneWidget);
+    expect(find.textContaining('go for 7 a set today'), findsOneWidget);
+    expect(find.textContaining('rest 75 s'), findsOneWidget);
+    final kept = await tester.runAsync(() => CoachPickStore().load('u-a@x.com'));
+    expect(kept!.ai, isTrue);
+    expect(kept.asked, isTrue);
+    expect(kept.suggested.first.reps, 7);
+    // Same day, Home opened again: no second request (D-31).
+    await tester.pumpWidget(app(const SizedBox()));
+    await tester.pumpWidget(app(card(opened: opened)));
+    await settle(tester);
+    expect(api.calls, hasLength(1));
+    expect(find.byKey(const Key('coach-pick-reason')), findsOneWidget);
     for (final k in [
       'coach-pick-start',
       'coach-pick-edit',
@@ -255,6 +352,71 @@ void main() {
     await tester.tap(find.byKey(const Key('coach-pick-start')));
     await settle(tester);
     expect(opened, hasLength(1));
+  });
+
+  testWidgets('daily pick offline: phone pick, nothing sent; next open asks',
+      (tester) async {
+    api.balanceFail = const BackendException('network');
+    await credits.refresh();
+    expect(credits.offline, isTrue);
+    await tester.pumpWidget(app(card()));
+    await settle(tester);
+    expect(find.byKey(const Key('coach-pick')), findsOneWidget);
+    expect(find.byKey(const Key('coach-pick-reason')), findsNothing);
+    expect(find.text('3 × 6'), findsOneWidget, reason: 'the plan as it is');
+    expect(api.calls, isEmpty, reason: 'offline: no request');
+    // Back online, Home opened again the same day: asked now.
+    api.balanceFail = null;
+    await tester.runAsync(credits.refresh);
+    await tester.pumpWidget(app(const SizedBox()));
+    await tester.pumpWidget(app(card()));
+    await settle(tester);
+    expect(api.calls.single.kind, CreditedRequest.dailyPick);
+    expect(find.byKey(const Key('coach-pick-reason')), findsOneWidget);
+  });
+
+  testWidgets('daily pick: no network mid-request is tried again later',
+      (tester) async {
+    api.fail = const BackendException('network');
+    await tester.pumpWidget(app(card()));
+    await settle(tester);
+    expect(find.byKey(const Key('coach-pick-reason')), findsNothing);
+    expect(find.byKey(const Key('coach-pick-start')), findsOneWidget);
+    api.fail = null;
+    await tester.pumpWidget(app(const SizedBox()));
+    await tester.pumpWidget(app(card()));
+    await settle(tester);
+    expect(api.calls, hasLength(2));
+    expect(find.byKey(const Key('coach-pick-reason')), findsOneWidget);
+  });
+
+  testWidgets('daily pick: a server error keeps the phone pick for today',
+      (tester) async {
+    for (final error in [
+      const AiProviderFailed(10),
+      const AiLimitReached('daily_pick'),
+      const BackendException('invalid_answer', status: 422),
+    ]) {
+      // A new day for the pick (the plan stays).
+      await tester.runAsync(() async => (await SharedPreferences.getInstance())
+          .remove('${CoachPickStore.prefix}u-a@x.com'));
+      api.calls.clear();
+      api.fail = error;
+      await tester.pumpWidget(app(const SizedBox()));
+      await tester.pumpWidget(app(card()));
+      await settle(tester);
+      expect(find.byKey(const Key('coach-pick')), findsOneWidget);
+      expect(find.byKey(const Key('coach-pick-reason')), findsNothing);
+      expect(find.byKey(const Key('coach-pick-failed')), findsNothing,
+          reason: 'quiet fallback, training never waits');
+      // Not asked again today.
+      api.fail = null;
+      await tester.pumpWidget(app(const SizedBox()));
+      await tester.pumpWidget(app(card()));
+      await settle(tester);
+      expect(api.calls, hasLength(1), reason: '$error');
+      expect(api.credits, 10);
+    }
   });
 
   testWidgets('AC-01b: fewer than 3 workouts: no AI call, progress',
@@ -283,7 +445,9 @@ void main() {
     await tester.ensureVisible(find.byKey(const Key('coach-pick-regenerate')));
     await tester.tap(find.byKey(const Key('coach-pick-regenerate')));
     await settle(tester);
-    expect(api.calls.single.kind, CreditedRequest.planSuggestion);
+    expect(api.calls.map((c) => c.kind),
+        [CreditedRequest.dailyPick, CreditedRequest.planSuggestion]);
+    expect(api.credits, 9, reason: 'New suggestion costs 1');
     expect(find.byKey(const Key('coach-pick-reason')), findsOneWidget);
     expect(find.textContaining('rest 90 s'), findsWidgets);
     await tester.ensureVisible(find.byKey(const Key('coach-pick-start')));
@@ -295,7 +459,8 @@ void main() {
     expect(find.text('Undo'), findsOneWidget);
   });
 
-  testWidgets('AC-01d: no credits: nothing sent, pick stays', (tester) async {
+  testWidgets('AC-01d: no credits: no paid request, the free pick still comes',
+      (tester) async {
     api.credits = 0;
     await credits.refresh();
     await tester.pumpWidget(app(card()));
@@ -305,20 +470,24 @@ void main() {
         matching: find.byType(TextButton)));
     expect(link.onPressed, isNull);
     expect(find.byKey(const Key('coach-pick-start')), findsOneWidget);
-    expect(api.calls, isEmpty);
+    expect(api.calls.single.kind, CreditedRequest.dailyPick);
+    expect(find.byKey(const Key('coach-pick-reason')), findsOneWidget);
+    expect(api.credits, 0);
   });
 
   testWidgets('failure: no charge, pick stays, retry reuses the request id',
       (tester) async {
-    api.fail = const AiProviderFailed(10);
     await tester.pumpWidget(app(card()));
     await settle(tester);
+    api.calls.clear();
+    api.fail = const AiProviderFailed(10);
     await tester.ensureVisible(find.byKey(const Key('coach-pick-regenerate')));
     await tester.tap(find.byKey(const Key('coach-pick-regenerate')));
     await settle(tester);
     expect(find.byKey(const Key('coach-pick-failed')), findsOneWidget);
     expect(find.byKey(const Key('coach-pick-start')), findsOneWidget);
     api.fail = null;
+    await tester.ensureVisible(find.text('Try again'));
     await tester.tap(find.text('Try again'));
     await settle(tester);
     expect(api.calls, hasLength(2));
@@ -327,9 +496,9 @@ void main() {
   });
 
   testWidgets('offline: banner, pick stays', (tester) async {
-    api.fail = const BackendException('network');
     await tester.pumpWidget(app(card()));
     await settle(tester);
+    api.fail = const BackendException('network');
     await tester.ensureVisible(find.byKey(const Key('coach-pick-regenerate')));
     await tester.tap(find.byKey(const Key('coach-pick-regenerate')));
     await settle(tester);
@@ -353,7 +522,8 @@ void main() {
     await tester.tap(find.byKey(const Key('coach-pick-undo')));
     await settle(tester);
     expect(find.byKey(const Key('coach-pick')), findsOneWidget);
-    expect(api.calls, isEmpty);
+    expect(api.calls.single.kind, CreditedRequest.dailyPick,
+        reason: 'skip and undo never call AI');
   });
 
   testWidgets('AC-01f: edit sheet keeps the plan, never calls AI',
@@ -373,7 +543,7 @@ void main() {
     final pick =
         (await tester.runAsync(() => CoachPickStore().load('u-a@x.com')));
     expect(pick?.useSuggestion ?? false, isFalse);
-    expect(api.calls, hasLength(1));
+    expect(api.calls, hasLength(2), reason: 'daily pick + new suggestion');
   });
 
   group('AC-02 review', () {

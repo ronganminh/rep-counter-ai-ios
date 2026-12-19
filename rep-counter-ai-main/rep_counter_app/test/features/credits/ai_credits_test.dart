@@ -38,6 +38,18 @@ void main() {
     expect(await api.balance(), 0);
   });
 
+  test('BR-05 PR C: the daily pick is free; refunds give back what was taken',
+      () async {
+    for (var i = 0; i < 10; i++) {
+      await api.consume('r$i', CreditedRequest.weekPlan);
+    }
+    expect(await api.balance(), 0);
+    final pick = await api.consume('p1', CreditedRequest.dailyPick);
+    expect(pick.balance, 0, reason: 'free, even at 0 credits');
+    expect(await api.refund('p1'), 0, reason: 'nothing to give back');
+    expect(await api.refund('r0'), 1);
+  });
+
   test('a new week tops up to the allowance, it does not stack', () async {
     await api.consume('r1', CreditedRequest.coachChat);
     now = DateTime.utc(2026, 11, 9, 1); // next Monday

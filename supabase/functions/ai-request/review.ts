@@ -224,6 +224,33 @@ export function reviewViolations(
   return [...out];
 }
 
+/**
+ * BR-05 PR C: the per-sentence rules of 06 §6 for one line written outside a
+ * review (the daily pick's reason, the week plan's summary): length, one
+ * sentence, no emoji or "!", the banned list, and the language. Rule names
+ * only; [text] is read in NFC.
+ */
+export function lineViolations(
+  text: string,
+  locale: Locale,
+  maxChars: number = RULES.limits.chars_per_sentence,
+  oneSentence = true,
+): ReviewRule[] {
+  const s = text.normalize("NFC").trim();
+  if (s.length === 0) return ["missing_field"];
+  const out: ReviewRule[] = [];
+  if ([...s].length > maxChars) out.push("too_long");
+  if (oneSentence && (s.includes("\n") || INNER_STOP.test(s))) {
+    out.push("multiple_sentences");
+  }
+  if (EMOJI.test(s)) out.push("emoji");
+  if (s.includes("!") || s.includes("！")) out.push("exclamation");
+  if (BANNED.some((p) => phrase(p).test(s))) out.push("banned_phrase");
+  const vi = VIETNAMESE.test(s);
+  if (locale === "vi" ? !vi : vi) out.push("language");
+  return out;
+}
+
 const PAIR = /(\d+)\s*[×xX*]\s*(\d+)/g;
 
 /**

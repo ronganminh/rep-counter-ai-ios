@@ -160,6 +160,18 @@ const target = {
 
 const strings = { type: "array", items: { type: "string" } } as const;
 
+const planTarget = {
+  type: "object",
+  additionalProperties: false,
+  required: ["exercise_id", "sets", "reps", "seconds"],
+  properties: {
+    exercise_id: { type: "string" },
+    sets: { type: "integer" },
+    reps: { anyOf: [{ type: "integer" }, { type: "null" }] },
+    seconds: { anyOf: [{ type: "integer" }, { type: "null" }] },
+  },
+} as const;
+
 export const JSON_SCHEMAS: Partial<Record<Kind, Record<string, unknown>>> = {
   // BR-05 review v3: what the provider writes (summary / fixes are derived).
   workout_review: {
@@ -225,6 +237,51 @@ export const JSON_SCHEMAS: Partial<Record<Kind, Record<string, unknown>>> = {
       },
     },
   },
+  // BR-05 PR C: one exercise of today's session, its numbers and why.
+  daily_pick: {
+    type: "object",
+    additionalProperties: false,
+    required: [
+      "exercise_id",
+      "sets",
+      "reps",
+      "seconds",
+      "rest_seconds",
+      "reason",
+    ],
+    properties: {
+      exercise_id: { type: "string" },
+      sets: { type: "integer" },
+      reps: { anyOf: [{ type: "integer" }, { type: "null" }] },
+      seconds: { anyOf: [{ type: "integer" }, { type: "null" }] },
+      rest_seconds: { type: "integer" },
+      reason: { type: "string" },
+    },
+  },
+  // BR-05 PR C: per day of context.week, suggested targets and a move.
+  week_plan: {
+    type: "object",
+    additionalProperties: false,
+    required: ["days", "summary"],
+    properties: {
+      days: {
+        type: "array",
+        items: {
+          type: "object",
+          additionalProperties: false,
+          required: ["date", "current", "suggested", "move_to", "rest"],
+          properties: {
+            date: { type: "string" },
+            current: { type: "array", items: planTarget },
+            suggested: { type: "array", items: planTarget },
+            move_to: { anyOf: [{ type: "string" }, { type: "null" }] },
+            rest: { type: "boolean" },
+          },
+        },
+      },
+      summary: { type: "string" },
+    },
+  },
   coach_chat: {
     type: "object",
     additionalProperties: false,
@@ -239,6 +296,9 @@ const TARGET_SHAPE =
   '"rest_seconds": 0-600, "change": "increase"|"maintain"|"decrease", ' +
   '"note": string}';
 
+const PLAN_TARGET_SHAPE = '{"exercise_id": string, "sets": 1-10, ' +
+  '"reps": 1-100 or null, "seconds": 5-3600 or null}';
+
 /** The shape spelled out in the system prompt (for providers without schemas). */
 export function outputShape(kind: Kind): string {
   switch (kind) {
@@ -252,6 +312,14 @@ export function outputShape(kind: Kind): string {
         `"sessions": [{"day_offset": 1-7, "focus": string, "exercises": [${TARGET_SHAPE}]}]}`;
     case "progress_review":
       return `{"summary": string, "highlights": [2-3 strings], "focus_next_week": string}`;
+    case "daily_pick":
+      return `{"exercise_id": string, "sets": 1-10, "reps": 1-100 or null, ` +
+        `"seconds": 5-3600 or null (exactly one of reps / seconds), ` +
+        `"rest_seconds": 0-600, "reason": string}`;
+    case "week_plan":
+      return `{"days": [{"date": "YYYY-MM-DD", "current": [${PLAN_TARGET_SHAPE}], ` +
+        `"suggested": [${PLAN_TARGET_SHAPE}], "move_to": "YYYY-MM-DD" or null, ` +
+        `"rest": boolean}], "summary": string}`;
     case "reminder_batch":
       return `{"lines": [{"session_id": string, "text": string (one sentence, at most 100 characters)}]}`;
     default:

@@ -111,6 +111,48 @@ const TASK_V2: Record<string, Record<Locale, string>> = {
       "trên context.plan, cơ chế tăng tải của kế hoạch và context.history; " +
       "có ngày nghỉ.",
   },
+  // BR-05 PR C (L-D67): the free once-a-day pick (replaces 10 §stub 1).
+  daily_pick: {
+    en: "Pick ONE exercise of today's planned session (context.today." +
+      "targets) and its numbers for today, from context.history and " +
+      "context.plan: keep the target, or change sets by at most 1 and reps " +
+      "or seconds by about 10% at most; lower it after poor form, missed or " +
+      "partial sessions. Use the exercise_id and the kind (reps or seconds) " +
+      "of that target. reason: ONE sentence of at most 160 characters with " +
+      "at least one number from the context, no emoji, no exclamation mark, " +
+      "no generic praise, no comments on body, weight or diet.",
+    vi: "Chọn MỘT bài trong buổi tập hôm nay (context.today.targets) và số " +
+      "liệu cho hôm nay, dựa trên context.history và context.plan: giữ mục " +
+      "tiêu, hoặc đổi số set tối đa 1 và rep hay số giây tối đa khoảng 10%; " +
+      "giảm sau buổi sai kỹ thuật, bỏ lỡ hay tập dở. Dùng exercise_id và " +
+      "loại (rep hay giây) của mục tiêu đó. reason: MỘT câu tối đa 160 ký " +
+      "tự, có ít nhất một con số trong ngữ cảnh, không emoji, không dấu " +
+      "chấm than, không khen chung chung, không nói về cơ thể, cân nặng " +
+      "hay ăn uống.",
+  },
+  // BR-05 PR C (L-D67): next week per day (replaces 10 §stub 5).
+  week_plan: {
+    en: "Plan the week in context.week (one entry per date; targets empty " +
+      "means no session that day) from context.history and context.plan. " +
+      "Return one entry per date: current = that date's targets, suggested " +
+      "= the targets you advise for the session (same exercises and kind; " +
+      "sets +1 at most, reps or seconds +10% at most; empty = no change), " +
+      "move_to = another date of context.week without a session if the " +
+      "session should move (for rest between hard days), else null, rest = " +
+      "true only for dates without a session. Never add or remove " +
+      "sessions or exercises. summary: one or two sentences with a number, " +
+      "no emoji, no exclamation mark, no generic praise.",
+    vi: "Lên kế hoạch cho tuần trong context.week (mỗi ngày một mục; " +
+      "targets rỗng là ngày đó không có buổi tập) dựa trên context.history " +
+      "và context.plan. Trả về mỗi ngày một mục: current = mục tiêu của " +
+      "ngày đó, suggested = mục tiêu bạn khuyên cho buổi đó (cùng bài và " +
+      "cùng loại; tăng tối đa 1 set, rep hoặc giây tối đa 10%; rỗng = giữ " +
+      "nguyên), move_to = một ngày khác trong context.week chưa có buổi nếu " +
+      "nên dời buổi (để nghỉ giữa hai ngày nặng), nếu không thì null, rest " +
+      "= true chỉ cho ngày không có buổi. Không thêm hay bớt buổi hoặc " +
+      "bài. summary: một hai câu có con số, không emoji, không dấu chấm " +
+      "than, không khen chung chung.",
+  },
   progress_review: {
     en: "Review the progress in context.history: trends, consistency, two " +
       "or three highlights and one realistic focus for next week.",
