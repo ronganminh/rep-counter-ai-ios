@@ -105,6 +105,14 @@ jobs:
       - name: Unit and widget tests
         run: flutter test --coverage --reporter expanded
 
+      # ON-01 B (BR-04) AC2: nothing comes between onboarding and the first
+      # rep with every staging flag on (no backend: flags only).
+      - name: First-rep journey with the staging flags
+        run: >-
+          flutter test test/qa_journeys/first_rep_journey_test.dart
+          test/features/onboarding
+          --dart-define-from-file=test/qa_journeys/staging_flags.json
+
       - name: Upload coverage
         if: always()
         uses: actions/upload-artifact@v7

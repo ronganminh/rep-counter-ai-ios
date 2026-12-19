@@ -110,11 +110,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('tab-train')));
     await tester.pumpAndSettle();
-    expect(find.byType(GoalSetupContent), findsOneWidget);
+    // No workout yet: the sheet starts without a goal (ON-01 B).
+    expect(find.byType(StartWorkoutContent), findsOneWidget);
     // Closing the sheet leaves the user where they were.
-    Navigator.of(tester.element(find.byType(GoalSetupContent))).pop();
+    Navigator.of(tester.element(find.byType(StartWorkoutContent))).pop();
     await tester.pumpAndSettle();
-    expect(find.byType(GoalSetupContent), findsNothing);
+    expect(find.byType(StartWorkoutContent), findsNothing);
     expect(find.byType(HistoryPage), findsOneWidget);
   });
 

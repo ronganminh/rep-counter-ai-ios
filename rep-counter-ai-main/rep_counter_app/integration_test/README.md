@@ -34,4 +34,5 @@ flutter test integration_test -d <device-id>
 | `settings_legal_journey_test.dart` | Settings › Privacy/Terms with web links, About rows, no placeholders, delete local history (typed word), automatic-AI consent |
 | `accounts_ui_journey_test.dart` | in-memory auth: guest → Sign in (Apple above Google, equal size, email); signed in → Delete account (typed word, network failure, success); VI "XÓA" |
 | `plan_reminder_journey_test.dart` | create default plan → overview › Workout reminders: Continue only, Don't Allow → overview, notice on reopen |
+| `first_rep_journey_test.dart` | ON-01 B: fresh install → Skip → "Start my first push-up" → Continue = camera in ≤ 3 taps, nothing in between (also run with `test/qa_journeys/staging_flags.json`); fake rep → seven activation marks in order, not recorded again on relaunch; "Explore the app" → Home |
 | `large_text_journey_test.dart` | EN/VI at text scale 2.0: onboarding, tabs, Settings, Privacy, camera gate, camera-off notice (overflow = failure) |

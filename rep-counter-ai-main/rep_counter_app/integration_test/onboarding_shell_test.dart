@@ -40,7 +40,10 @@ void main() {
     expect(find.text('Your data.\nYour control.'), findsOneWidget);
     expect(find.text('Privacy'), findsOneWidget);
     expect(find.text('Terms'), findsOneWidget);
-    await tapText(tester, 'Start training');
+    // ON-01 B: the main button is the first push-up; the secondary one
+    // explores the app.
+    expect(find.text('Start my first push-up'), findsOneWidget);
+    await tapText(tester, 'Explore the app');
 
     expect(find.byType(AppShell), findsOneWidget);
     for (final label in ['Home', 'Exercises', 'Train', 'Progress', 'Profile']) {
@@ -51,10 +54,15 @@ void main() {
     await closeApp(tester);
   });
 
-  testWidgets('Skip on the first page also finishes onboarding',
+  testWidgets('Skip on the first page goes to the last page (ON-01 B)',
       (tester) async {
     await pumpApp(tester);
     await tapText(tester, 'Skip');
+    expect(find.text('Your data.\nYour control.'), findsOneWidget);
+    expect(find.byType(AppShell), findsNothing);
+    expect((await SharedPreferences.getInstance()).getBool('onboarding_v1'),
+        isNull);
+    await tapText(tester, 'Explore the app');
     expect(find.byType(AppShell), findsOneWidget);
     expect((await SharedPreferences.getInstance()).getBool('onboarding_v1'),
         isTrue);
