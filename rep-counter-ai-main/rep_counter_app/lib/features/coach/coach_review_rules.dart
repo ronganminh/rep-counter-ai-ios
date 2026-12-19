@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/text/latin_nfc.dart';
 import '../credits/ai_coach_v2.dart';
 
 /// BR-05 Coach review "like a real PT" (`docs/product/06_COACH_REVIEW_STANDARD.md`):
@@ -156,6 +157,14 @@ abstract final class CoachReviewValidator {
     required CoachReviewRules rules,
   }) {
     final out = <String>{};
+    // NFC first, as the server does: decomposed Vietnamese (NFD) is judged
+    // like composed text (QA #144).
+    review = CoachReviewLines(
+        compare: LatinNfc.compose(review.compare),
+        good: LatinNfc.compose(review.good),
+        next: LatinNfc.compose(review.next),
+        nextAction: review.nextAction,
+        nextSession: review.nextSession);
     final lines = review.lines;
     // 1. Exactly the three fields, none empty.
     if (lines.length != rules.maxSentences ||

@@ -15,19 +15,20 @@ Staging project: `rvysencgtomkzwgdjaqh` (Tokyo). No production project yet.
 
 ### Migrations
 
-| File                                     | Group            | What                                                                                                                                                                                                                                                                                                                                         |
-| ---------------------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `20261026000000_user_owned_tables.sql`   | D-12             | `profiles`                                                                                                                                                                                                                                                                                                                                   |
-| `20261029000100_sync_workouts_plans.sql` | A-2 sync, H-2    | `workouts`, `plans` (tombstones, `server_seq`); RPCs `sync_push_workouts`, `sync_pull_workouts`, `sync_workout_client_ids`, `sync_push_plans`, `sync_pull_plans`; `purge_sync_tombstones()` (service role, 90 days)                                                                                                                          |
-| `20261029000150_service_role_grants.sql` | D-12 fix         | explicit `service_role` grants on `profiles`, so `delete-account` can delete it whatever the project's default grants                                                                                                                                                                                                                        |
-| `20261029000200_ai_credits.sql`          | AI-1 credits     | `ai_credit_ledger` (append-only), view `ai_credit_balance`; `ai_credit_balance()` for the app; `ai_credit_consume` / `ai_credit_refund` for `ai-request` only (service role). Weekly top-up to 10 Free / 60 Pro (Q5 placeholders), Pro read from `ai_credit_is_pro` (false until P-1)                                                        |
-| `20261029000300_xp.sql`                  | G-1 XP           | `xp_events` (one per user + source, D-09), `user_progress`, `achievements_unlocked`; a trigger on `workouts` awards XP from the synced row (manual = half, Q4; tombstones nothing; no revoke on delete, D-05) instead of a separate `award-xp` function; `xp_progress()` for the app; `xp_correct()` (service role, negative only)           |
-| `20261029000400_social.sql`              | S-1 social       | `friendships`, `blocks`, `reports` (service role only, kept with ids nulled on account deletion, Q7), `invites` (7 days, 20 open per user); `social_*` functions for invite / respond / state / block / report / friends; `social_leaderboard` (me + friends, camera workouts only, D-18). No search by name (Q6). Races (S-2) later         |
-| `20261029000500_entitlements.sql`        | P-1 entitlements | `entitlements` (one per store purchase, first account keeps it), `store_events` (raw notifications, service role only); `entitlement_current()` for the app; `entitlement_record` / `entitlement_update_from_store` for the functions; `ai_credit_is_pro` now reads entitlements (Pro → 60 credits)                                          |
-| `20261029000600_push_inbox.sql`          | NT-2 push/inbox  | `push_tokens` (a token follows the signed-in account), `inbox_items` (`repcoach://` links only); `push_register_token` / `push_unregister_token` / `inbox_list` / `inbox_mark_read` for the app; `inbox_create` / `push_drop_token` for `send-push`                                                                                          |
-| `20261031000100_achievements.sql`        | G-1 achievements | `achievements_unlocked` gets a writer: a trigger on `workouts` unlocks the app's six achievements from live synced workouts (UTC days), never revoked (D-05); `achievements_list()` for the app; one-time backfill. **Applied to staging 2026-11-01** (SQL editor; version recorded in `supabase_migrations.schema_migrations`)              |
-| `20261125000100_ai_coach_v2.sql`         | AI-1 coach v2    | Kinds `workout_review`, `plan_suggestion` in the ledger and `ai_credit_consume`; `ai_usage_counts(user)` (charged, not refunded: user today, everyone this month, UTC) and `ai_coach_history(user, days)` (live synced workouts, numbers only) for `ai-request` only (service role). **Apply before deploying the new `ai-request`** (08 §6) |
-| `20261125000200_reminder_batch.sql`      | NT-2 layer 2     | Kind `reminder_batch` (AI reminder lines for the next 3–7 planned sessions; the app asks at most once a week) in the ledger and `ai_credit_consume`. Apply before deploying the `ai-request` that knows the kind (L-D44)                                                                                                                     |
+| File                                         | Group            | What                                                                                                                                                                                                                                                                                                                                         |
+| -------------------------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `20261026000000_user_owned_tables.sql`       | D-12             | `profiles`                                                                                                                                                                                                                                                                                                                                   |
+| `20261029000100_sync_workouts_plans.sql`     | A-2 sync, H-2    | `workouts`, `plans` (tombstones, `server_seq`); RPCs `sync_push_workouts`, `sync_pull_workouts`, `sync_workout_client_ids`, `sync_push_plans`, `sync_pull_plans`; `purge_sync_tombstones()` (service role, 90 days)                                                                                                                          |
+| `20261029000150_service_role_grants.sql`     | D-12 fix         | explicit `service_role` grants on `profiles`, so `delete-account` can delete it whatever the project's default grants                                                                                                                                                                                                                        |
+| `20261029000200_ai_credits.sql`              | AI-1 credits     | `ai_credit_ledger` (append-only), view `ai_credit_balance`; `ai_credit_balance()` for the app; `ai_credit_consume` / `ai_credit_refund` for `ai-request` only (service role). Weekly top-up to 10 Free / 60 Pro (Q5 placeholders), Pro read from `ai_credit_is_pro` (false until P-1)                                                        |
+| `20261029000300_xp.sql`                      | G-1 XP           | `xp_events` (one per user + source, D-09), `user_progress`, `achievements_unlocked`; a trigger on `workouts` awards XP from the synced row (manual = half, Q4; tombstones nothing; no revoke on delete, D-05) instead of a separate `award-xp` function; `xp_progress()` for the app; `xp_correct()` (service role, negative only)           |
+| `20261029000400_social.sql`                  | S-1 social       | `friendships`, `blocks`, `reports` (service role only, kept with ids nulled on account deletion, Q7), `invites` (7 days, 20 open per user); `social_*` functions for invite / respond / state / block / report / friends; `social_leaderboard` (me + friends, camera workouts only, D-18). No search by name (Q6). Races (S-2) later         |
+| `20261029000500_entitlements.sql`            | P-1 entitlements | `entitlements` (one per store purchase, first account keeps it), `store_events` (raw notifications, service role only); `entitlement_current()` for the app; `entitlement_record` / `entitlement_update_from_store` for the functions; `ai_credit_is_pro` now reads entitlements (Pro → 60 credits)                                          |
+| `20261029000600_push_inbox.sql`              | NT-2 push/inbox  | `push_tokens` (a token follows the signed-in account), `inbox_items` (`repcoach://` links only); `push_register_token` / `push_unregister_token` / `inbox_list` / `inbox_mark_read` for the app; `inbox_create` / `push_drop_token` for `send-push`                                                                                          |
+| `20261031000100_achievements.sql`            | G-1 achievements | `achievements_unlocked` gets a writer: a trigger on `workouts` unlocks the app's six achievements from live synced workouts (UTC days), never revoked (D-05); `achievements_list()` for the app; one-time backfill. **Applied to staging 2026-11-01** (SQL editor; version recorded in `supabase_migrations.schema_migrations`)              |
+| `20261125000100_ai_coach_v2.sql`             | AI-1 coach v2    | Kinds `workout_review`, `plan_suggestion` in the ledger and `ai_credit_consume`; `ai_usage_counts(user)` (charged, not refunded: user today, everyone this month, UTC) and `ai_coach_history(user, days)` (live synced workouts, numbers only) for `ai-request` only (service role). **Apply before deploying the new `ai-request`** (08 §6) |
+| `20261125000200_reminder_batch.sql`          | NT-2 layer 2     | Kind `reminder_batch` (AI reminder lines for the next 3–7 planned sessions; the app asks at most once a week) in the ledger and `ai_credit_consume`. Apply before deploying the `ai-request` that knows the kind (L-D44)                                                                                                                     |
+| `20261219000100_ai_daily_pick_week_plan.sql` | BR-05 C          | Price per kind (`daily_pick` 0, `week_plan` 1); table `ai_daily_pick` (one answer per user per UTC day, owner reads only, cascade); `purge_ai_daily_pick()` (7 days, pg_cron only). **Apply before deploying the new `ai-request`** (L-D67)                                                                                                  |
 
 ## `ai-request`: provider and limits (secrets only)
 
@@ -277,6 +278,30 @@ curl -X POST https://rvysencgtomkzwgdjaqh.supabase.co/functions/v1/send-push \
   -H "x-push-secret: <PUSH_SEND_SECRET>" -H "content-type: application/json" \
   -d '{"user_id":"<user uuid>","kind":"system","link":"repcoach://inbox","title":"Hello"}'
 ```
+
+**BR-05 C daily pick** (`20261219000100_ai_daily_pick_week_plan.sql`): apply
+before deploying the `ai-request` that knows `daily_pick` / `week_plan`. The
+privacy policy (§15, L-D68) promises daily pick answers are removed after 7
+days; schedule the purge once, in the SQL editor (pg_cron as for A-2 sync):
+
+```sql
+-- Every day at 03:29 UTC. Scheduling the same name again replaces the job.
+select cron.schedule(
+  'purge-ai-daily-pick',
+  '29 3 * * *',
+  $$select public.purge_ai_daily_pick()$$
+);
+
+-- Check, and run once by hand (returns how many rows were removed).
+select jobid, jobname, schedule, active
+  from cron.job where jobname = 'purge-ai-daily-pick';
+select public.purge_ai_daily_pick();
+
+-- To stop it: select cron.unschedule('purge-ai-daily-pick');
+```
+
+No app role can call `purge_ai_daily_pick`; account deletion removes a user's
+rows at once (cascade).
 
 **Smoke test on staging, without deleting a real user.** Expect `401`
 (`UNAUTHORIZED_INVALID_JWT_FORMAT` from the gateway, as for `ai-request`):

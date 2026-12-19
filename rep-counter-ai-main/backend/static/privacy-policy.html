@@ -74,7 +74,7 @@
     <h1>Privacy Policy</h1>
     <p class="muted">This page explains what stays on your device, what an optional account syncs, what is sent when you use AI feedback or AI Coach, which service providers process it, and how to delete it.</p>
     <div class="meta">
-      <div><b>Effective date</b>November 25, 2026</div>
+      <div><b>Effective date</b>December 19, 2026</div>
       <div><b>AI consent version</b>2026-10-01-groq</div>
       <div><b>Developer</b>RỒNG ẨN MÌNH</div>
       <div><b>Contact</b><a href="mailto:ronganminh221@gmail.com">ronganminh221@gmail.com</a></div>
@@ -127,8 +127,15 @@
     <p>This request does <strong>not</strong> include your name, email address, account ID, exact workout timestamp, full workout history, camera images, photos, videos, audio recordings, raw pose-landmark coordinates, precise location, contacts, or the locally stored per-rep detail list.</p>
 
     <h3>8. AI Coach and AI analyses (account required)</h3>
-    <p>AI Coach chat, workout reviews, plan suggestions and progress reviews need an account and use free weekly AI credits. For each request the app sends, over HTTPS to the <code>ai-request</code> Edge Function on Supabase: the request type, the response language, the messages you typed and up to the last 15 turns of that chat, a short summary of earlier chats that the app keeps on your phone, and workout numbers (your last workout, your active plan's targets and goal, or aggregate totals and averages for reviews). To personalise answers, the function also reads your <strong>synced</strong> workouts of the last 4 weeks from your account and turns them into totals and averages (numbers only: exercise, reps, sets, duration, quality and tempo scores). The function checks your sign-in and usage limits, charges one credit, sends this minimized prompt to GroqCloud (section 11) and returns the answer to the app. AI Coach is an AI system, not a human.</p>
-    <p>The conversation and the chat summary are not stored or logged on the server. Only the credit change and a random request ID are recorded in your AI credit ledger. The chat is kept on your phone; the short summary of earlier chats is stored on your phone for your account and is sent back with your next messages. You can clear it in AI Coach, and it is removed when you delete your account. Suggested plan changes are applied only if you accept them. Credits are a free weekly allowance; they are not sold.</p>
+    <p>AI Coach chat, workout reviews, plan suggestions and progress reviews need an account and use free weekly AI credits. For each request the app sends, over HTTPS to the <code>ai-request</code> Edge Function on Supabase: the request type, the response language, the messages you typed and up to the last 15 turns of that chat, a short summary of earlier chats that the app keeps on your phone, and workout numbers (your last workout, your active plan's targets and goal, or aggregate totals and averages for reviews). To personalise answers, the function also reads your <strong>synced</strong> workouts of the last 4 weeks from your account and turns them into totals and averages (numbers only: exercise, reps, sets, duration, quality and tempo scores). The function checks your sign-in and usage limits, charges the credits for that request type (below), sends this minimized prompt to GroqCloud (section 11) and returns the answer to the app. AI Coach is an AI system, not a human.</p>
+    <p><strong>Daily pick (automatic request).</strong> Once AI Coach is on, the app automatically sends <strong>at most 1 free request a day</strong> when you open Home, to suggest today's workout (the daily pick). It contains today's target from your plan (exercise, sets, reps or seconds) and a summary of your workout numbers of the last 4 weeks (totals and averages), plus the request type and response language. It contains no video or photos. It is sent only while you are signed in and online, never in the background, and costs 0 credits. You can turn the daily pick off in <strong>Settings › AI &amp; privacy</strong> (the other coach features keep working), or turn AI Coach off there to stop every coach request.</p>
+    <p>Credits per request type:</p>
+    <ul>
+      <li>daily pick (<code>daily_pick</code>): 0 credits, at most once a day;</li>
+      <li>next-week plan (<code>week_plan</code>): 1 credit;</li>
+      <li>chat message, workout review, plan suggestion, progress review and AI reminder messages: 1 credit each.</li>
+    </ul>
+    <p>The conversation and the chat summary are not stored or logged on the server. Only the credit change and a random request ID are recorded in your AI credit ledger (a zero-credit entry for the daily pick). The one exception is the daily pick answer: the server stores that day's answer for your account (the suggested exercise, its numbers and one sentence why, with a random request ID), so that opening Home again the same day shows the same pick without a new AI request. It is deleted after 7 days and when you delete your account (section 15). The chat is kept on your phone; the short summary of earlier chats is stored on your phone for your account and is sent back with your next messages. You can clear it in AI Coach, and it is removed when you delete your account. Suggested plan changes are applied only if you accept them. Credits are a free weekly allowance; they are not sold.</p>
 
     <h3>9. RepCoach AI feedback server</h3>
     <p>The feedback server validates a strict allowlist, creates a minimized text prompt and sends that prompt to the configured AI provider. It does not intentionally store workout request bodies, prompts or AI response text as server-side workout history, and it has no link to your account.</p>
@@ -156,7 +163,7 @@
 
     <h3>13. Automatic AI consent and control</h3>
     <p>Automatic AI feedback is opt-in. The app records the opt-in locally on the device for the current consent version. A new consent version uses a new local preference key, so an older automatic-AI opt-in is not treated as consent to materially revised wording. Turning automatic AI off affects future requests only and cannot recall a request already sent.</p>
-    <p>Manual AI feedback requires a per-request confirmation in the current app flow. AI Coach asks for consent before its first request.</p>
+    <p>Manual AI feedback requires a per-request confirmation in the current app flow. AI Coach asks for consent before its first request. The AI Coach consent is also versioned (current version: v3, which adds the automatic daily pick), so a person who agreed to an earlier version sees the consent screen again before any further coach request, including the daily pick.</p>
 
     <h3>14. Notifications, generated images and sharing</h3>
     <p>Workout reminders are local notifications scheduled on your phone from your plan; they are off until you turn them on. This version does not use remote push notifications and does not collect push tokens.</p>
@@ -169,12 +176,13 @@
       <li><strong>Invites:</strong> expire after 7 days.</li>
       <li><strong>Reports:</strong> kept after account deletion with the user IDs removed.</li>
       <li><strong>AI Coach conversations:</strong> not stored on the server; GroqCloud's retention is in section 11.</li>
+      <li><strong>Daily pick answers:</strong> the server stores one daily pick answer per person per day (exercise, numbers, one sentence why and a random request ID). Each answer is deleted after 7 days, and all of them are deleted when you delete your account.</li>
       <li><strong>Server logs:</strong> RepCoach Nginx access/error logs rotate daily, keeping the current log plus 14 rotated files; older rotations are removed by log rotation. The feedback server writes metadata-only operational events to the host system journal, whose retention is set by server administration. Supabase keeps its own platform logs for a limited period under its terms.</li>
       <li><strong>Already-sent AI requests:</strong> turning off AI or deleting local workout history cannot recall data already transmitted to the server/provider.</li>
     </ul>
 
     <h3>16. Deleting your account and data</h3>
-    <p><strong>In the app:</strong> open <strong>Profile › Delete account</strong>, type the confirmation word and confirm. This revokes your Sign in with Apple token when you used Apple, deletes your profile, synced workouts, plans, AI credit ledger, XP, level progress, achievements, entitlements, push tokens, inbox, friendships, blocks and invites, and then deletes the account itself. Reports you sent or received are kept with your user ID removed.</p>
+    <p><strong>In the app:</strong> open <strong>Profile › Delete account</strong>, type the confirmation word and confirm. This revokes your Sign in with Apple token when you used Apple, deletes your profile, synced workouts, plans, AI credit ledger, daily pick answers, XP, level progress, achievements, entitlements, push tokens, inbox, friendships, blocks and invites, and then deletes the account itself. Reports you sent or received are kept with your user ID removed.</p>
     <p><strong>On the web:</strong> follow <a href="/delete-account.html">repcoach-ai.duckdns.org/delete-account.html</a> to request deletion by email without the app.</p>
     <p>Workouts stored on your phone are separate: delete them in <strong>Settings › Delete workout history</strong> or uninstall the app. You can also delete local history without an account.</p>
 
@@ -185,7 +193,7 @@
     <p>All data that leaves the device is sent over HTTPS. Provider credentials remain on servers rather than in the mobile app. The database uses row-level security; account deletion and AI Coach run in server functions that check your sign-in. The feedback server limits request size, validates allowed fields, uses bounded timeouts and applies rate limiting. No security method can guarantee absolute protection, so RepCoach AI minimizes what leaves the device.</p>
 
     <h3>19. Your choices</h3>
-    <p>You can train as a guest, keep AI off, revoke camera permission in your device settings, turn reminders off, export or delete your workout history, change your display name, block people, sign out, and delete your account at any time. To ask about your data, contact us at the address below.</p>
+    <p>You can train as a guest, keep AI off, turn the AI Coach daily pick off, revoke camera permission in your device settings, turn reminders off, export or delete your workout history, change your display name, block people, sign out, and delete your account at any time. To ask about your data, contact us at the address below.</p>
 
     <h3>20. Changes and contact</h3>
     <p>We may update this policy when the app, backend, provider or data flow changes. The effective date and AI consent version above identify this revision. For privacy questions or deletion requests, contact <strong>RỒNG ẨN MÌNH</strong> at <a href="mailto:ronganminh221@gmail.com">ronganminh221@gmail.com</a>.</p>
@@ -236,8 +244,15 @@
     <p>Yêu cầu này <strong>không</strong> chứa tên, email, ID tài khoản, thời điểm chính xác của buổi tập, toàn bộ lịch sử tập, ảnh camera, ảnh, video, bản ghi âm, tọa độ landmark thô, vị trí chính xác, danh bạ hoặc danh sách chi tiết từng rep đang lưu cục bộ.</p>
 
     <h3>8. AI Coach và phân tích AI (cần tài khoản)</h3>
-    <p>Chat AI Coach, nhận xét buổi tập, gợi ý lịch tập và đánh giá tiến bộ cần tài khoản và dùng tín dụng AI miễn phí hằng tuần. Với mỗi yêu cầu, app gửi qua HTTPS tới Edge Function <code>ai-request</code> trên Supabase: loại yêu cầu, ngôn ngữ trả lời, tin nhắn bạn gõ cùng tối đa 15 lượt gần nhất của cuộc trò chuyện, một bản tóm tắt ngắn các lần trò chuyện trước (app giữ trên điện thoại của bạn), và số liệu tập (buổi gần nhất, mục tiêu và chỉ tiêu của kế hoạch đang theo, hoặc tổng và trung bình cho phần đánh giá). Để cá nhân hoá câu trả lời, function còn đọc các buổi tập <strong>đã đồng bộ</strong> trong 4 tuần gần nhất từ tài khoản của bạn và chuyển thành tổng và trung bình (chỉ số liệu: bài tập, rep, set, thời lượng, điểm chất lượng và nhịp). Function kiểm tra đăng nhập và hạn mức, trừ một tín dụng, gửi lời nhắc đã tối giản tới GroqCloud (mục 11) rồi trả câu trả lời về app. AI Coach là hệ thống AI, không phải con người.</p>
-    <p>Cuộc trò chuyện và bản tóm tắt không được lưu hay ghi log trên máy chủ. Chỉ thay đổi tín dụng và một request ID ngẫu nhiên được ghi vào sổ tín dụng AI của bạn. Đoạn chat nằm trên điện thoại; bản tóm tắt ngắn các lần trò chuyện trước được lưu trên điện thoại theo tài khoản và gửi kèm các tin nhắn sau. Bạn có thể xoá nó trong AI Coach, và nó bị xoá khi bạn xoá tài khoản. Thay đổi kế hoạch được gợi ý chỉ được áp dụng khi bạn chấp nhận. Tín dụng là hạn mức miễn phí hằng tuần, không bán.</p>
+    <p>Chat AI Coach, nhận xét buổi tập, gợi ý lịch tập và đánh giá tiến bộ cần tài khoản và dùng tín dụng AI miễn phí hằng tuần. Với mỗi yêu cầu, app gửi qua HTTPS tới Edge Function <code>ai-request</code> trên Supabase: loại yêu cầu, ngôn ngữ trả lời, tin nhắn bạn gõ cùng tối đa 15 lượt gần nhất của cuộc trò chuyện, một bản tóm tắt ngắn các lần trò chuyện trước (app giữ trên điện thoại của bạn), và số liệu tập (buổi gần nhất, mục tiêu và chỉ tiêu của kế hoạch đang theo, hoặc tổng và trung bình cho phần đánh giá). Để cá nhân hoá câu trả lời, function còn đọc các buổi tập <strong>đã đồng bộ</strong> trong 4 tuần gần nhất từ tài khoản của bạn và chuyển thành tổng và trung bình (chỉ số liệu: bài tập, rep, set, thời lượng, điểm chất lượng và nhịp). Function kiểm tra đăng nhập và hạn mức, trừ số tín dụng của loại yêu cầu đó (xem bên dưới), gửi lời nhắc đã tối giản tới GroqCloud (mục 11) rồi trả câu trả lời về app. AI Coach là hệ thống AI, không phải con người.</p>
+    <p><strong>Gợi ý hằng ngày (yêu cầu tự động).</strong> Khi đã bật AI Coach, mỗi ngày app tự động gửi <strong>tối đa 1 yêu cầu miễn phí</strong> khi bạn mở Trang chủ để gợi ý buổi tập hôm nay (gợi ý hằng ngày). Yêu cầu gồm mục tiêu hôm nay trong kế hoạch (bài tập, số set, số rep hoặc số giây) và số liệu tóm tắt các buổi tập trong 4 tuần gần nhất (tổng và trung bình), cùng loại yêu cầu và ngôn ngữ trả lời. Yêu cầu không chứa video hay ảnh. Yêu cầu chỉ được gửi khi bạn đã đăng nhập và có mạng, không bao giờ chạy nền, và tốn 0 tín dụng. Bạn có thể tắt gợi ý hằng ngày trong <strong>Cài đặt › AI &amp; Quyền riêng tư</strong> (các tính năng Coach khác vẫn dùng được), hoặc tắt AI Coach ở đó để dừng mọi yêu cầu Coach.</p>
+    <p>Tín dụng theo loại yêu cầu:</p>
+    <ul>
+      <li>gợi ý hằng ngày (<code>daily_pick</code>): 0 tín dụng, tối đa một lần mỗi ngày;</li>
+      <li>kế hoạch tuần sau (<code>week_plan</code>): 1 tín dụng;</li>
+      <li>tin nhắn chat, nhận xét buổi tập, gợi ý lịch tập, đánh giá tiến bộ và tin nhắc tập do AI viết: mỗi loại 1 tín dụng.</li>
+    </ul>
+    <p>Cuộc trò chuyện và bản tóm tắt không được lưu hay ghi log trên máy chủ. Chỉ thay đổi tín dụng và một request ID ngẫu nhiên được ghi vào sổ tín dụng AI của bạn (với gợi ý hằng ngày là một dòng 0 tín dụng). Ngoại lệ duy nhất là câu trả lời gợi ý hằng ngày: máy chủ lưu câu trả lời của ngày đó theo tài khoản của bạn (bài tập được gợi ý, các con số và một câu giải thích, kèm request ID ngẫu nhiên), để khi mở lại Trang chủ trong cùng ngày bạn thấy cùng gợi ý mà không cần yêu cầu AI mới. Câu trả lời bị xoá sau 7 ngày và khi bạn xoá tài khoản (mục 15). Đoạn chat nằm trên điện thoại; bản tóm tắt ngắn các lần trò chuyện trước được lưu trên điện thoại theo tài khoản và gửi kèm các tin nhắn sau. Bạn có thể xoá nó trong AI Coach, và nó bị xoá khi bạn xoá tài khoản. Thay đổi kế hoạch được gợi ý chỉ được áp dụng khi bạn chấp nhận. Tín dụng là hạn mức miễn phí hằng tuần, không bán.</p>
 
     <h3>9. Máy chủ nhận xét RepCoach AI</h3>
     <p>Máy chủ nhận xét kiểm tra allowlist nghiêm ngặt, tạo prompt văn bản tối giản rồi gửi prompt đó đến nhà cung cấp AI đã cấu hình. Máy chủ không chủ ý lưu request body buổi tập, prompt hoặc nội dung phản hồi AI thành lịch sử tập phía máy chủ và không liên kết với tài khoản của bạn.</p>
@@ -265,7 +280,7 @@
 
     <h3>13. Đồng ý AI tự động và quyền kiểm soát</h3>
     <p>AI tự động là opt-in. App lưu trạng thái đồng ý cục bộ trên thiết bị theo phiên bản đồng ý hiện tại. Khi có phiên bản đồng ý mới, app dùng một khóa tùy chọn cục bộ mới để trạng thái opt-in cũ không tự động được coi là đồng ý với nội dung đã thay đổi đáng kể. Tắt AI tự động chỉ ảnh hưởng các yêu cầu tương lai và không thể thu hồi yêu cầu đã gửi.</p>
-    <p>Nhận xét AI thủ công yêu cầu xác nhận theo từng request trong luồng app hiện tại. AI Coach hỏi đồng ý trước yêu cầu đầu tiên.</p>
+    <p>Nhận xét AI thủ công yêu cầu xác nhận theo từng request trong luồng app hiện tại. AI Coach hỏi đồng ý trước yêu cầu đầu tiên. Đồng ý cho AI Coach cũng có phiên bản (hiện tại: v3, bổ sung gợi ý hằng ngày tự động), nên người đã đồng ý bản cũ sẽ thấy lại màn hình đồng ý trước mọi yêu cầu Coach tiếp theo, kể cả gợi ý hằng ngày.</p>
 
     <h3>14. Thông báo, ảnh kết quả và chia sẻ</h3>
     <p>Nhắc lịch tập là thông báo cục bộ do điện thoại lên lịch từ kế hoạch của bạn; chúng tắt cho tới khi bạn bật. Phiên bản này không dùng thông báo đẩy từ máy chủ và không thu thập push token.</p>
@@ -278,12 +293,13 @@
       <li><strong>Lời mời:</strong> hết hạn sau 7 ngày.</li>
       <li><strong>Báo cáo:</strong> được giữ sau khi xóa tài khoản nhưng bỏ ID người dùng.</li>
       <li><strong>Hội thoại AI Coach:</strong> không lưu trên máy chủ; thời gian lưu của GroqCloud nêu ở mục 11.</li>
+      <li><strong>Câu trả lời gợi ý hằng ngày:</strong> máy chủ lưu mỗi người một câu trả lời gợi ý hằng ngày cho mỗi ngày (bài tập, các con số, một câu giải thích và một request ID ngẫu nhiên). Mỗi câu trả lời bị xoá sau 7 ngày, và tất cả bị xoá khi bạn xoá tài khoản.</li>
       <li><strong>Log máy chủ:</strong> access/error log Nginx của RepCoach xoay vòng mỗi ngày, giữ log hiện tại cộng 14 file đã xoay vòng; bản cũ hơn bị xóa theo cấu hình logrotate. Máy chủ nhận xét ghi sự kiện vận hành chỉ-metadata vào system journal của máy chủ, thời gian giữ do quản trị máy chủ đặt. Supabase giữ log nền tảng của họ trong thời gian giới hạn theo điều khoản của họ.</li>
       <li><strong>Yêu cầu AI đã gửi:</strong> tắt AI hoặc xóa lịch sử cục bộ không thể thu hồi dữ liệu đã truyền tới máy chủ/provider.</li>
     </ul>
 
     <h3>16. Xóa tài khoản và dữ liệu</h3>
-    <p><strong>Trong app:</strong> mở <strong>Hồ sơ › Xóa tài khoản</strong>, gõ từ xác nhận và xác nhận. Việc này thu hồi token Đăng nhập bằng Apple nếu bạn dùng Apple, xóa hồ sơ, buổi tập đã đồng bộ, kế hoạch, sổ tín dụng AI, XP, tiến độ cấp, thành tích, quyền lợi gói, push token, hộp thư, bạn bè, danh sách chặn và lời mời, rồi xóa chính tài khoản. Báo cáo bạn gửi hoặc bị gửi được giữ lại nhưng bỏ ID người dùng.</p>
+    <p><strong>Trong app:</strong> mở <strong>Hồ sơ › Xóa tài khoản</strong>, gõ từ xác nhận và xác nhận. Việc này thu hồi token Đăng nhập bằng Apple nếu bạn dùng Apple, xóa hồ sơ, buổi tập đã đồng bộ, kế hoạch, sổ tín dụng AI, câu trả lời gợi ý hằng ngày, XP, tiến độ cấp, thành tích, quyền lợi gói, push token, hộp thư, bạn bè, danh sách chặn và lời mời, rồi xóa chính tài khoản. Báo cáo bạn gửi hoặc bị gửi được giữ lại nhưng bỏ ID người dùng.</p>
     <p><strong>Trên web:</strong> vào <a href="/delete-account.html">repcoach-ai.duckdns.org/delete-account.html</a> để yêu cầu xóa qua email mà không cần app.</p>
     <p>Buổi tập lưu trên điện thoại là riêng: xóa trong <strong>Cài đặt › Xóa lịch sử tập</strong> hoặc gỡ app. Bạn cũng có thể xóa lịch sử cục bộ khi không có tài khoản.</p>
 
@@ -294,7 +310,7 @@
     <p>Mọi dữ liệu rời thiết bị đi qua HTTPS. Credential của các provider nằm trên máy chủ thay vì nhúng trong app. Cơ sở dữ liệu dùng row-level security; xóa tài khoản và AI Coach chạy trong function phía máy chủ có kiểm tra đăng nhập. Máy chủ nhận xét giới hạn kích thước request, xác thực field được phép, dùng timeout hữu hạn và áp dụng rate limit. Không có biện pháp bảo mật nào đảm bảo tuyệt đối, vì vậy RepCoach AI giảm dữ liệu rời thiết bị xuống mức cần thiết.</p>
 
     <h3>19. Lựa chọn của bạn</h3>
-    <p>Bạn có thể tập như khách, tắt AI, thu hồi quyền camera trong cài đặt thiết bị, tắt nhắc lịch, xuất hoặc xóa lịch sử tập, đổi tên hiển thị, chặn người khác, đăng xuất và xóa tài khoản bất cứ lúc nào. Muốn hỏi về dữ liệu của bạn, hãy liên hệ địa chỉ dưới đây.</p>
+    <p>Bạn có thể tập như khách, tắt AI, tắt gợi ý hằng ngày của AI Coach, thu hồi quyền camera trong cài đặt thiết bị, tắt nhắc lịch, xuất hoặc xóa lịch sử tập, đổi tên hiển thị, chặn người khác, đăng xuất và xóa tài khoản bất cứ lúc nào. Muốn hỏi về dữ liệu của bạn, hãy liên hệ địa chỉ dưới đây.</p>
 
     <h3>20. Thay đổi và liên hệ</h3>
     <p>Chúng tôi có thể cập nhật chính sách khi ứng dụng, backend, provider hoặc luồng dữ liệu thay đổi. Ngày hiệu lực và phiên bản đồng ý AI ở đầu trang xác định bản sửa đổi này. Nếu có câu hỏi về quyền riêng tư hoặc yêu cầu xóa, liên hệ <strong>RỒNG ẨN MÌNH</strong> qua <a href="mailto:ronganminh221@gmail.com">ronganminh221@gmail.com</a>.</p>

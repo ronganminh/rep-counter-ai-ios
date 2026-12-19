@@ -231,7 +231,7 @@ class _CoachWeekCardState extends State<CoachWeekCard> {
     final l = context.l10n;
     final w = c.week!;
     final view = c.view!;
-    final changed = w.proposed.length;
+    final changed = w.changedIds.length;
     final pending = c.pending;
     return Column(
       key: const Key('coach-week'),
@@ -299,6 +299,9 @@ class _CoachWeekCardState extends State<CoachWeekCard> {
         ? const <int>[]
         : CoachApply.changed(
             applied ? c.week!.previous[s.id]! : s.exerciseTargets, proposed);
+    // BR-05 PR C: a move to a free day of the week (before Accept).
+    final move = s == null || applied ? null : c.week!.moves[s.id];
+    final changed = changes.isNotEmpty || move != null || applied;
     final dayText = context.coachDayShort(d.date);
     return Semantics(
       container: true,
@@ -314,12 +317,14 @@ class _CoachWeekCardState extends State<CoachWeekCard> {
             width: 64,
             child: Text(dayText,
                 style: AppTypography.row15.copyWith(
-                    color: changes.isEmpty ? AppColors.text2 : AppColors.text)),
+                    color: changed ? AppColors.text : AppColors.text2)),
           ),
           Expanded(
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              if (changes.isEmpty) ...[
+              if ((move != null || applied) && changes.isEmpty) ...[
+                Text(current, style: AppTypography.row15),
+              ] else if (changes.isEmpty) ...[
                 Text(current, style: AppTypography.row15),
                 Text(l.ptNoChange,
                     // Q-1: text2 (7.0:1), not text3.
@@ -349,9 +354,21 @@ class _CoachWeekCardState extends State<CoachWeekCard> {
                       style: AppTypography.caption12
                           .copyWith(color: AppColors.text2)),
               ],
+              if (move != null)
+                Row(key: Key('coach-week-move-${s!.id}'), children: [
+                  const Icon(LucideIcons.calendarClock,
+                      size: 14, color: AppColors.accent),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(
+                        l.coachWeekMoveTo(context.coachDayShort(move)),
+                        style: AppTypography.row15
+                            .copyWith(color: AppColors.accent)),
+                  ),
+                ]),
             ]),
           ),
-          if (changes.isNotEmpty && s != null)
+          if (changed && s != null)
             applied
                 ? Column(mainAxisSize: MainAxisSize.min, children: [
                     Text(l.ptApplied,
@@ -426,9 +443,12 @@ class _ApplyAllSheet extends StatelessWidget {
                     Expanded(
                       child: Text(
                           [
-                            for (final i in CoachApply.changed(
-                                s.exerciseTargets, c.week!.proposed[id]!))
-                              '${context.exerciseName(s.exerciseTargets[i].exerciseId)} ${context.coachAmount(s.exerciseTargets[i])} → ${context.coachAmount(c.week!.proposed[id]![i])}'
+                            if (c.week!.proposed[id] case final p?)
+                              for (final i
+                                  in CoachApply.changed(s.exerciseTargets, p))
+                                '${context.exerciseName(s.exerciseTargets[i].exerciseId)} ${context.coachAmount(s.exerciseTargets[i])} → ${context.coachAmount(p[i])}',
+                            if (c.week!.moves[id] case final to?)
+                              l.coachWeekMoveTo(context.coachDayShort(to)),
                           ].join('\n'),
                           style: AppTypography.body14),
                     ),

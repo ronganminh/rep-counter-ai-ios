@@ -13,6 +13,7 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import {
   type CreditState,
+  type DailyPickClaim,
   handleAiRequest,
   type UsageCounts,
 } from "./handler.ts";
@@ -52,16 +53,42 @@ Deno.serve((req) =>
       return error || !data.user ? null : data.user.id;
     },
     providerConfigured: providers.some((p) => p.configured),
-    consume: (userId, requestId, kind) =>
+    // BR-05 PR C: the price comes from KIND_COST (handler.ts).
+    consume: (userId, requestId, kind, amount) =>
       rpc<CreditState & { status: "charged" | "duplicate" | "insufficient" }>(
         "ai_credit_consume",
-        { p_user: userId, p_request_id: requestId, p_kind: kind },
+        {
+          p_user: userId,
+          p_request_id: requestId,
+          p_kind: kind,
+          p_amount: amount,
+        },
       ),
     refund: (userId, requestId) =>
       rpc<CreditState & { refunded: boolean }>("ai_credit_refund", {
         p_user: userId,
         p_request_id: requestId,
       }),
+    dailyPick: {
+      claim: (userId, requestId) =>
+        rpc<DailyPickClaim>("ai_daily_pick_claim", {
+          p_user: userId,
+          p_request_id: requestId,
+        }),
+      save: async (userId, requestId, answer) => {
+        await rpc<boolean>("ai_daily_pick_save", {
+          p_user: userId,
+          p_request_id: requestId,
+          p_answer: answer,
+        });
+      },
+      release: async (userId, requestId) => {
+        await rpc<boolean>("ai_daily_pick_release", {
+          p_user: userId,
+          p_request_id: requestId,
+        });
+      },
+    },
     usage: (userId) => rpc<UsageCounts>("ai_usage_counts", { p_user: userId }),
     limits,
     loadHistory: (userId) =>

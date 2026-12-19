@@ -7,6 +7,7 @@ import {
   assertStringIncludes,
 } from "../_shared/assert.ts";
 import contract from "../../contracts/credits.json" with { type: "json" };
+import examples from "./fixtures/review_examples.json" with { type: "json" };
 import {
   type AiRequestDeps,
   type CreditState,
@@ -48,15 +49,18 @@ const chatPrompt: ProviderPrompt = {
   version: 2,
 };
 
+// BR-05 review v3: 06 §4 T1 (EN) with its context, so the default answer
+// passes the review check.
+const T1 = examples.good[0];
+const reviewContext = T1.context.en as Record<string, unknown>;
 const reviewJson = {
-  summary: "Solid set, tempo slowed at the end.",
-  fixes: ["Keep elbows at 45 degrees", "Breathe out on the push"],
+  ...T1.answers.en,
   next_session: [{
-    exercise_id: "pushup",
+    exercise_id: "push_up",
     sets: 3,
-    reps: 11,
+    reps: 13,
     seconds: null,
-    rest_seconds: 90,
+    rest_seconds: 75,
     change: "increase",
     note: "+1 rep per set",
   }],
@@ -324,17 +328,26 @@ Deno.test("schema: targets follow the plan model's limits", () => {
 Deno.test("schema: answers per kind, invalid items dropped", () => {
   const r = validateAnswer("workout_review", {
     ...reviewJson,
-    fixes: ["a", "b", "c", "d", ""],
+    compare: "  36 reps.  ",
     next_session: [...reviewJson.next_session, {
       exercise_id: "squat",
       sets: 99,
     }],
   })!;
   assert("fixes" in r);
-  assertEquals(r.fixes, ["a", "b", "c"]);
+  // v3 adds summary (the three sentences) and fixes (= [next]) for old apps.
+  assertEquals(r.compare, "36 reps.");
+  assertEquals(r.summary, `36 reps. ${reviewJson.good} ${reviewJson.next}`);
+  assertEquals(r.fixes, [reviewJson.next]);
+  assertEquals(r.next_action, "add_rep");
   assertEquals(r.next_session.length, 1);
+  // The old shape (summary + fixes only) is not a v3 answer.
   assertEquals(
-    validateAnswer("workout_review", { summary: "s", fixes: [] }),
+    validateAnswer("workout_review", { summary: "s", fixes: ["f"] }),
+    null,
+  );
+  assertEquals(
+    validateAnswer("workout_review", { ...reviewJson, good: 5 }),
     null,
   );
 
@@ -553,6 +566,7 @@ const v2 = (body: Record<string, unknown>) =>
       request_id: "r-1",
       locale: "en",
       version: 2,
+      context: reviewContext,
       ...body,
     }),
   });
@@ -562,7 +576,7 @@ Deno.test("v2: workout review returns validated data and text", async () => {
   const res = await handleAiRequest(
     v2({
       kind: "workout_review",
-      context: { workout: { reps: 30 }, plan: { goal: "strength" } },
+      context: { ...reviewContext, plan: { goal: "strength" } },
     }),
     f.d,
   );
@@ -572,16 +586,25 @@ Deno.test("v2: workout review returns validated data and text", async () => {
     Object.keys(body).sort(),
     edge.response_v2.filter((k) => k !== "memory").sort(),
   );
-  assertEquals(body.data.next_session[0].reps, 11);
-  assertStringIncludes(body.text, "Solid set");
-  assertStringIncludes(body.text, "• Keep elbows");
+  assertEquals(
+    Object.keys(body.data).sort(),
+    [...edge.workout_review.data_v3].sort(),
+  );
+  assertEquals(body.data.next_session[0].reps, 13);
+  assertEquals(body.data.fixes, [reviewJson.next]);
+  assertEquals(
+    body.text,
+    [reviewJson.compare, reviewJson.good, reviewJson.next].join("\n"),
+  );
+  assertEquals(res.headers.get("x-review-attempts"), "1");
   assertEquals(f.balance(), 9);
   // The provider got the app's numbers, the history summary and the locale.
   const ctx = f.prompts[0].context!;
-  assertEquals((ctx.workout as Record<string, number>).reps, 30);
+  assertEquals((ctx.workout as Record<string, number>).reps, 36);
   assertEquals((ctx.history as { workouts: number }).workouts, 1);
   assertEquals(ctx.locale, "en");
   assertEquals(f.prompts[0].version, 2);
+  assertEquals(f.prompts.length, 1);
 });
 
 Deno.test("v2: chat memory goes in and comes back; nothing is logged", async () => {
@@ -632,12 +655,20 @@ Deno.test("v2: text fallback, or refund when nothing is usable", async () => {
   const text = deps({
     complete: () => Promise.resolve("Rest tomorrow, then 3x10."),
   });
-  const r1 = await handleAiRequest(v2({ kind: "workout_review" }), text.d);
+  const r1 = await handleAiRequest(v2({ kind: "progress_review" }), text.d);
   assertEquals(r1.status, 200);
   const b1 = await r1.json();
   assertEquals(b1.text, "Rest tomorrow, then 3x10.");
   assertEquals(b1.data, null);
   assertStringIncludes(text.logs.join(), "ok_text_fallback");
+
+  // BR-05: a workout review is never delivered as unchecked text.
+  const plain = deps({
+    complete: () => Promise.resolve("Rest tomorrow, then 3x10."),
+  });
+  const r0 = await handleAiRequest(v2({ kind: "workout_review" }), plain.d);
+  assertEquals(r0.status, 422);
+  assertEquals(plain.balance(), 10, "refunded");
 
   const junk = deps({
     complete: () => Promise.resolve('{"unexpected": true}'),
@@ -649,10 +680,7 @@ Deno.test("v2: text fallback, or refund when nothing is usable", async () => {
 
 Deno.test("v2: missing history does not fail the request", async () => {
   const f = deps({ loadHistory: () => Promise.reject(new Error("db down")) });
-  const res = await handleAiRequest(
-    v2({ kind: "workout_review", context: { workout: {} } }),
-    f.d,
-  );
+  const res = await handleAiRequest(v2({ kind: "workout_review" }), f.d);
   assertEquals(res.status, 200);
   assertEquals(f.prompts[0].context!.history, null);
   assertStringIncludes(f.logs.join(), "history_unavailable");

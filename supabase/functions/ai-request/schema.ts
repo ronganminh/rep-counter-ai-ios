@@ -7,6 +7,7 @@
 // strings are trimmed and capped. The app re-checks targets before anything
 // reaches a plan (suggestion review: Accept / Edit / Dismiss).
 import type { Kind } from "./handler.ts";
+import { RULES } from "./review.ts";
 
 export type Change = "increase" | "maintain" | "decrease";
 
@@ -20,10 +21,19 @@ export interface TargetSuggestion {
   note: string;
 }
 
+/**
+ * BR-05 review v3 (06 §1): three sentences and a next action. `summary`
+ * (the three sentences joined) and `fixes` (= [next]) are added by the
+ * server for app builds before v3; the provider is not asked for them.
+ */
 export interface WorkoutReview {
+  compare: string;
+  good: string;
+  next: string;
+  next_action: string | null;
+  next_session: TargetSuggestion[];
   summary: string;
   fixes: string[];
-  next_session: TargetSuggestion[];
 }
 
 export interface PlanSuggestion {
@@ -150,14 +160,29 @@ const target = {
 
 const strings = { type: "array", items: { type: "string" } } as const;
 
+const planTarget = {
+  type: "object",
+  additionalProperties: false,
+  required: ["exercise_id", "sets", "reps", "seconds"],
+  properties: {
+    exercise_id: { type: "string" },
+    sets: { type: "integer" },
+    reps: { anyOf: [{ type: "integer" }, { type: "null" }] },
+    seconds: { anyOf: [{ type: "integer" }, { type: "null" }] },
+  },
+} as const;
+
 export const JSON_SCHEMAS: Partial<Record<Kind, Record<string, unknown>>> = {
+  // BR-05 review v3: what the provider writes (summary / fixes are derived).
   workout_review: {
     type: "object",
     additionalProperties: false,
-    required: ["summary", "fixes", "next_session"],
+    required: ["compare", "good", "next", "next_action", "next_session"],
     properties: {
-      summary: { type: "string" },
-      fixes: strings,
+      compare: { type: "string" },
+      good: { type: "string" },
+      next: { type: "string" },
+      next_action: { type: "string", enum: [...RULES.next_action] },
       next_session: { type: "array", items: target },
     },
   },
@@ -212,6 +237,51 @@ export const JSON_SCHEMAS: Partial<Record<Kind, Record<string, unknown>>> = {
       },
     },
   },
+  // BR-05 PR C: one exercise of today's session, its numbers and why.
+  daily_pick: {
+    type: "object",
+    additionalProperties: false,
+    required: [
+      "exercise_id",
+      "sets",
+      "reps",
+      "seconds",
+      "rest_seconds",
+      "reason",
+    ],
+    properties: {
+      exercise_id: { type: "string" },
+      sets: { type: "integer" },
+      reps: { anyOf: [{ type: "integer" }, { type: "null" }] },
+      seconds: { anyOf: [{ type: "integer" }, { type: "null" }] },
+      rest_seconds: { type: "integer" },
+      reason: { type: "string" },
+    },
+  },
+  // BR-05 PR C: per day of context.week, suggested targets and a move.
+  week_plan: {
+    type: "object",
+    additionalProperties: false,
+    required: ["days", "summary"],
+    properties: {
+      days: {
+        type: "array",
+        items: {
+          type: "object",
+          additionalProperties: false,
+          required: ["date", "current", "suggested", "move_to", "rest"],
+          properties: {
+            date: { type: "string" },
+            current: { type: "array", items: planTarget },
+            suggested: { type: "array", items: planTarget },
+            move_to: { anyOf: [{ type: "string" }, { type: "null" }] },
+            rest: { type: "boolean" },
+          },
+        },
+      },
+      summary: { type: "string" },
+    },
+  },
   coach_chat: {
     type: "object",
     additionalProperties: false,
@@ -226,16 +296,30 @@ const TARGET_SHAPE =
   '"rest_seconds": 0-600, "change": "increase"|"maintain"|"decrease", ' +
   '"note": string}';
 
+const PLAN_TARGET_SHAPE = '{"exercise_id": string, "sets": 1-10, ' +
+  '"reps": 1-100 or null, "seconds": 5-3600 or null}';
+
 /** The shape spelled out in the system prompt (for providers without schemas). */
 export function outputShape(kind: Kind): string {
   switch (kind) {
     case "workout_review":
-      return `{"summary": string, "fixes": [2-3 strings], "next_session": [${TARGET_SHAPE}]}`;
+      return `{"compare": string, "good": string, "next": string, ` +
+        `"next_action": ${
+          RULES.next_action.map((a) => `"${a}"`).join("|")
+        }, "next_session": [${TARGET_SHAPE}]}`;
     case "plan_suggestion":
       return `{"summary": string, "horizon": "tomorrow"|"next_week", ` +
         `"sessions": [{"day_offset": 1-7, "focus": string, "exercises": [${TARGET_SHAPE}]}]}`;
     case "progress_review":
       return `{"summary": string, "highlights": [2-3 strings], "focus_next_week": string}`;
+    case "daily_pick":
+      return `{"exercise_id": string, "sets": 1-10, "reps": 1-100 or null, ` +
+        `"seconds": 5-3600 or null (exactly one of reps / seconds), ` +
+        `"rest_seconds": 0-600, "reason": string}`;
+    case "week_plan":
+      return `{"days": [{"date": "YYYY-MM-DD", "current": [${PLAN_TARGET_SHAPE}], ` +
+        `"suggested": [${PLAN_TARGET_SHAPE}], "move_to": "YYYY-MM-DD" or null, ` +
+        `"rest": boolean}], "summary": string}`;
     case "reminder_batch":
       return `{"lines": [{"session_id": string, "text": string (one sentence, at most 100 characters)}]}`;
     default:
@@ -311,10 +395,29 @@ export function validateAnswer(
   if (!isObj(v)) return null;
   switch (kind) {
     case "workout_review": {
-      const summary = str(v["summary"], CAPS.text);
-      const fixes = strList(v["fixes"], CAPS.item, CAPS.fixes);
-      if (!summary || fixes.length === 0) return null;
-      return { summary, fixes, next_session: targets(v["next_session"]) };
+      // v3: the three sentences must be strings (empty ones are left to the
+      // review check, which names the rule); next_action is checked there too.
+      const [compare, good, next] = ["compare", "good", "next"].map((k) =>
+        // NFC: models may answer Vietnamese in decomposed form (NFD), while
+        // the rules and the app compare composed text (QA #144).
+        typeof v[k] === "string"
+          ? (v[k] as string).normalize("NFC").trim()
+          : null
+      );
+      if (compare === null || good === null || next === null) return null;
+      const action = v["next_action"];
+      return {
+        compare,
+        good,
+        next,
+        next_action: typeof action === "string" ? action : null,
+        next_session: targets(v["next_session"]),
+        summary: [compare, good, next].filter((t) => t).join(" ").slice(
+          0,
+          CAPS.text,
+        ),
+        fixes: next ? [next] : [],
+      };
     }
     case "plan_suggestion": {
       const summary = str(v["summary"], CAPS.text);
@@ -386,6 +489,11 @@ export function parseJsonText(raw: string): unknown {
 /** Plain text the app can show for any answer (the v1 `text` field). */
 export function answerText(kind: Kind, a: StructuredAnswer): string {
   if (kind === "coach_chat") return (a as ChatAnswer).reply;
+  if (kind === "workout_review") {
+    // v3: the three sentences, one per line (06 §1).
+    const r = a as WorkoutReview;
+    return [r.compare, r.good, r.next].join("\n");
+  }
   if (kind === "reminder_batch") {
     return (a as ReminderBatch).lines.map((l) => l.text).join("\n");
   }

@@ -108,6 +108,11 @@ void main() {
     expect(names.take(3).toList(), edge['kinds']);
     expect({...edge['kinds'] as List, ...edge['kinds_v2'] as List},
         names.toSet());
+    // BR-05 PR C: KIND_COST (DN-3 = B).
+    final cost = edge['kind_cost'] as Map;
+    for (final k in CreditedRequest.values) {
+      expect(k.cost, cost[k.wireName] ?? cost['default'], reason: k.wireName);
+    }
   });
 
   test('balance reads the weekly allowance (10 Free, Q5)', () async {
