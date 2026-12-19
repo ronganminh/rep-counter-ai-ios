@@ -64,6 +64,9 @@ flutter:
   assets:
     - assets/audio/
     - assets/vnext/
+    # BR-05: Coach review rules, a byte-identical copy of
+    # supabase/contracts/coach_review_rules.json (test compares the bytes).
+    - assets/coach/coach_review_rules.json
     # Movement demo clips (Pexels License, tool/fetch_guide_clips.py); listed
     # one by one so the README with their checksums is not bundled.
     - assets/guide/push-up.mp4

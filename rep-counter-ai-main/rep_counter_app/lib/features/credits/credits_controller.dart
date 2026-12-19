@@ -23,7 +23,7 @@ class CreditsController extends ChangeNotifier {
   final CreditedAiApi api;
 
   CreditBalance? _balance;
-  bool _loading = false, _failed = false, _disposed = false;
+  bool _loading = false, _failed = false, _offline = false, _disposed = false;
 
   CreditBalance? get balance => _balance;
   bool get loading => _loading;
@@ -31,6 +31,11 @@ class CreditsController extends ChangeNotifier {
   /// The last balance read failed (offline, server); [balance] keeps the
   /// previous value if there was one.
   bool get failed => _failed;
+
+  /// The last balance read got no answer from the server (no network).
+  /// Coach review then shows the on-phone summary and sends nothing
+  /// (BR-05 AC7).
+  bool get offline => _offline;
 
   bool get signedIn => auth.state is AuthSignedIn;
 
@@ -59,15 +64,24 @@ class CreditsController extends ChangeNotifier {
 
   /// Reads the balance (which also grants the week's allowance on the
   /// server). Never throws.
-  Future<void> refresh() async {
-    if (!signedIn || _loading) return;
+  Future<void> refresh() {
+    if (!signedIn) return Future.value();
+    // A read already running is shared, so its caller sees its result.
+    return _reading ??= _read().whenComplete(() => _reading = null);
+  }
+
+  Future<void>? _reading;
+
+  Future<void> _read() async {
     _loading = true;
     _notify();
     try {
       _balance = await api.balance();
       _failed = false;
+      _offline = false;
     } catch (e) {
       _failed = true;
+      _offline = e is BackendException && e.offline;
       if (e is BackendException && e.notSignedIn) auth.markExpired();
     }
     _loading = false;

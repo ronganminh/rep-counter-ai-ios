@@ -106,11 +106,22 @@ sealed class CoachAnswer {
       case CreditedRequest.workoutReview:
         final summary = str(data['summary']);
         final fixes = strs(data['fixes']);
-        if (summary == null || fixes.isEmpty) return null;
+        // BR-05 (review v3): three sentences and a next action; older
+        // answers have only `summary` and `fixes`.
+        final compare = str(data['compare']);
+        final good = str(data['good']);
+        final next = str(data['next']);
+        final three = compare != null && good != null && next != null;
+        if (!three && (summary == null || fixes.isEmpty)) return null;
+        final action = data['next_action'];
         return CoachWorkoutReview(
-            summary: summary,
-            fixes: fixes,
-            nextSession: CoachTarget.listFrom(data['next_session']));
+            summary: summary ?? '$compare $good $next',
+            fixes: fixes.isEmpty ? [next!] : fixes,
+            nextSession: CoachTarget.listFrom(data['next_session']),
+            compare: compare,
+            good: good,
+            next: next,
+            nextAction: action is String ? action : null);
       case CreditedRequest.planSuggestion:
         final summary = str(data['summary']);
         final horizon = data['horizon'];
@@ -142,10 +153,22 @@ sealed class CoachAnswer {
 
 class CoachWorkoutReview extends CoachAnswer {
   const CoachWorkoutReview(
-      {required this.summary, required this.fixes, required this.nextSession});
+      {required this.summary,
+      required this.fixes,
+      required this.nextSession,
+      this.compare,
+      this.good,
+      this.next,
+      this.nextAction});
   final String summary;
   final List<String> fixes;
   final List<CoachTarget> nextSession;
+
+  /// BR-05 review v3: the three sentences (06 §1) and `next_action`. Null
+  /// in answers from servers before v3.
+  final String? compare, good, next, nextAction;
+
+  bool get hasThreeLines => compare != null && good != null && next != null;
   @override
   List<CoachTarget> get targets => nextSession;
 }
