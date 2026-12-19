@@ -106,6 +106,16 @@ const _t1 = {
   ],
 };
 
+/// [_t1] vi in NFD (generated with Python unicodedata).
+const _nfd = {
+  '36 rep h\u{ED}t \u{111}\u{1EA5}t, h\u{1A1}n th\u{1EE9} Hai 4 rep, nh\u{1ECB}p 2,1 gi\u{E2}y/rep thay v\u{EC} 2,4, ngh\u{1EC9} 75 gi\u{E2}y thay v\u{EC} 90.':
+      '36 rep hi\u{301}t \u{111}a\u{302}\u{301}t, ho\u{31B}n thu\u{31B}\u{301} Hai 4 rep, nhi\u{323}p 2,1 gia\u{302}y/rep thay vi\u{300} 2,4, nghi\u{309} 75 gia\u{302}y thay vi\u{300} 90.',
+  'Set cu\u{1ED1}i gi\u{1EEF} \u{111}\u{1B0}\u{1EE3}c 11 rep trong khi th\u{1EE9} Hai t\u{1EE5}t c\u{F2}n 9, ph\u{1EA7}n cu\u{1ED1}i bu\u{1ED5}i c\u{1EE7}a b\u{1EA1}n \u{111}ang kho\u{1EBB} l\u{EA}n.':
+      'Set cuo\u{302}\u{301}i giu\u{31B}\u{303} \u{111}u\u{31B}o\u{31B}\u{323}c 11 rep trong khi thu\u{31B}\u{301} Hai tu\u{323}t co\u{300}n 9, pha\u{302}\u{300}n cuo\u{302}\u{301}i buo\u{302}\u{309}i cu\u{309}a ba\u{323}n \u{111}ang khoe\u{309} le\u{302}n.',
+  'Bu\u{1ED5}i sau l\u{E0}m 3 \u{D7} 13, ngh\u{1EC9} 75 gi\u{E2}y, v\u{E0} d\u{1EEB}ng set khi rep kh\u{F4}ng c\u{F2}n xu\u{1ED1}ng \u{111}\u{1EE7} s\u{E2}u.':
+      'Buo\u{302}\u{309}i sau la\u{300}m 3 \u{D7} 13, nghi\u{309} 75 gia\u{302}y, va\u{300} du\u{31B}\u{300}ng set khi rep kho\u{302}ng co\u{300}n xuo\u{302}\u{301}ng \u{111}u\u{309} sa\u{302}u.',
+};
+
 Map<String, Object?> _v3(List<String> lines) => {
       'compare': lines[0],
       'good': lines[1],
@@ -306,5 +316,39 @@ void main() {
         home: Scaffold(body: CoachReviewEntry(record: now))));
     expect(find.byKey(const Key('coach-review-entry')), findsNothing);
     expect(AiCoachV2.enabled, isFalse);
+  });
+
+  testWidgets('NFD answer (vi): checked and shown composed, from the coach',
+      (tester) async {
+    // The model sent Vietnamese decomposed (QA #144).
+    final nfd = [
+      for (final l in _t1['vi']!) _nfd[l] ?? l,
+    ];
+    expect(nfd, isNot(equals(_t1['vi'])));
+    api.data = (_) => _v3(nfd);
+    await open(tester, lang: AppLanguage.vi);
+    expect(find.byKey(const Key('coach-review-lines')), findsOneWidget);
+    expect(find.byKey(const Key('coach-review-fallback-label')), findsNothing);
+    for (var i = 0; i < 3; i++) {
+      expect(line(tester, i), _t1['vi']![i]);
+    }
+  });
+
+  testWidgets('Retry after invalid_answer reuses the request id',
+      (tester) async {
+    api.fail = const BackendException('invalid_answer',
+        status: 422, body: {'error': 'invalid_answer', 'balance': 10});
+    await open(tester);
+    expect(find.byKey(const Key('coach-review-failed')), findsOneWidget);
+    api.fail = null;
+    api.data = (_) => _v3(_t1['en']!);
+    await tester.ensureVisible(find.byKey(const Key('coach-review-retry')));
+    await tester.tap(find.byKey(const Key('coach-review-retry')));
+    await settle(tester);
+    expect(api.calls, hasLength(2));
+    // Same id: the server refunds the first charge and charges the retry
+    // once (BR-05 B), so this review never costs two credits.
+    expect(api.calls[1].requestId, api.calls[0].requestId);
+    expect(find.byKey(const Key('coach-review-lines')), findsOneWidget);
   });
 }
