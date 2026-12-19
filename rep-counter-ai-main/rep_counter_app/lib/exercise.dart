@@ -89,44 +89,60 @@ typedef SignalFn = ({double? left, double? right}) Function(
       ),
     );
 
-double? _forearmTiltOne(Offset? elbow, Offset? wrist) {
-  if (elbow == null || wrist == null) return null;
-  final d = elbow - wrist;
-  final len = d.distance;
-  if (len < 1e-3) return null;
-  // y của ảnh hướng xuống, nên (y_khuỷu - y_cổtay) > 0 <=> cổ tay CAO hơn khuỷu
-  return d.dy / len;
-}
-
-/// Cuốn tạ: độ nghiêng cẳng tay ([_forearmTiltOne]) từng tay, nhưng bỏ (null) tay đang
-/// giơ cao — khuỷu ngang vai trở lên, hoặc cổ tay cao hơn vai quá nửa cánh
-/// tay trên. Đó là vươn vai, gãi đầu, gồng khoe cơ, không phải cuốn tạ: trên
-/// video thật của owner (65 rep) đỉnh rep thật có khuỷu luôn dưới vai
-/// (≥ 0,80 cánh tay trên) và cổ tay cao hơn vai nhiều nhất 0,14; cú vươn tay
-/// lúc nghỉ (543 s) có khuỷu trên vai và cổ tay cao hơn vai 1,3. Tay bị bỏ
-/// thì tracker của tay đó huỷ chu kỳ đang dở, nên không thành rep.
+/// Cuốn tạ: độ cao cổ tay so với khuỷu, chia cho cánh tay trên
+/// ((y_khuỷu - y_cổtay) / |vai - khuỷu|, kẹp trong [-1, 1]): tay buông ≈ -0,85,
+/// đỉnh cuốn ≈ +0,3..+1 (L-D62).
+///
+/// Trước đây chia cho cẳng tay (độ nghiêng cẳng tay). Cuốn về phía máy thì
+/// cẳng tay co lại còn vài pixel và trên ML Kit (iOS/Android) giá trị đó nhảy
+/// dấu giữa hai khung, nên sót rep cuối set; cánh tay trên giữ thước đo ổn định.
+///
+/// Bỏ (null) tay đang giơ cao: khuỷu ngang vai trở lên, cổ tay cao hơn vai quá
+/// nửa cánh tay trên, hoặc cổ tay đã qua vai khi khuỷu nhấc lên (< 0,9 cánh
+/// tay trên dưới vai) — vươn vai, gãi đầu, gồng khoe cơ. Trên video của owner
+/// đỉnh rep thật có cổ tay dưới vai và khuỷu ≥ 0,78 cánh tay trên dưới vai;
+/// khung đầu của cú vươn tay lúc nghỉ (543 s) có cổ tay +0,29 trên vai, khuỷu
+/// 0,84. Tay bị bỏ thì tracker của tay đó huỷ chu kỳ đang dở.
+///
+/// Khi cả hai tay cùng ở trên mức ngang (> 0) mà lệch nhau quá [_curlEchoGap],
+/// tay thấp hơn bị giữ ở 0: quay nghiêng, ML Kit vẽ tay phía xa nhái theo tay
+/// gần, trễ 0,4–0,8 s, thành rep đôi (Pexels 34957899). Giữ ở 0 chứ không
+/// null để không huỷ chu kỳ của tay đó.
 ({double? left, double? right}) _curlForearmTilt(Landmarks lm, double ml) {
   if (_curlBentOver(lm, ml)) return (left: null, right: null);
   double? one(PoseLandmarkType sh, PoseLandmarkType el, PoseLandmarkType wr) {
     final e = lm.pt(el, minLikelihood: ml);
     final w = lm.pt(wr, minLikelihood: ml);
-    final tilt = _forearmTiltOne(e, w);
     final s = lm.pt(sh, minLikelihood: ml);
-    if (tilt == null || s == null) return tilt;
-    final upper = (e! - s).distance;
-    if (upper < 1e-3) return tilt;
+    if (e == null || w == null || s == null) return null;
+    final upper = (e - s).distance;
+    if (upper < 1e-3) return null;
     if ((e.dy - s.dy) / upper < _curlElbowBelowShoulderMin) return null;
-    if ((s.dy - w!.dy) / upper > _curlWristAboveShoulderMax) return null;
-    return tilt;
+    if ((s.dy - w.dy) / upper > _curlWristAboveShoulderMax) return null;
+    if ((s.dy - w.dy) / upper > 0 &&
+        (e.dy - s.dy) / upper < _curlElbowLiftedMax) {
+      return null;
+    }
+    return ((e.dy - w.dy) / upper).clamp(-1.0, 1.0);
   }
 
-  return (
-    left: one(PoseLandmarkType.leftShoulder, PoseLandmarkType.leftElbow,
-        PoseLandmarkType.leftWrist),
-    right: one(PoseLandmarkType.rightShoulder, PoseLandmarkType.rightElbow,
-        PoseLandmarkType.rightWrist),
-  );
+  var l = one(PoseLandmarkType.leftShoulder, PoseLandmarkType.leftElbow,
+      PoseLandmarkType.leftWrist);
+  var r = one(PoseLandmarkType.rightShoulder, PoseLandmarkType.rightElbow,
+      PoseLandmarkType.rightWrist);
+  if (l != null && r != null && l > 0 && r > 0 &&
+      (l - r).abs() > _curlEchoGap) {
+    if (l < r) {
+      l = 0;
+    } else {
+      r = 0;
+    }
+  }
+  return (left: l, right: r);
 }
+
+const _curlEchoGap = 0.1;
+const _curlElbowLiftedMax = 0.9;
 
 /// Thân gập về phía máy (cúi đặt tạ xuống, nhặt tạ): chiều cao thân trên ảnh
 /// ngắn hơn đùi. Đứng thẳng thì thân ≥ 1,16 lần đùi ở mọi rep thật của ba
@@ -305,11 +321,19 @@ bool _standingForCurl(Landmarks lm, double ml) {
   ].whereType<Offset>().toList();
   if (knees.isEmpty) return true;
   final kneeY = knees.map((k) => k.dy).reduce((a, b) => a + b) / knees.length;
-  return (kneeY - hp.dy) >= torso * _curlThighMin;
+  final thigh = kneeY - hp.dy;
+  // Gối cao hơn hông rõ rệt: không phải tư thế ngồi mà là ML Kit đặt sai gối
+  // (Pexels 35075300 trên iOS/Android, người đứng cuốn tạ). Bỏ qua bước này.
+  if (thigh < -torso * _curlKneeAboveHipNoise) return true;
+  return thigh >= torso * _curlThighMin;
 }
 
 const _curlTorsoTiltMax = 25.0;
-const _curlThighMin = 0.5;
+// Ngồi trước máy: đùi ngắn lại còn ≈ 0,2 thân trên ảnh; đứng ≈ 0,6–0,9.
+// ML Kit đặt gối dao động 0–0,5 thân khi đứng cuốn tạ ở góc chéo (Pexels
+// 35075300), nên mức cũ 0,5 đóng cổng giữa set (L-D62).
+const _curlThighMin = 0.25;
+const _curlKneeAboveHipNoise = 0.05;
 
 /// Điều kiện thô của một frame trước khi áp dụng chống rung theo thời gian.
 typedef CountGate = bool Function(Landmarks lm, double minLikelihood);
@@ -479,10 +503,13 @@ const dumbbellCurl = ExerciseProfile(
   id: 'curl',
   name: 'Cuốn tạ đơn',
   signal: _curlForearmTilt,
-  signalLabel: 'độ nghiêng cẳng tay',
-  repHi: 0.15,
-  repLo: -0.55,
-  minAmplitude: 0.60,
+  signalLabel: 'độ cao cổ tay',
+  // Thang cánh tay trên (L-D62). Đỉnh rep thật trên ML Kit ≥ 0,25 (trừ 2 rep
+  // nông của owner); đứng dậy/ngồi xuống với hai tay nhấc đều 0,21–0,22
+  // (273,6 s, Android) và cú vung đặt tạ 682 s ≤ 0,17. Biên ở 0,22 còn mỏng.
+  repHi: 0.22,
+  repLo: -0.40,
+  minAmplitude: 0.50,
   orientation: BodyOrientation.vertical,
   minLikelihood: 0.5,
   // Hông vào danh sách (cổng đứng thẳng cần hông): 8 điểm, thiếu tối đa 2 —
@@ -505,9 +532,10 @@ const dumbbellCurl = ExerciseProfile(
   minPeriod: Duration(milliseconds: 1500),
   countGate: _standingForCurl,
   countGateGrace: Duration(seconds: 1),
-  // Đỉnh cuốn tạ chỉ dài 0,4–0,6 s. 5 khung ở 5 fps (1 s) san phẳng đỉnh và
-  // sót rep (set 4: 6–7/16); 0,35 s giữ 5 khung ở ~15 fps, 2 khung ở 5 fps.
-  smoothDuration: Duration(milliseconds: 350),
+  // Đỉnh cuốn tạ chỉ dài 0,4–0,6 s. 150 ms: 1 mẫu ở 5 fps (CI replay), 2–3
+  // khung ở 15 fps. 350 ms (2 mẫu ở 5 fps) san đỉnh ngắn của ML Kit và sót rep
+  // cuối set 4 (L-D62).
+  smoothDuration: Duration(milliseconds: 150),
   setupHint: 'Đứng thẳng, thấy rõ vai và hai cẳng tay trong khung.',
 );
 
