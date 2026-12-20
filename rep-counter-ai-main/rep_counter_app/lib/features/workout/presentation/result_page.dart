@@ -15,6 +15,8 @@ import '../../credits/ai_coach_v2.dart';
 import '../../achievements/achievement.dart';
 import '../../achievements/achievement_service.dart';
 import '../../achievements/presentation/achievement_earned_card.dart';
+import '../../beta/beta_clip.dart';
+import '../../beta/beta_clip_ui.dart';
 import '../../beta/beta_feedback.dart';
 import 'widgets/form_score_details.dart';
 import 'widgets/result_feedback_card.dart';
@@ -31,7 +33,9 @@ class ResultPage extends StatefulWidget {
       this.aiConfigured,
       this.historyStore,
       this.timedBestLoader,
-      this.offerAutomaticAi = false});
+      this.offerAutomaticAi = false,
+      this.betaClip,
+      this.betaClipSkipped});
   final WorkoutRecord record;
   final bool readOnly;
   final AnalyzeWorkout? analyze;
@@ -40,6 +44,10 @@ class ResultPage extends StatefulWidget {
   final WorkoutHistoryStore? historyStore;
   final TimedPreviousBestLoader? timedBestLoader;
   final bool offerAutomaticAi;
+
+  /// L-D72: the recorded first set (beta clip builds only), or why none.
+  final BetaClipFile? betaClip;
+  final BetaClipSkip? betaClipSkipped;
   @override
   State<ResultPage> createState() => _ResultPageState();
 }
@@ -290,6 +298,13 @@ class _ResultPageState extends State<ResultPage> {
                       const SizedBox(height: 8),
                       BetaCountWrongButton(record: r),
                     ],
+                    if (!widget.readOnly &&
+                        BetaClip.enabled &&
+                        BetaFeedback.offerFor(r))
+                      BetaClipResultCard(
+                          record: r,
+                          clip: widget.betaClip,
+                          skipped: widget.betaClipSkipped),
                     if (_newAchievements.isNotEmpty) ...[
                       const SizedBox(height: 28),
                       for (var i = 0; i < _newAchievements.length; i++) ...[

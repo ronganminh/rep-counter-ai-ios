@@ -1,0 +1,40 @@
+{
+  "description": "Beta clip upload (L-D72). Builds with ENABLE_BETA_CLIP_UPLOAD upload a set's video to the private bucket beta-clips at <user_id>/<id>.mp4 (15 MB max, mp4/mov, 20 per 24 h), then call beta_clip_add with the counts. Owner-only RLS; purge after 30 days by the purge-beta-clips Edge Function; account deletion removes the folder and the rows. Checked by supabase/tests/beta_clips.test.sql and test/features/beta/beta_clip_test.dart.",
+  "bucket": {
+    "id": "beta-clips",
+    "public": false,
+    "file_size_limit": 15728640,
+    "allowed_mime_types": ["video/mp4", "video/quicktime"],
+    "daily_uploads": 20,
+    "retention_days": 30
+  },
+  "functions": {
+    "beta_clip_add": {
+      "params": [
+        "p_id",
+        "p_exercise_id",
+        "p_app_reps",
+        "p_user_reps",
+        "p_camera_angle",
+        "p_duration_ms",
+        "p_size_bytes",
+        "p_fps_before",
+        "p_fps_during",
+        "p_app_version",
+        "p_platform"
+      ],
+      "returns": { "id": "string", "storage_path": "string" }
+    }
+  },
+  "service_functions": {
+    "beta_clips_expired": {
+      "params": ["p_limit"],
+      "returns": "array"
+    }
+  },
+  "errors": {
+    "not_signed_in": "28000",
+    "invalid_argument": "22023",
+    "daily_limit": "54000"
+  }
+}

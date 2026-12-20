@@ -20,6 +20,7 @@ export const USER_TABLES = [
   "inbox_items",
   "ai_daily_pick",
   "beta_feedback",
+  "beta_clips",
 ] as const;
 
 const admin = createClient(
@@ -48,6 +49,17 @@ Deno.serve((req) =>
     appleConfigured: apple !== null,
     revokeApple: (code) => revokeAppleAuthorizationCode(code, apple!),
     async deleteUserData(userId) {
+      // Beta clips (L-D72): the user's folder in the private bucket. The
+      // Storage API deletes the files; the rows go with USER_TABLES below.
+      for (let round = 0; round < 50; round++) {
+        const { data: files, error } = await admin.storage
+          .from("beta-clips").list(userId, { limit: 100 });
+        if (error) throw new Error("list beta-clips failed");
+        if (!files || files.length === 0) break;
+        const { error: removeError } = await admin.storage.from("beta-clips")
+          .remove(files.map((f) => `${userId}/${f.name}`));
+        if (removeError) throw new Error("remove beta-clips failed");
+      }
       for (const table of USER_TABLES) {
         const { error } = await admin.from(table).delete().eq(
           "user_id",

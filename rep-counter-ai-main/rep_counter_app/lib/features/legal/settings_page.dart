@@ -33,6 +33,8 @@ import '../workout/presentation/guided_timer_settings.dart';
 import 'legal_page.dart';
 import 'voice_cadence_page.dart';
 import '../../core/i18n/l10n.dart';
+import '../beta/beta_clip.dart';
+import '../beta/beta_clip_ui.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -346,6 +348,11 @@ class _SettingsPageState extends State<SettingsPage> {
                           const LegalPage(kind: LegalKind.privacy)))),
             ]),
         const GuidedTimerSettingsGroup(),
+        // L-D72: TestFlight / staging only (never production).
+        if (BetaClip.enabled)
+          SettingsGroup(
+              title: context.l10n.betaClipSettingsTitle,
+              children: const [BetaClipSettingsSection()]),
         SettingsGroup(title: context.l10n.legacySettingsPageData, children: [
           FutureBuilder<int>(
               future: _count,

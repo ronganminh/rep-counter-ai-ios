@@ -66,6 +66,12 @@ class FeatureFlags {
   /// Id các bài beta. Chỉ bài đã có profile đếm mới vào [cameraExerciseIds].
   static const Set<String> betaExerciseIds = {'squat', 'situp', 'jumping_jack'};
 
+  /// Gửi clip beta (L-D72): tester đã đồng ý có thể gửi video set đầu của
+  /// buổi tập kèm số đếm để cải thiện đếm rep. Chỉ staging / TestFlight;
+  /// production luôn tắt (gate `check_app_store_readiness.py`).
+  static const bool enableBetaClipUpload =
+      bool.fromEnvironment('ENABLE_BETA_CLIP_UPLOAD', defaultValue: false);
+
   /// Bài [id] đang chạy ở chế độ beta (cờ bật và là bài beta).
   static bool isBeta(String id) =>
       enableBetaExercises && betaExerciseIds.contains(id);

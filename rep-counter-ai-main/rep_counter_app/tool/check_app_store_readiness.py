@@ -151,6 +151,8 @@ PRODUCTION_FLAGS = {
     "ENABLE_CURL_CAMERA": False,
     # L-D70: squat, crunch and jumping jack are TestFlight / staging beta only.
     "ENABLE_BETA_EXERCISES": False,
+    # L-D72: clip upload is TestFlight / staging only; no store privacy change.
+    "ENABLE_BETA_CLIP_UPLOAD": False,
     "APPLE_SIGN_IN_ENABLED": True,
 }
 STAGING_SUPABASE_REF = "rvysencgtomkzwgdjaqh"

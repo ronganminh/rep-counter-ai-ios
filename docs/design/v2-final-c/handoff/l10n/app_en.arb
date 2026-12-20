@@ -20440,5 +20440,122 @@
   "betaFeedbackThanks": "Thanks! Your count was saved.",
   "@betaFeedbackThanks": {
     "description": "L-D70 beta exercises (2026-12-20): snackbar after sending. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipOfferTitle": "Help improve rep counting",
+  "@betaClipOfferTitle": {
+    "description": "L-D72 beta clip upload (2026-12-20): result-screen card inviting testers to send set videos. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipOfferBody": "Send short videos of your sets with your own count. You decide for every clip.",
+  "@betaClipOfferBody": {
+    "description": "L-D72 beta clip upload (2026-12-20): card body. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipOfferButton": "Learn more",
+  "@betaClipOfferButton": {
+    "description": "L-D72 beta clip upload (2026-12-20): opens the consent screen. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipConsentTitle": "Send videos of your sets?",
+  "@betaClipConsentTitle": {
+    "description": "L-D72 beta clip upload (2026-12-20): consent screen title. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipConsentRecord": "While you train, the app records your first set (up to 60 seconds, no sound). Nothing leaves your phone unless you tap Send clip on the result screen.",
+  "@betaClipConsentRecord": {
+    "description": "L-D72 beta clip upload (2026-12-20): consent: what is recorded. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipConsentFace": "The video shows your body and may show your face and your room.",
+  "@betaClipConsentFace": {
+    "description": "L-D72 beta clip upload (2026-12-20): consent: face may be in frame. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipConsentUse": "It is used only to improve rep counting. Only the RepCoach development team can watch it.",
+  "@betaClipConsentUse": {
+    "description": "L-D72 beta clip upload (2026-12-20): consent: purpose and who sees it. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipConsentDelete": "Clips are deleted after 30 days. You can delete all of them at any time in Settings › Beta clips.",
+  "@betaClipConsentDelete": {
+    "description": "L-D72 beta clip upload (2026-12-20): consent: retention and deletion. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipConsentNo": "Saying no changes nothing in your training.",
+  "@betaClipConsentNo": {
+    "description": "L-D72 beta clip upload (2026-12-20): consent: declining is free. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipConsentAccept": "Allow recording",
+  "@betaClipConsentAccept": {
+    "description": "L-D72 beta clip upload (2026-12-20): consent: accept (same weight as decline). Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipConsentDecline": "No thanks",
+  "@betaClipConsentDecline": {
+    "description": "L-D72 beta clip upload (2026-12-20): consent: decline (same weight as accept). Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipSendTitle": "Send this clip to improve rep counting",
+  "@betaClipSendTitle": {
+    "description": "L-D72 beta clip upload (2026-12-20): result-screen card with a recorded clip. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipSendBody": "{seconds} s video of your first set. It is deleted from this phone when you leave this screen.",
+  "@betaClipSendBody": {
+    "description": "L-D72 beta clip upload (2026-12-20): card body; {seconds} is the clip length. Source EN · VI machine-assisted, needs native review (D-41)",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "betaClipSendButton": "Send clip",
+  "@betaClipSendButton": {
+    "description": "L-D72 beta clip upload (2026-12-20): opens the count sheet, then sends. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipSent": "Clip sent. Thank you!",
+  "@betaClipSent": {
+    "description": "L-D72 beta clip upload (2026-12-20): snackbar after upload. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipNeedsWifi": "You're not on Wi-Fi. Clips are sent on Wi-Fi only unless you choose otherwise.",
+  "@betaClipNeedsWifi": {
+    "description": "L-D72 beta clip upload (2026-12-20): dialog when on mobile data. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipSendMobile": "Send on mobile data",
+  "@betaClipSendMobile": {
+    "description": "L-D72 beta clip upload (2026-12-20): dialog action. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipCancel": "Cancel",
+  "@betaClipCancel": {
+    "description": "L-D72 beta clip upload (2026-12-20): dialog action. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipTooLarge": "This clip is larger than 15 MB and can't be sent.",
+  "@betaClipTooLarge": {
+    "description": "L-D72 beta clip upload (2026-12-20): error. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipDailyLimit": "You've sent 20 clips today. Try again tomorrow.",
+  "@betaClipDailyLimit": {
+    "description": "L-D72 beta clip upload (2026-12-20): error. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipNotSignedIn": "Sign in to send clips.",
+  "@betaClipNotSignedIn": {
+    "description": "L-D72 beta clip upload (2026-12-20): error. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipFailed": "Couldn't send the clip. Try again.",
+  "@betaClipFailed": {
+    "description": "L-D72 beta clip upload (2026-12-20): error. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipFpsDrop": "No clip this time: recording slowed rep counting on this phone.",
+  "@betaClipFpsDrop": {
+    "description": "L-D72 beta clip upload (2026-12-20): result note when recording was stopped. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipSettingsTitle": "Beta clips",
+  "@betaClipSettingsTitle": {
+    "description": "L-D72 beta clip upload (2026-12-20): settings section. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipSettingsRecord": "Record my sets",
+  "@betaClipSettingsRecord": {
+    "description": "L-D72 beta clip upload (2026-12-20): settings switch (consent). Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipSettingsDelete": "Delete my sent clips",
+  "@betaClipSettingsDelete": {
+    "description": "L-D72 beta clip upload (2026-12-20): settings button. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipDeleted": "Your clips were deleted.",
+  "@betaClipDeleted": {
+    "description": "L-D72 beta clip upload (2026-12-20): snackbar. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipDeleteFailed": "Couldn't delete. Check your connection and try again.",
+  "@betaClipDeleteFailed": {
+    "description": "L-D72 beta clip upload (2026-12-20): snackbar. Source EN · VI machine-assisted, needs native review (D-41)"
   }
 }
