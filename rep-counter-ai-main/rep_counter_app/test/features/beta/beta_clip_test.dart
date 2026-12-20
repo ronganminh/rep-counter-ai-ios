@@ -393,10 +393,8 @@ void main() {
       expect(side['resolution'], '1080p');
       expect(side['fps_baseline'], 28.0);
       expect(side['fps_during'], 27.5);
-      expect(
-          side.keys.toSet(),
-          {...(_contract['sidecar_fields'] as List).cast<String>(),
-            'stopped_low_disk'});
+      expect(side.keys.toSet(),
+          (_contract['sidecar_fields'] as List).cast<String>().toSet());
       expect(puts.map((p) => (p.$2, p.$3)), [(0, 4), (4, 4), (8, 2)]);
       expect(api.calls.last, {
         'action': 'complete',

@@ -116,6 +116,7 @@
     "fps_baseline",
     "fps_during",
     "fps_drop",
+    "stopped_low_disk",
     "device_model",
     "os_version",
     "platform",
