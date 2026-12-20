@@ -12,8 +12,8 @@ off).
 STAGING build 22. Please test:
 1. Beta exercises: Squat, Crunch and Jumping jack now count with the camera (BETA badge). Place the phone as shown and do 2 sets of each. Counts are not final.
 2. Count wrong? On the result screen, tap "Count wrong?" and enter how many reps you really did, plus the camera angle if you know it.
-3. Send clips (new, opt-in): on a result screen, "Help improve rep counting" › Learn more explains it. If you allow it, the app records your FIRST set (max 60 s, no sound). Nothing is sent unless you tap "Send clip" and enter your own count. Clips go over Wi-Fi by default, are watched only by the RepCoach development team, and are deleted after 30 days. Settings › Beta clips turns recording off or deletes everything you sent. The video may show your face and your room: choose a spot you are fine with.
-4. If the result says "No clip this time: recording slowed rep counting", please tell us your phone model.
+3. Beta videos (new, opt-in): on a result screen, "Help improve rep counting" › Learn more explains it. If you allow it, the app records your WHOLE workout in good quality (1080p, no sound). Nothing is sent unless you tap "Send video" and enter your own count. Videos upload on Wi-Fi while the phone is charging (Settings › Beta videos can change that), are watched only by the RepCoach development team, and are deleted after 30 days. Settings › Beta videos turns recording off or deletes everything you sent. The video may show your face and your room: choose a spot you are fine with. The app needs 2 GB free to record.
+4. If the result says recording slowed rep counting, tell us your phone model (the app switches to 720p next time). If it says the beta video storage is nearly full, tell us too.
 Also check: onboarding to first push-up in under 60 s, Coach review (3 sentences), daily pick on Home.
 ```
 
@@ -23,7 +23,7 @@ Also check: onboarding to first push-up in under 60 s, Coach review (3 sentences
 Bản STAGING build 22. Nhờ bạn thử:
 1. Bài beta: Squat, Gập bụng (crunch) và Jumping jack đã đếm bằng camera (nhãn BETA). Đặt máy như hướng dẫn và tập 2 set mỗi bài. Số đếm chưa phải bản cuối.
 2. Đếm sai? Ở màn kết quả, bấm "Đếm sai?" và nhập số rep bạn thực sự tập, kèm góc đặt máy nếu biết.
-3. Gửi clip (mới, cần bạn đồng ý): ở màn kết quả, "Giúp cải thiện đếm rep" › Tìm hiểu thêm sẽ giải thích. Nếu bạn cho phép, app quay SET ĐẦU (tối đa 60 giây, không có tiếng). Không có gì được gửi trừ khi bạn bấm "Gửi clip" và nhập số bạn tự đếm. Clip mặc định chỉ gửi qua Wi-Fi, chỉ đội phát triển RepCoach được xem và tự xoá sau 30 ngày. Cài đặt › Clip beta để tắt quay hoặc xoá mọi clip đã gửi. Video có thể lọt khuôn mặt và căn phòng: hãy chọn chỗ tập bạn thấy thoải mái.
-4. Nếu màn kết quả báo "Lần này không có clip: việc quay làm chậm đếm rep", hãy cho đội biết đời máy của bạn.
+3. Video beta (mới, cần bạn đồng ý): ở màn kết quả, "Giúp cải thiện đếm rep" › Tìm hiểu thêm sẽ giải thích. Nếu bạn cho phép, app quay NGUYÊN BUỔI tập ở chất lượng tốt (1080p, không có tiếng). Không có gì được gửi trừ khi bạn bấm "Gửi video" và nhập số bạn tự đếm. Video tải lên khi có Wi-Fi và điện thoại đang sạc (đổi được ở Cài đặt › Video beta), chỉ đội phát triển RepCoach được xem và tự xoá sau 30 ngày. Cài đặt › Video beta để tắt quay hoặc xoá mọi video đã gửi. Video có thể lọt khuôn mặt và căn phòng: hãy chọn chỗ tập bạn thấy thoải mái. Máy cần còn trống 2 GB để quay.
+4. Nếu màn kết quả báo việc quay làm chậm đếm rep, hãy cho đội biết đời máy (lần sau app tự quay 720p). Nếu app báo kho video beta gần đầy, cũng báo cho đội.
 Kiểm tra thêm: từ onboarding tới rep hít đất đầu tiên dưới 60 giây, Coach review (3 câu), gợi ý hằng ngày ở Trang chủ.
 ```

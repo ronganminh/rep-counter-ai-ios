@@ -3,51 +3,60 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:camera/camera.dart';
-import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:disk_space_plus/disk_space_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
-import '../../core/backend/backend_rpc.dart';
-import '../../core/config/build_info.dart';
 import '../../core/config/feature_flags.dart';
 import '../workout/application/workout_ui_state.dart';
 
-/// Beta clip upload (L-D72). Staging / TestFlight builds with
-/// `ENABLE_BETA_CLIP_UPLOAD` can record the first set of a camera workout and,
-/// if the tester opted in and taps Send, upload it with the app's count and
-/// the tester's count. Production builds never construct any of this.
+/// Beta session video (L-D72). Staging / TestFlight builds with
+/// `ENABLE_BETA_CLIP_UPLOAD` record a whole camera workout, after the tester
+/// opted in, and upload it to the beta bucket (Cloudflare R2) with the app's
+/// count and the tester's count. Production builds never construct any of
+/// this (the release gate requires the flag off).
 abstract final class BetaClip {
   static const bool enabled =
       FeatureFlags.enableBetaClipUpload && FeatureFlags.enableAccounts;
 
-  static const bucket = 'beta-clips';
-  static const maxBytes = 15 * 1024 * 1024;
-  static const maxPerDay = 20;
   static const retentionDays = 30;
+  static const maxPerDay = 3;
 
-  /// Longest clip: the first set, stopped at rest or after this.
-  static const maxDuration = Duration(seconds: 60);
+  /// No recording when the phone has less free space than this (PM).
+  static const minFreeBytes = 2 * 1024 * 1024 * 1024;
 
-  /// Video bit rate while recording. At 1 Mbit/s a 60 s clip is about
-  /// 7.5 MB. The camera's frame rate and resolution are not touched: the
-  /// rep counter keeps exactly the frames it has today.
-  static const videoBitrate = 1000000;
+  /// A recording stops (and is kept) when free space falls below this.
+  static const stopFreeBytes = 500 * 1024 * 1024;
+  static const diskCheckEvery = Duration(seconds: 60);
 
-  /// Recording stops (and the file is dropped) when the analysed frame rate
-  /// falls below this share of the rate before recording (PM: > 10 % drop).
+  /// Counting must keep at least this share of its usual frame rate while
+  /// recording (PM: > 10 % drop → step down to 720p).
   static const minFpsShare = 0.9;
 }
 
-// ---------------------------------------------------------------- consent
+/// Recording quality. The camera plugin uses one resolution for the preview,
+/// the frames the rep counter reads and the recording, so a beta session
+/// also analyses frames at this resolution. The codec is the platform's
+/// default for the resolution (HEVC or H.264); the plugin cannot choose it.
+enum BetaClipQuality {
+  fhd(ResolutionPreset.veryHigh, 4000000, '1080p'),
+  hd(ResolutionPreset.high, 2500000, '720p');
+
+  const BetaClipQuality(this.preset, this.videoBitrate, this.label);
+  final ResolutionPreset preset;
+  final int videoBitrate;
+  final String label;
+}
+
+// ---------------------------------------------------------------- settings
 
 enum BetaClipConsentState { unset, accepted, declined }
 
-/// The tester's answer to the clip consent screen, on this device.
+/// The tester's answer to the video consent screen, on this device.
 class BetaClipConsent {
   const BetaClipConsent();
 
-  static const key = 'beta_clip_consent_v1';
+  static const key = 'beta_clip_consent_v2';
 
   Future<BetaClipConsentState> read() async {
     try {
@@ -65,10 +74,58 @@ class BetaClipConsent {
       (await SharedPreferences.getInstance()).setString(key, s.name);
 }
 
+/// Per-device values the recorder learns: the quality step and the usual
+/// counting frame rate (measured in workouts that were not recorded).
+class BetaClipDevicePrefs {
+  const BetaClipDevicePrefs();
+
+  static const qualityKey = 'beta_clip_quality_v1';
+  static const baselineKey = 'beta_clip_fps_baseline_v1';
+
+  Future<BetaClipQuality> quality() async {
+    try {
+      final v = (await SharedPreferences.getInstance()).getString(qualityKey);
+      return BetaClipQuality.values.where((q) => q.name == v).firstOrNull ??
+          BetaClipQuality.fhd;
+    } catch (_) {
+      return BetaClipQuality.fhd;
+    }
+  }
+
+  Future<void> setQuality(BetaClipQuality q) async =>
+      (await SharedPreferences.getInstance()).setString(qualityKey, q.name);
+
+  Future<double?> baseline() async {
+    try {
+      return (await SharedPreferences.getInstance()).getDouble(baselineKey);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Keeps a running average so one odd workout does not decide alone.
+  Future<void> addBaseline(double fps) async {
+    if (fps <= 0) return;
+    final p = await SharedPreferences.getInstance();
+    final old = p.getDouble(baselineKey);
+    await p.setDouble(
+        baselineKey, old == null ? fps : (old * 0.7 + fps * 0.3));
+  }
+}
+
+/// Free bytes on the volume that holds [path], or null when unknown.
+Future<int?> freeDiskBytes(String path) async {
+  try {
+    final mb = await DiskSpacePlus().getFreeDiskSpaceForPath(path);
+    return mb == null ? null : (mb * 1024 * 1024).round();
+  } catch (_) {
+    return null;
+  }
+}
+
 // ---------------------------------------------------------------- frame rate
 
-/// Counts analysed frames (the camera image stream) to compare the frame
-/// rate before and during recording.
+/// Counts frames the rep counter takes (not the ones it drops while busy).
 class FrameRateMeter {
   FrameRateMeter({DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
 
@@ -78,7 +135,6 @@ class FrameRateMeter {
   void tick() {
     final now = _clock();
     _times.add(now);
-    // Keep 10 s, enough for both windows.
     final cut = now.subtract(const Duration(seconds: 10));
     while (_times.isNotEmpty && _times.first.isBefore(cut)) {
       _times.removeAt(0);
@@ -87,20 +143,19 @@ class FrameRateMeter {
 
   /// Frames per second over the last [window] (0 when unknown).
   double over(Duration window) {
-    final now = _clock();
-    final from = now.subtract(window);
+    final from = _clock().subtract(window);
     final n = _times.where((t) => !t.isBefore(from)).length;
     return n / (window.inMilliseconds / 1000);
   }
+}
 
-  /// Frames per second since [from].
-  double since(DateTime from) {
-    final now = _clock();
-    final ms = now.difference(from).inMilliseconds;
-    if (ms <= 0) return 0;
-    final n = _times.where((t) => !t.isBefore(from)).length;
-    return n / (ms / 1000);
-  }
+/// The median of the frame-rate samples taken at the end of each active
+/// stretch (a set), so rests and the countdown do not dilute it.
+double? medianFps(List<double> samples) {
+  final s = samples.where((v) => v > 0).toList()..sort();
+  if (s.isEmpty) return null;
+  final m = s.length ~/ 2;
+  return s.length.isOdd ? s[m] : (s[m - 1] + s[m]) / 2;
 }
 
 // ---------------------------------------------------------------- recorder
@@ -143,38 +198,42 @@ class CameraControllerClipCamera implements BetaClipCamera {
   }
 }
 
-/// A recorded set, kept on this device until it is sent or the result
-/// screen closes.
+/// A recorded workout, kept on this device until it is queued for upload or
+/// the result screen closes.
 class BetaClipFile {
   BetaClipFile({
     required this.id,
     required this.path,
     required this.exerciseId,
     required this.duration,
-    required this.fpsBefore,
-    required this.fpsDuring,
+    required this.quality,
+    this.fpsBaseline,
+    this.fpsDuring,
+    this.fpsDrop = false,
+    this.stoppedLowDisk = false,
   });
 
   final String id;
   final String path;
   final String exerciseId;
   final Duration duration;
-  final double fpsBefore, fpsDuring;
+  final BetaClipQuality quality;
+  final double? fpsBaseline, fpsDuring;
+  final bool fpsDrop;
+  final bool stoppedLowDisk;
 
-  Future<void> delete() async {
-    try {
-      await File(path).delete();
-    } catch (_) {}
-  }
+  Future<void> delete() => _deleteQuietly(path);
 }
 
-/// Why no clip was kept, shown on the result screen of a beta build.
-enum BetaClipSkip { fpsDrop, failed }
+/// Why no video was kept, shown on the result screen of a beta build.
+enum BetaClipSkip { lowDisk, failed }
 
-/// Records the first set of a camera workout, from the countdown (so the
-/// stream switch happens before the first rep) to the first rest, the end,
-/// or [BetaClip.maxDuration]. It never touches the rep counter: the frames
-/// go to the same callback, before, during and after the recording.
+/// Records a whole camera workout, from the countdown (so the stream switch
+/// happens before the first rep) to the end. It never touches the rep
+/// counter: frames go to the same callback before, during and after the
+/// recording. It also measures the counting frame rate: workouts that are
+/// not recorded set the device's usual rate; a recorded workout more than
+/// 10 % below it steps this device down to 720p for the next ones.
 class BetaClipRecorder {
   BetaClipRecorder({
     required this.exerciseId,
@@ -182,73 +241,117 @@ class BetaClipRecorder {
     required WorkoutUiPhase Function() phase,
     required this.camera,
     required this.onFrame,
+    required this.takesFrame,
     Future<bool>? allowed,
+    BetaClipDevicePrefs prefs = const BetaClipDevicePrefs(),
+    Future<int?> Function(String path) freeBytes = freeDiskBytes,
     FrameRateMeter? meter,
     DateTime Function()? clock,
     Future<Directory> Function()? dir,
-    this.maxDuration = BetaClip.maxDuration,
-    this.fpsCheckAfter = const Duration(seconds: 3),
   })  : _workout = workout,
         _phase = phase,
+        _prefs = prefs,
+        _freeBytes = freeBytes,
         _clock = clock ?? DateTime.now,
         meter = meter ?? FrameRateMeter(clock: clock),
-        _dir = dir ?? betaClipDirectory,
-        _allowed = allowed ??
-            const BetaClipConsent()
-                .read()
-                .then((s) => s == BetaClipConsentState.accepted) {
+        _dir = dir ?? betaClipDirectory {
     _workout.addListener(_changed);
+    quality = _decide(allowed ??
+        const BetaClipConsent()
+            .read()
+            .then((s) => s == BetaClipConsentState.accepted));
   }
-
-  /// The tester accepted the clip consent (checked before recording).
-  final Future<bool> _allowed;
 
   final String exerciseId;
   final Listenable _workout;
   final WorkoutUiPhase Function() _phase;
+  final BetaClipDevicePrefs _prefs;
+  final Future<int?> Function(String path) _freeBytes;
 
   /// The current camera, or null while it is released.
   final BetaClipCamera? Function() camera;
 
   /// The page's frame handler (`CameraPage._onFrame`), passed through as is.
   final void Function(CameraImage) onFrame;
+
+  /// True when the page will analyse the next frame (not busy, accepting).
+  final bool Function() takesFrame;
   final FrameRateMeter meter;
   final DateTime Function() _clock;
   final Future<Directory> Function() _dir;
-  final Duration maxDuration, fpsCheckAfter;
+
+  /// The quality to open the camera with, or null to keep today's settings
+  /// (no consent, low disk, or any error). Resolved before the camera opens.
+  late final Future<BetaClipQuality?> quality;
+  BetaClipQuality? _quality;
+  double? _baseline;
 
   Future<void> _op = Future.value();
   bool _done = false;
   DateTime? _startedAt;
-  double _fpsBefore = 0;
-  Timer? _cap, _check;
+  WorkoutUiPhase? _last;
+  final _samples = <double>[];
+  Timer? _disk;
+  bool _lowDiskStop = false;
   BetaClipFile? _clip;
   BetaClipSkip? skipped;
 
-  /// The callback to give the image stream: counts the frame, then hands it
-  /// to [onFrame] unchanged.
+  Future<BetaClipQuality?> _decide(Future<bool> allowed) async {
+    try {
+      _baseline = await _prefs.baseline();
+      if (!await allowed) return null;
+      final dir = await _dir();
+      final free = await _freeBytes(dir.path);
+      if (free != null && free < BetaClip.minFreeBytes) {
+        skipped = BetaClipSkip.lowDisk;
+        return null;
+      }
+      return _quality = await _prefs.quality();
+    } catch (e) {
+      debugPrint('beta clip setup: $e');
+      return null;
+    }
+  }
+
+  /// The callback to give the image stream: counts a frame the counter will
+  /// take, then hands every frame to [onFrame] unchanged.
   void frame(CameraImage image) {
-    meter.tick();
+    if (takesFrame()) meter.tick();
     onFrame(image);
   }
 
   bool get recording => _startedAt != null;
 
+  static const _ends = {
+    WorkoutUiPhase.ending,
+    WorkoutUiPhase.saving,
+    WorkoutUiPhase.done,
+    WorkoutUiPhase.aborted,
+  };
+
   void _changed() {
-    if (_done) return;
     final p = _phase();
-    if (!recording &&
+    final was = _last;
+    _last = p;
+    // A set just ended: sample the counting rate of its last seconds.
+    if (was == WorkoutUiPhase.active && p != WorkoutUiPhase.active) {
+      _samples.add(meter.over(const Duration(seconds: 3)));
+    }
+    if (_done) return;
+    if (_ends.contains(p)) {
+      _done = true;
+      if (recording) {
+        _run(() => _stop());
+      } else if (_quality == null && p != WorkoutUiPhase.aborted) {
+        final m = medianFps(_samples);
+        if (m != null) unawaited(_prefs.addBaseline(m));
+      }
+      return;
+    }
+    if (_quality != null &&
+        !recording &&
         (p == WorkoutUiPhase.countdown || p == WorkoutUiPhase.active)) {
       _run(_start);
-    } else if (recording &&
-        const {
-          WorkoutUiPhase.resting,
-          WorkoutUiPhase.ending,
-          WorkoutUiPhase.saving,
-          WorkoutUiPhase.done,
-          WorkoutUiPhase.aborted,
-        }.contains(p)) {
-      _run(() => _stop(resume: p == WorkoutUiPhase.resting));
     }
   }
 
@@ -256,13 +359,8 @@ class BetaClipRecorder {
 
   Future<void> _start() async {
     if (_done || recording) return;
-    if (!await _allowed) {
-      _done = true;
-      return;
-    }
     final cam = camera();
     if (cam == null || cam.isRecording) return;
-    _fpsBefore = meter.over(const Duration(seconds: 3));
     try {
       await cam.startRecording(frame);
       _startedAt = _clock();
@@ -275,50 +373,52 @@ class BetaClipRecorder {
       } catch (_) {}
       return;
     }
-    _cap = Timer(maxDuration, () => _run(() => _stop(resume: true)));
-    _check = Timer(fpsCheckAfter, () => _run(_checkFps));
+    _disk = Timer.periodic(BetaClip.diskCheckEvery, (_) async {
+      final free = await _freeBytes((await _dir()).path);
+      if (free != null && free < BetaClip.stopFreeBytes && recording) {
+        _lowDiskStop = true;
+        _run(() => _stop(resume: true));
+      }
+    });
   }
 
-  Future<void> _checkFps() async {
-    final from = _startedAt;
-    if (from == null || _fpsBefore <= 0) return;
-    if (meter.since(from) < _fpsBefore * BetaClip.minFpsShare) {
-      skipped = BetaClipSkip.fpsDrop;
-      await _stop(resume: true, keep: false);
-    }
-  }
-
-  Future<void> _stop(
-      {required bool resume, bool keep = true, BetaClipCamera? on}) async {
+  Future<void> _stop({bool resume = false, BetaClipCamera? on}) async {
     final from = _startedAt;
     if (from == null) return;
-    _cap?.cancel();
-    _check?.cancel();
+    _disk?.cancel();
     _startedAt = null;
     _done = true;
     final duration = _clock().difference(from);
-    final fpsDuring = meter.since(from);
     final cam = on ?? camera();
     if (cam == null || !cam.isRecording) return;
     try {
       final path = await cam.stopRecording();
       if (resume) await cam.resumeStream(frame);
-      if (!keep) {
-        await _deleteQuietly(path);
-        return;
-      }
       final id = newClipId();
       final dir = await _dir();
       final target = '${dir.path}/$id.mp4';
       await File(path).rename(target).catchError((_) => File(path).copy(target));
       if (path != target) await _deleteQuietly(path);
+      final during = medianFps(_samples);
+      final base = _baseline;
+      final drop = during != null &&
+          base != null &&
+          during < base * BetaClip.minFpsShare;
+      final q = _quality ?? BetaClipQuality.hd;
+      if (drop && q == BetaClipQuality.fhd) {
+        await _prefs.setQuality(BetaClipQuality.hd);
+      }
       _clip = BetaClipFile(
-          id: id,
-          path: target,
-          exerciseId: exerciseId,
-          duration: duration,
-          fpsBefore: _fpsBefore,
-          fpsDuring: fpsDuring);
+        id: id,
+        path: target,
+        exerciseId: exerciseId,
+        duration: duration,
+        quality: q,
+        fpsBaseline: base,
+        fpsDuring: during,
+        fpsDrop: drop,
+        stoppedLowDisk: _lowDiskStop,
+      );
     } catch (e) {
       debugPrint('beta clip stop: $e');
       skipped ??= BetaClipSkip.failed;
@@ -331,22 +431,21 @@ class BetaClipRecorder {
   /// Stops a recording before [cam] is released (backgrounded, end of
   /// workout). Keeps the file.
   Future<void> beforeRelease(BetaClipCamera cam) {
-    _run(() => _stop(resume: false, on: cam));
+    _run(() => _stop(on: cam));
     return _op;
   }
 
-  /// The recorded clip, handed to the result screen (once).
+  /// The recorded workout, handed to the result screen (once).
   BetaClipFile? takeClip() {
     final c = _clip;
     _clip = null;
     return c;
   }
 
-  /// Leaving without a result screen: an unclaimed clip is deleted.
+  /// Leaving without a result screen: an unclaimed video is deleted.
   void dispose() {
     _workout.removeListener(_changed);
-    _cap?.cancel();
-    _check?.cancel();
+    _disk?.cancel();
     _done = true;
     final c = _clip;
     _clip = null;
@@ -360,8 +459,9 @@ Future<void> _deleteQuietly(String path) async {
   } catch (_) {}
 }
 
-/// Where clips wait (app temp). Files older than an hour are left-overs
-/// (crash, killed app) and are removed whenever a recorder is created.
+/// Where recordings wait for the result screen (app temp). Files older than
+/// a day are left-overs (crash, killed app) and are removed whenever a
+/// recorder is created. Queued uploads live elsewhere ([betaUploadDirectory]).
 Future<Directory> betaClipDirectory() async {
   final d = Directory('${Directory.systemTemp.path}/beta_clips');
   if (!await d.exists()) await d.create(recursive: true);
@@ -369,7 +469,7 @@ Future<Directory> betaClipDirectory() async {
 }
 
 Future<void> cleanStaleBetaClips(
-    {Duration olderThan = const Duration(hours: 1)}) async {
+    {Duration olderThan = const Duration(days: 1)}) async {
   try {
     final d = await betaClipDirectory();
     final cut = DateTime.now().subtract(olderThan);
@@ -389,184 +489,4 @@ String newClipId() {
   final h = b.map((x) => x.toRadixString(16).padLeft(2, '0')).join();
   return '${h.substring(0, 8)}-${h.substring(8, 12)}-${h.substring(12, 16)}-'
       '${h.substring(16, 20)}-${h.substring(20)}';
-}
-
-// ---------------------------------------------------------------- upload
-
-enum BetaClipSendResult {
-  sent,
-  needsWifi,
-  tooLarge,
-  dailyLimit,
-  notSignedIn,
-  failed,
-}
-
-/// Storage and RPC calls for an upload; Supabase in the app, fakes in tests.
-abstract interface class BetaClipBackend {
-  String? get userId;
-  Future<void> upload(String objectPath, File file);
-  Future<void> removeFiles(List<String> objectPaths);
-  Future<Object?> rpc(String function, Map<String, Object?> params);
-  Future<List<Map<String, Object?>>> myClips();
-  Future<void> deleteMyRows();
-}
-
-class SupabaseBetaClipBackend implements BetaClipBackend {
-  SupabaseBetaClipBackend(this._client) : _rpc = SupabaseBackendRpc(_client);
-  final sb.SupabaseClient _client;
-  final BackendRpc _rpc;
-
-  @override
-  String? get userId => _client.auth.currentUser?.id;
-
-  @override
-  Future<void> upload(String objectPath, File file) async {
-    try {
-      await _client.storage.from(BetaClip.bucket).upload(objectPath, file,
-          fileOptions:
-              const sb.FileOptions(contentType: 'video/mp4', upsert: false));
-    } on sb.StorageException catch (e) {
-      throw BackendException(e.statusCode ?? 'storage');
-    } on SocketException {
-      throw const BackendException('network');
-    }
-  }
-
-  @override
-  Future<void> removeFiles(List<String> objectPaths) async {
-    if (objectPaths.isEmpty) return;
-    try {
-      await _client.storage.from(BetaClip.bucket).remove(objectPaths);
-    } on sb.StorageException catch (e) {
-      throw BackendException(e.statusCode ?? 'storage');
-    } on SocketException {
-      throw const BackendException('network');
-    }
-  }
-
-  @override
-  Future<Object?> rpc(String function, Map<String, Object?> params) =>
-      _rpc.rpc(function, params);
-
-  @override
-  Future<List<Map<String, Object?>>> myClips() async {
-    final id = userId;
-    if (id == null) return const [];
-    return _rpc.select('beta_clips', {'user_id': id});
-  }
-
-  @override
-  Future<void> deleteMyRows() async {
-    final id = userId;
-    if (id == null) return;
-    try {
-      await _client.from('beta_clips').delete().eq('user_id', id);
-    } on sb.PostgrestException catch (e) {
-      throw BackendException(e.code ?? 'unknown');
-    } on SocketException {
-      throw const BackendException('network');
-    }
-  }
-}
-
-BetaClipBackend? createBetaClipBackend() {
-  if (!BetaClip.enabled) return null;
-  try {
-    return SupabaseBetaClipBackend(sb.Supabase.instance.client);
-  } catch (_) {
-    return null;
-  }
-}
-
-Future<bool> onWifi() async {
-  try {
-    final r = await Connectivity().checkConnectivity();
-    return r.contains(ConnectivityResult.wifi) ||
-        r.contains(ConnectivityResult.ethernet);
-  } catch (_) {
-    return false;
-  }
-}
-
-String? _platform() {
-  try {
-    if (Platform.isIOS) return 'ios';
-    if (Platform.isAndroid) return 'android';
-  } catch (_) {}
-  return null;
-}
-
-/// Uploads [clip] (file, then metadata row). Wi-Fi only unless
-/// [allowMobileData]. The local file is deleted once sent.
-Future<BetaClipSendResult> sendBetaClip(
-  BetaClipFile clip, {
-  required int appReps,
-  required int userReps,
-  String? cameraAngle,
-  bool allowMobileData = false,
-  BetaClipBackend? backend,
-  Future<bool> Function() wifi = onWifi,
-  Future<BuildInfo?> Function() buildInfo = BuildInfo.load,
-}) async {
-  final b = backend ?? createBetaClipBackend();
-  final user = b?.userId;
-  if (b == null || user == null) return BetaClipSendResult.notSignedIn;
-  if (!allowMobileData && !await wifi()) return BetaClipSendResult.needsWifi;
-  final file = File(clip.path);
-  final int size;
-  try {
-    size = await file.length();
-  } catch (_) {
-    return BetaClipSendResult.failed;
-  }
-  if (size <= 0) return BetaClipSendResult.failed;
-  if (size > BetaClip.maxBytes) return BetaClipSendResult.tooLarge;
-  final objectPath = '$user/${clip.id}.mp4';
-  try {
-    await b.upload(objectPath, file);
-    final info = await buildInfo();
-    await b.rpc('beta_clip_add', {
-      'p_id': clip.id,
-      'p_exercise_id': clip.exerciseId,
-      'p_app_reps': appReps,
-      'p_user_reps': userReps,
-      'p_camera_angle': cameraAngle,
-      'p_duration_ms': clip.duration.inMilliseconds,
-      'p_size_bytes': size,
-      'p_fps_before': _round1(clip.fpsBefore),
-      'p_fps_during': _round1(clip.fpsDuring),
-      'p_app_version':
-          info == null ? null : '${info.version}+${info.buildNumber}',
-      'p_platform': _platform(),
-    });
-  } on BackendException catch (e) {
-    if (e.code == '54000') return BetaClipSendResult.dailyLimit;
-    // The storage policy refuses the 21st file of the day with a 403.
-    if (e.code == '403') return BetaClipSendResult.dailyLimit;
-    if (e.notSignedIn) return BetaClipSendResult.notSignedIn;
-    return BetaClipSendResult.failed;
-  }
-  await clip.delete();
-  return BetaClipSendResult.sent;
-}
-
-double _round1(double v) => (v * 10).roundToDouble() / 10;
-
-/// Settings › Beta clips › Delete my clips: every file in my folder, then
-/// my rows. Returns false when something could not be deleted.
-Future<bool> deleteMyBetaClips({BetaClipBackend? backend}) async {
-  final b = backend ?? createBetaClipBackend();
-  if (b == null || b.userId == null) return false;
-  try {
-    final rows = await b.myClips();
-    await b.removeFiles([
-      for (final r in rows)
-        if (r['storage_path'] case final String p) p,
-    ]);
-    await b.deleteMyRows();
-    return true;
-  } on BackendException {
-    return false;
-  }
 }

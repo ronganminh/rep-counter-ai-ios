@@ -1,0 +1,169 @@
+{
+  "description": "Beta session upload (L-D72, PM 2026-12-20). Staging/TestFlight builds with ENABLE_BETA_CLIP_UPLOAD record a whole workout and upload it to Cloudflare R2 (bucket repcoach-beta-sessions, lifecycle 30 days) through presigned multipart URLs from the beta-upload Edge Function. Object keys beta/{user_id}/{session_id}.mp4 and beta/{user_id}/{session_id}.json (sidecar). Rows in beta_sessions (metadata, owner reads only). PM 2026-12-20 (rev 2): no per-session size limit; global cap 7 GiB over beta/ (complete rows + uploading rows younger than 24 h), 3 sessions per user per 24 h; storage_nearly_full when the total after the reservation exceeds 6 GiB; at most 100 part URLs per call (more: true -> call resume again). Checked by supabase/tests/beta_sessions.test.sql and supabase/functions/beta-upload/handler_test.ts.",
+  "function": "beta-upload",
+  "auth": "Authorization: Bearer <user JWT>",
+  "allowed_project_refs": [
+    "rvysencgtomkzwgdjaqh"
+  ],
+  "limits": {
+    "part_size": 16777216,
+    "part_size_step": 16777216,
+    "max_parts": 10000,
+    "max_urls_per_call": 100,
+    "global_cap_bytes": 7516192768,
+    "near_full_bytes": 6442450944,
+    "sessions_per_user_per_day": 3,
+    "url_expires_in": 21600,
+    "max_sidecar_bytes": 8192
+  },
+  "actions": {
+    "start": {
+      "request": {
+        "action": "start",
+        "session_id": "uuid",
+        "bytes": "number",
+        "exercise_id": "string",
+        "sidecar": "object"
+      },
+      "response": {
+        "upload_id": "string",
+        "part_size": "number",
+        "bytes": "number",
+        "parts": [
+          {
+            "n": "number",
+            "size": "number",
+            "url": "string"
+          }
+        ],
+        "done": [
+          {
+            "n": "number",
+            "etag": "string"
+          }
+        ],
+        "more": "boolean",
+        "storage_nearly_full": "boolean",
+        "expires_in": "number"
+      },
+      "notes": "part_size is 16 MiB, raised in 16 MiB steps when bytes would need more than 10000 parts. parts holds at most max_urls_per_call missing parts (ascending n); more is true when other missing parts remain: upload these, then call resume for the next batch. Each url is a presigned PUT signed with host and content-length: send exactly size bytes. Keep the ETag response header of every part for complete. If an uploading row with this session_id already exists for the caller and the same bytes, start behaves as resume."
+    },
+    "resume": {
+      "request": {
+        "action": "resume",
+        "session_id": "uuid"
+      },
+      "response": "same as start: parts = missing parts only (at most max_urls_per_call, more = true when others remain), done = parts R2 already has"
+    },
+    "complete": {
+      "request": {
+        "action": "complete",
+        "session_id": "uuid",
+        "parts": [
+          {
+            "n": "number",
+            "etag": "string"
+          }
+        ]
+      },
+      "response": {
+        "ok": true,
+        "bytes": "number"
+      }
+    },
+    "abort": {
+      "request": {
+        "action": "abort",
+        "session_id": "uuid"
+      },
+      "response": {
+        "ok": true
+      }
+    },
+    "delete_all": {
+      "request": {
+        "action": "delete_all"
+      },
+      "response": {
+        "deleted": "number"
+      },
+      "notes": "deleted = number of sessions removed (distinct session ids across R2 objects and rows). abort and delete_all also work while BETA_UPLOAD_ENABLED is off (staging, R2 configured)."
+    }
+  },
+  "errors": {
+    "unauthorized": 401,
+    "beta_disabled": 403,
+    "not_found": 404,
+    "exists": 409,
+    "size_mismatch": 422,
+    "daily_limit": 429,
+    "storage_full": 507,
+    "invalid_request": 400,
+    "r2_error": 502
+  },
+  "error_body": {
+    "error": "string"
+  },
+  "sidecar_fields": [
+    "exercise_id",
+    "set_reps",
+    "app_reps",
+    "user_reps",
+    "camera_angle",
+    "duration_ms",
+    "resolution",
+    "video_bitrate",
+    "fps_baseline",
+    "fps_during",
+    "fps_drop",
+    "device_model",
+    "os_version",
+    "platform",
+    "app_version"
+  ],
+  "extra_statuses": {
+    "beta_disabled": "403 when BETA_UPLOAD_ENABLED is not true or the project is not in allowed_project_refs; 503 {\"error\":\"beta_disabled\"} when the R2 secrets are missing",
+    "method_not_allowed": 405,
+    "server_error": 500
+  },
+  "service_functions": {
+    "beta_session_reserve": {
+      "params": [
+        "p_user",
+        "p_id",
+        "p_exercise_id",
+        "p_bytes",
+        "p_part_size",
+        "p_sidecar"
+      ],
+      "returns": {
+        "existing": "boolean",
+        "id": "string",
+        "object_key": "string",
+        "bytes": "number",
+        "part_size": "number",
+        "status": "string",
+        "upload_id": "string|null",
+        "sidecar": "object",
+        "created_at": "string",
+        "total_bytes": "number"
+      }
+    },
+    "beta_sessions_usage": {
+      "params": [],
+      "returns": {
+        "total_bytes": "number"
+      }
+    },
+    "purge_beta_sessions": {
+      "params": [],
+      "returns": "number"
+    }
+  },
+  "sql_errors": {
+    "exists": "BS409",
+    "daily_limit": "BS429",
+    "storage_full": "BS507",
+    "invalid_request": "22023"
+  }
+}

@@ -46,6 +46,7 @@ import 'placement.dart';
 import 'rep_counter.dart';
 import 'features/workout/presentation/exercise_help_sheet.dart';
 import 'features/beta/beta_clip.dart';
+import 'features/beta/beta_upload.dart';
 
 /// Chuyển `Pose` của ML Kit sang hệ toạ độ widget.
 ///
@@ -291,6 +292,7 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
       // L-D72: beta builds only. Frames still reach _onFrame unchanged.
       if (BetaClip.enabled) {
         unawaited(cleanStaleBetaClips());
+        BetaUploader.instance?.kick();
         _betaClip = BetaClipRecorder(
           exerciseId: widget.profile.id,
           workout: _workout,
@@ -300,6 +302,7 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
             null => null,
           },
           onFrame: _onFrame,
+          takesFrame: () => !_busy && _workout.acceptsFrames,
         );
       }
     }
@@ -1040,12 +1043,16 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
         (c) => c.lensDirection == CameraLensDirection.front,
         orElse: () => cams.first,
       );
+      // L-D72: a beta video build that recorded consent opens the camera at
+      // the recording quality; every other build keeps medium.
+      final betaQuality = await _betaClip?.quality;
+      if (!_cameraRequestCurrent(epoch)) return;
       ctrl = CameraController(
         cam,
-        ResolutionPreset.medium,
+        betaQuality?.preset ?? ResolutionPreset.medium,
         enableAudio: false,
-        // L-D72: only the recording's bit rate; null keeps today's settings.
-        videoBitrate: _betaClip == null ? null : BetaClip.videoBitrate,
+        // L-D72: beta video only; null keeps today's settings.
+        videoBitrate: betaQuality?.videoBitrate,
         imageFormatGroup: Platform.isAndroid
             ? ImageFormatGroup.nv21
             : ImageFormatGroup.bgra8888,

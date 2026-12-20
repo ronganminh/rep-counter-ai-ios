@@ -5,10 +5,12 @@ import '../../theme/app_colors.dart';
 import '../workout/data/workout_record.dart';
 import 'beta_clip.dart';
 import 'beta_feedback.dart';
+import 'beta_upload.dart';
 
-/// Consent for beta clips (L-D72), shown once from the result screen or from
-/// Settings. Two buttons of the same size and style: saying no is as easy as
-/// saying yes, and changes nothing in training. Pops the saved answer.
+/// Consent for beta session videos (L-D72), shown from the result screen or
+/// from Settings, never before the first rep. Two buttons of the same size
+/// and style: saying no is as easy as saying yes, and changes nothing in
+/// training. Pops the saved answer.
 class BetaClipConsentPage extends StatelessWidget {
   const BetaClipConsentPage(
       {super.key, this.consent = const BetaClipConsent()});
@@ -68,8 +70,19 @@ class BetaClipConsentPage extends StatelessWidget {
   }
 }
 
-/// Result screen, beta clip builds only: send the recorded clip, or invite
-/// the tester to opt in, or say why no clip was kept.
+typedef BetaEnqueue = Future<BetaQueueResult> Function(BetaClipFile clip,
+    {required WorkoutRecord record, required int userReps, String? cameraAngle});
+
+Future<BetaQueueResult> _appEnqueue(BetaClipFile clip,
+        {required WorkoutRecord record,
+        required int userReps,
+        String? cameraAngle}) =>
+    BetaUploader.instance?.enqueue(clip,
+        record: record, userReps: userReps, cameraAngle: cameraAngle) ??
+    Future.value(BetaQueueResult.notSignedIn);
+
+/// Result screen, beta video builds only: queue the recorded workout, invite
+/// the tester to opt in, or say why nothing was recorded.
 class BetaClipResultCard extends StatefulWidget {
   const BetaClipResultCard({
     super.key,
@@ -77,18 +90,16 @@ class BetaClipResultCard extends StatefulWidget {
     this.clip,
     this.skipped,
     this.consent = const BetaClipConsent(),
-    this.send = sendBetaClip,
+    this.enqueue = _appEnqueue,
+    this.store = const BetaUploadStore(),
   });
 
   final WorkoutRecord record;
   final BetaClipFile? clip;
   final BetaClipSkip? skipped;
   final BetaClipConsent consent;
-  final Future<BetaClipSendResult> Function(BetaClipFile clip,
-      {required int appReps,
-      required int userReps,
-      String? cameraAngle,
-      bool allowMobileData}) send;
+  final BetaEnqueue enqueue;
+  final BetaUploadStore store;
 
   @override
   State<BetaClipResultCard> createState() => _BetaClipResultCardState();
@@ -96,91 +107,87 @@ class BetaClipResultCard extends StatefulWidget {
 
 class _BetaClipResultCardState extends State<BetaClipResultCard> {
   late final Future<BetaClipConsentState> _consent = widget.consent.read();
-  bool _sent = false;
+  late final Future<bool> _nearlyFull = widget.store.nearlyFull();
+  late final Future<bool> _wifiCharging = widget.store.wifiAndCharging();
+  bool _queued = false;
   bool _hideOffer = false;
 
   @override
   void dispose() {
-    // (3) Not sent: the local file goes when the tester leaves the screen.
-    if (!_sent) widget.clip?.delete();
+    // Not queued: the video goes when the tester leaves the screen.
+    if (!_queued) widget.clip?.delete();
     super.dispose();
   }
 
   Future<String?> _submit(BetaFeedbackEntry e) async {
     final l = context.l10n;
-    var r = await widget.send(widget.clip!,
-        appReps: e.appReps, userReps: e.userReps, cameraAngle: e.cameraAngle,
-        allowMobileData: false);
-    if (r == BetaClipSendResult.needsWifi && mounted) {
-      final go = await showDialog<bool>(
-        context: context,
-        builder: (c) => AlertDialog(
-          content: Text(l.betaClipNeedsWifi),
-          actions: [
-            TextButton(
-                onPressed: () => Navigator.pop(c, false),
-                child: Text(l.betaClipCancel)),
-            TextButton(
-                key: const Key('beta-clip-mobile'),
-                onPressed: () => Navigator.pop(c, true),
-                child: Text(l.betaClipSendMobile)),
-          ],
-        ),
-      );
-      if (go != true) throw const BetaFeedbackKeepOpen();
-      r = await widget.send(widget.clip!,
-          appReps: e.appReps,
-          userReps: e.userReps,
-          cameraAngle: e.cameraAngle,
-          allowMobileData: true);
-    }
+    final r = await widget.enqueue(widget.clip!,
+        record: widget.record,
+        userReps: e.userReps,
+        cameraAngle: e.cameraAngle);
     switch (r) {
-      case BetaClipSendResult.sent:
-        if (mounted) setState(() => _sent = true);
-        return l.betaClipSent;
-      case BetaClipSendResult.tooLarge:
-        return l.betaClipTooLarge;
-      case BetaClipSendResult.dailyLimit:
-        return l.betaClipDailyLimit;
-      case BetaClipSendResult.notSignedIn:
+      case BetaQueueResult.queued:
+        if (mounted) setState(() => _queued = true);
+        return (await _wifiCharging)
+            ? l.betaClipQueuedWifi
+            : l.betaClipQueued;
+      case BetaQueueResult.notSignedIn:
         return l.betaClipNotSignedIn;
-      case BetaClipSendResult.needsWifi:
-      case BetaClipSendResult.failed:
+      case BetaQueueResult.failed:
         throw BetaFeedbackKeepOpen(l.betaClipFailed);
     }
   }
+
+  Widget _note(Key key, String text) => Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Text(text,
+            key: key,
+            style: const TextStyle(fontSize: 12, color: AppColors.text3)),
+      );
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final clip = widget.clip;
     if (clip != null) {
-      if (_sent) return const SizedBox.shrink();
-      return _card(
-        key: const Key('beta-clip-send-card'),
-        title: l.betaClipSendTitle,
-        body: l.betaClipSendBody(clip.duration.inSeconds),
-        button: FilledButton.tonal(
-          key: const Key('beta-clip-send'),
-          onPressed: () => showModalBottomSheet<void>(
-            context: context,
-            isScrollControlled: true,
-            builder: (_) => BetaFeedbackSheet(
-                record: widget.record,
-                submit: _submit,
-                sendLabel: l.betaClipSendButton),
+      if (_queued) return const SizedBox.shrink();
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _card(
+            key: const Key('beta-clip-send-card'),
+            title: l.betaClipSendTitle,
+            body: l.betaClipSendBody(
+                (clip.duration.inSeconds / 60).ceil().clamp(1, 999)),
+            button: FilledButton.tonal(
+              key: const Key('beta-clip-send'),
+              onPressed: () => showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                builder: (_) => BetaFeedbackSheet(
+                    record: widget.record,
+                    submit: _submit,
+                    sendLabel: l.betaClipSendButton),
+              ),
+              child: Text(l.betaClipSendButton),
+            ),
           ),
-          child: Text(l.betaClipSendButton),
-        ),
+          if (clip.fpsDrop)
+            _note(const Key('beta-clip-fps-drop'), l.betaClipFpsDropNote),
+          if (clip.stoppedLowDisk)
+            _note(const Key('beta-clip-low-disk-stop'), l.betaClipLowDiskStop),
+          FutureBuilder<bool>(
+            future: _nearlyFull,
+            builder: (_, s) => s.data == true
+                ? _note(const Key('beta-clip-nearly-full'),
+                    l.betaClipNearlyFull)
+                : const SizedBox.shrink(),
+          ),
+        ],
       );
     }
-    if (widget.skipped == BetaClipSkip.fpsDrop) {
-      return Padding(
-        padding: const EdgeInsets.only(top: 8),
-        child: Text(l.betaClipFpsDrop,
-            key: const Key('beta-clip-fps-drop'),
-            style: const TextStyle(fontSize: 12, color: AppColors.text3)),
-      );
+    if (widget.skipped == BetaClipSkip.lowDisk) {
+      return _note(const Key('beta-clip-low-disk'), l.betaClipLowDisk);
     }
     if (_hideOffer) return const SizedBox.shrink();
     return FutureBuilder<BetaClipConsentState>(
@@ -238,16 +245,20 @@ class _BetaClipResultCardState extends State<BetaClipResultCard> {
       );
 }
 
-/// Settings › Beta clips: the consent switch and "Delete my sent clips".
+/// Settings › Beta videos: consent, Wi-Fi + charging, queue status, delete.
 class BetaClipSettingsSection extends StatefulWidget {
   const BetaClipSettingsSection({
     super.key,
     this.consent = const BetaClipConsent(),
-    this.deleteAll = deleteMyBetaClips,
+    this.store = const BetaUploadStore(),
+    this.uploader,
   });
 
   final BetaClipConsent consent;
-  final Future<bool> Function() deleteAll;
+  final BetaUploadStore store;
+
+  /// Defaults to [BetaUploader.instance].
+  final BetaUploader? uploader;
 
   @override
   State<BetaClipSettingsSection> createState() =>
@@ -256,7 +267,9 @@ class BetaClipSettingsSection extends StatefulWidget {
 
 class _BetaClipSettingsSectionState extends State<BetaClipSettingsSection> {
   BetaClipConsentState? _state;
+  bool? _wifiCharging;
   bool _deleting = false;
+  late final BetaUploader? _uploader = widget.uploader ?? BetaUploader.instance;
 
   @override
   void initState() {
@@ -264,6 +277,11 @@ class _BetaClipSettingsSectionState extends State<BetaClipSettingsSection> {
     widget.consent.read().then((s) {
       if (mounted) setState(() => _state = s);
     });
+    widget.store.wifiAndCharging().then((v) {
+      if (mounted) setState(() => _wifiCharging = v);
+    });
+    _uploader?.refreshStatus();
+    _uploader?.kick();
   }
 
   Future<void> _toggle(bool on) async {
@@ -280,20 +298,37 @@ class _BetaClipSettingsSectionState extends State<BetaClipSettingsSection> {
     if (mounted) setState(() => _state = s);
   }
 
+  Future<void> _setWifiCharging(bool v) async {
+    await widget.store.setWifiAndCharging(v);
+    if (mounted) setState(() => _wifiCharging = v);
+    _uploader?.kick();
+  }
+
   Future<void> _delete() async {
     final l = context.l10n;
     final messenger = ScaffoldMessenger.maybeOf(context);
     setState(() => _deleting = true);
-    final ok = await widget.deleteAll();
+    final ok = await (_uploader?.deleteAll() ?? Future.value(false));
     if (!mounted) return;
     setState(() => _deleting = false);
     messenger?.showSnackBar(SnackBar(
         content: Text(ok ? l.betaClipDeleted : l.betaClipDeleteFailed)));
   }
 
+  String? _statusText(BetaUploadStatus s) {
+    final l = context.l10n;
+    if (s.full) return l.betaClipFull;
+    if (s.nearlyFull) return l.betaClipNearlyFull;
+    if (s.pending == 0) return null;
+    if (s.uploading) return l.betaClipSettingsUploading(s.pending);
+    if (s.lastError == 'daily_limit') return l.betaClipDailyLimit;
+    return l.betaClipSettingsPending(s.pending);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final status = _uploader?.status;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -303,6 +338,27 @@ class _BetaClipSettingsSectionState extends State<BetaClipSettingsSection> {
           value: _state == BetaClipConsentState.accepted,
           onChanged: _state == null ? null : _toggle,
         ),
+        SwitchListTile(
+          key: const Key('beta-clip-wifi-charging'),
+          title: Text(l.betaClipSettingsWifiCharging),
+          value: _wifiCharging ?? true,
+          onChanged: _wifiCharging == null ? null : _setWifiCharging,
+        ),
+        if (status != null)
+          ValueListenableBuilder<BetaUploadStatus>(
+            valueListenable: status,
+            builder: (_, s, __) {
+              final t = _statusText(s);
+              return t == null
+                  ? const SizedBox.shrink()
+                  : ListTile(
+                      key: const Key('beta-clip-status'),
+                      dense: true,
+                      title: Text(t,
+                          style: const TextStyle(color: AppColors.text2)),
+                    );
+            },
+          ),
         ListTile(
           key: const Key('beta-clip-delete'),
           title: Text(l.betaClipSettingsDelete),

@@ -11,6 +11,7 @@ import 'package:rep_counter_app/core/i18n/app_strings.dart';
 import 'package:rep_counter_app/core/i18n/locale_controller.dart';
 import 'package:rep_counter_app/features/beta/beta_clip.dart';
 import 'package:rep_counter_app/features/beta/beta_clip_ui.dart';
+import 'package:rep_counter_app/features/beta/beta_upload.dart';
 import 'package:rep_counter_app/features/workout/application/workout_ui_state.dart';
 import 'package:rep_counter_app/features/workout/data/workout_record.dart';
 import 'package:rep_counter_app/theme/app_theme.dart';
@@ -19,7 +20,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../support/l10n.dart';
 
 final _contract = jsonDecode(
-        File('../../supabase/contracts/beta_clips.json').readAsStringSync())
+        File('../../supabase/contracts/beta_sessions.json').readAsStringSync())
     as Map<String, dynamic>;
 
 class _Clock {
@@ -61,38 +62,6 @@ class _Camera implements BetaClipCamera {
   }
 }
 
-class _Backend implements BetaClipBackend {
-  _Backend({this.userId = 'u1', this.failRpc});
-  @override
-  final String? userId;
-  final BackendException? failRpc;
-  final uploads = <String>[];
-  final removed = <String>[];
-  final rpcs = <(String, Map<String, Object?>)>[];
-  bool rowsDeleted = false;
-
-  @override
-  Future<void> upload(String objectPath, File file) async =>
-      uploads.add(objectPath);
-  @override
-  Future<void> removeFiles(List<String> objectPaths) async =>
-      removed.addAll(objectPaths);
-  @override
-  Future<Object?> rpc(String function, Map<String, Object?> params) async {
-    rpcs.add((function, params));
-    if (failRpc case final BackendException e) throw e;
-    return {'id': params['p_id']};
-  }
-
-  @override
-  Future<List<Map<String, Object?>>> myClips() async => [
-        {'storage_path': 'u1/a.mp4'},
-        {'storage_path': 'u1/b.mp4'},
-      ];
-  @override
-  Future<void> deleteMyRows() async => rowsDeleted = true;
-}
-
 WorkoutRecord _rec() => WorkoutRecord(
       id: 'w1',
       exerciseId: 'squat',
@@ -107,8 +76,86 @@ WorkoutRecord _rec() => WorkoutRecord(
       lostFrames: 0,
     );
 
-Future<BuildInfo?> _build() async =>
-    const BuildInfo(version: '2.0.0', buildNumber: '23');
+BetaClipFile _clip(String path, {bool fpsDrop = false}) => BetaClipFile(
+      id: newClipId(),
+      path: path,
+      exerciseId: 'squat',
+      duration: const Duration(minutes: 7, seconds: 10),
+      quality: BetaClipQuality.fhd,
+      fpsBaseline: 28.04,
+      fpsDuring: 27.51,
+      fpsDrop: fpsDrop,
+    );
+
+// ---------------------------------------------------------------- fakes
+
+class _Api implements BetaUploadApi {
+  _Api({this.partSize = 4, this.batch = 100});
+  final int partSize, batch;
+  final calls = <Map<String, Object?>>[];
+  final have = <int, String>{}; // what "R2" holds
+  int bytes = 0;
+  bool nearlyFull = false;
+  BackendException? failStart;
+
+  Map<String, Object?> _parts() {
+    final n = (bytes + partSize - 1) ~/ partSize;
+    final missing = [
+      for (var i = 1; i <= n; i++)
+        if (!have.containsKey(i)) i
+    ];
+    return {
+      'upload_id': 'up1',
+      'part_size': partSize,
+      'parts': [
+        for (final i in missing.take(batch))
+          {
+            'n': i,
+            'size': i < n ? partSize : bytes - partSize * (n - 1),
+            'url': 'https://r2.test/p$i',
+          },
+      ],
+      'done': [
+        for (final e in have.entries) {'n': e.key, 'etag': e.value},
+      ],
+      'more': missing.length > batch,
+      'storage_nearly_full': nearlyFull,
+      'expires_in': 21600,
+    };
+  }
+
+  @override
+  Future<Map<String, Object?>> call(Map<String, Object?> body) async {
+    calls.add(body);
+    switch (body['action']) {
+      case 'start':
+        if (failStart case final BackendException e) throw e;
+        bytes = body['bytes']! as int;
+        have.clear();
+        return _parts();
+      case 'resume':
+        return _parts();
+      case 'complete':
+        return {'ok': true, 'bytes': bytes};
+      case 'delete_all':
+        return {'deleted': 2};
+    }
+    throw const BackendException('invalid_request');
+  }
+}
+
+class _Conditions implements BetaUploadConditions {
+  bool allowed = true;
+  bool? lastWifiCharging;
+  @override
+  Future<bool> ok({required bool wifiAndCharging}) async {
+    lastWifiCharging = wifiAndCharging;
+    return allowed;
+  }
+
+  @override
+  Stream<void> get changes => const Stream.empty();
+}
 
 void main() {
   late Directory tmp;
@@ -120,35 +167,28 @@ void main() {
     if (await tmp.exists()) await tmp.delete(recursive: true);
   });
 
-  test('store build: clip upload is off', () {
+  test('store build: video upload is off', () {
     expect(FeatureFlags.enableBetaClipUpload, isFalse);
     expect(BetaClip.enabled, isFalse);
+    expect(BetaUploader.instance, isNull);
   }, skip: FeatureFlags.enableBetaClipUpload);
 
   test('limits match the contract', () {
-    final b = _contract['bucket'] as Map<String, dynamic>;
-    expect(BetaClip.bucket, b['id']);
-    expect(BetaClip.maxBytes, b['file_size_limit']);
-    expect(BetaClip.maxPerDay, b['daily_uploads']);
-    expect(BetaClip.retentionDays, b['retention_days']);
+    final l = _contract['limits'] as Map<String, dynamic>;
+    expect(BetaClip.maxPerDay, l['sessions_per_user_per_day']);
+    expect(BetaClipQuality.fhd.videoBitrate, 4000000);
+    expect(BetaClipQuality.fhd.preset, ResolutionPreset.veryHigh);
+    expect(BetaClipQuality.hd.preset, ResolutionPreset.high);
+    expect(BetaClip.minFreeBytes, 2 * 1024 * 1024 * 1024);
     expect(newClipId(), matches(RegExp(
         r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$')));
   });
 
-  test('frame rate meter', () {
-    final clock = _Clock();
-    final m = FrameRateMeter(clock: clock.call);
-    for (var i = 0; i < 90; i++) {
-      m.tick();
-      clock.advance(const Duration(milliseconds: 33));
-    }
-    expect(m.over(const Duration(seconds: 2)), closeTo(30, 1.5));
-    final from = clock.now;
-    for (var i = 0; i < 20; i++) {
-      clock.advance(const Duration(milliseconds: 100));
-      m.tick();
-    }
-    expect(m.since(from), closeTo(10, 0.5));
+  test('median frame rate ignores empty samples', () {
+    expect(medianFps([]), isNull);
+    expect(medianFps([0, 0]), isNull);
+    expect(medianFps([30, 10, 20]), 20);
+    expect(medianFps([30, 10, 20, 0, 40]), 25);
   });
 
   group('recorder', () {
@@ -156,24 +196,30 @@ void main() {
     late ValueNotifier<WorkoutUiPhase> phase;
     late _Camera cam;
     late List<CameraImage?> frames;
+    late bool takes;
 
-    BetaClipRecorder recorder({bool allowed = true}) => BetaClipRecorder(
+    BetaClipRecorder recorder({bool allowed = true, int? free}) =>
+        BetaClipRecorder(
           exerciseId: 'squat',
           workout: phase,
           phase: () => phase.value,
           camera: () => cam,
           onFrame: frames.add,
+          takesFrame: () => takes,
           allowed: Future.value(allowed),
+          freeBytes: (_) async => free ?? 50 * 1024 * 1024 * 1024,
           clock: clock.call,
           dir: () async => tmp,
-          maxDuration: const Duration(seconds: 30),
-          fpsCheckAfter: const Duration(milliseconds: 20),
         );
 
-    void frames30(BetaClipRecorder r, Duration d) {
-      for (var t = Duration.zero; t < d; t += const Duration(milliseconds: 33)) {
-        r.meter.tick();
-        clock.advance(const Duration(milliseconds: 33));
+    /// [fps] counted frames for [d] of an active set.
+    void set(BetaClipRecorder r, double fps,
+        {Duration d = const Duration(seconds: 4)}) {
+      phase.value = WorkoutUiPhase.active;
+      final step = Duration(microseconds: (1e6 / fps).round());
+      for (var t = Duration.zero; t < d; t += step) {
+        r.frame(_FakeImage());
+        clock.advance(step);
       }
     }
 
@@ -182,76 +228,103 @@ void main() {
       phase = ValueNotifier(WorkoutUiPhase.positioning);
       cam = _Camera(tmp);
       frames = [];
+      takes = true;
     });
 
-    Future<void> settle() => Future<void>.delayed(const Duration(milliseconds: 60));
+    Future<void> settle() =>
+        Future<void>.delayed(const Duration(milliseconds: 60));
 
-    test('no consent: never records', () async {
+    test('no consent: keeps medium, never records, learns the usual rate',
+        () async {
       final r = recorder(allowed: false);
+      expect(await r.quality, isNull);
       phase.value = WorkoutUiPhase.countdown;
-      phase.value = WorkoutUiPhase.active;
+      set(r, 30);
+      phase.value = WorkoutUiPhase.resting;
+      set(r, 30);
+      phase.value = WorkoutUiPhase.done;
       await settle();
       expect(cam.calls, isEmpty);
       expect(r.takeClip(), isNull);
+      expect(await const BetaClipDevicePrefs().baseline(), closeTo(30, 1));
       r.dispose();
     });
 
-    test('records from the countdown to the first rest, frames unchanged',
+    test('frames the counter drops are not counted, all are passed on', () {
+      final r = recorder(allowed: false);
+      takes = false;
+      r.frame(_FakeImage());
+      r.frame(_FakeImage());
+      expect(frames, hasLength(2));
+      expect(r.meter.over(const Duration(seconds: 1)), 0);
+      r.dispose();
+    });
+
+    test('records the whole workout through rests, frames unchanged',
         () async {
+      await const BetaClipDevicePrefs().addBaseline(30);
       final r = recorder();
-      frames30(r, const Duration(seconds: 3));
+      expect(await r.quality, BetaClipQuality.fhd);
       phase.value = WorkoutUiPhase.countdown;
-      await Future<void>.delayed(Duration.zero);
+      await settle();
       expect(cam.calls, ['start']);
-      // The recording streams through the same callback to the counter.
       cam.streamTo!(_FakeImage());
       expect(frames, hasLength(1));
-      frames30(r, const Duration(seconds: 3));
-      phase.value = WorkoutUiPhase.active;
-      clock.advance(const Duration(seconds: 20));
+      set(r, 29);
       phase.value = WorkoutUiPhase.resting;
       await settle();
-      expect(cam.calls, ['start', 'stop', 'resume']);
+      expect(cam.calls, ['start'], reason: 'rest does not stop it');
+      set(r, 29);
+      clock.advance(const Duration(minutes: 5));
+      phase.value = WorkoutUiPhase.ending;
+      await settle();
+      expect(cam.calls, ['start', 'stop']);
       final clip = r.takeClip()!;
-      expect(clip.exerciseId, 'squat');
       expect(clip.path, '${tmp.path}/${clip.id}.mp4');
       expect(File(clip.path).existsSync(), isTrue);
-      expect(clip.fpsBefore, closeTo(30, 1.5));
-      expect(r.skipped, isNull);
-      // One clip per workout: the second set is not recorded.
-      phase.value = WorkoutUiPhase.active;
-      await settle();
-      expect(cam.calls, ['start', 'stop', 'resume']);
+      expect(clip.quality, BetaClipQuality.fhd);
+      expect(clip.fpsDrop, isFalse);
+      expect(clip.duration, greaterThan(const Duration(minutes: 5)));
+      expect(await const BetaClipDevicePrefs().quality(), BetaClipQuality.fhd);
       r.dispose();
       expect(File(clip.path).existsSync(), isTrue, reason: 'handed over');
     });
 
-    test('frame rate drops more than 10 %: stop, drop the file, keep counting',
-        () async {
+    test('counting more than 10 % slower: flagged, next time 720p', () async {
+      await const BetaClipDevicePrefs().addBaseline(30);
       final r = recorder();
-      frames30(r, const Duration(seconds: 3));
+      await r.quality;
       phase.value = WorkoutUiPhase.countdown;
-      await Future<void>.delayed(Duration.zero);
-      // 3 s at 20 fps while recording.
-      for (var i = 0; i < 60; i++) {
-        clock.advance(const Duration(milliseconds: 50));
-        r.meter.tick();
-      }
       await settle();
-      expect(cam.calls, ['start', 'stop', 'resume']);
-      expect(r.skipped, BetaClipSkip.fpsDrop);
-      expect(r.takeClip(), isNull);
-      expect(tmp.listSync(), isEmpty, reason: 'raw file deleted');
+      set(r, 24);
+      phase.value = WorkoutUiPhase.done;
+      await settle();
+      final clip = r.takeClip()!;
+      expect(clip.fpsDrop, isTrue);
+      expect(clip.fpsDuring, closeTo(24, 1));
+      expect(await const BetaClipDevicePrefs().quality(), BetaClipQuality.hd);
+      final next = recorder();
+      expect(await next.quality, BetaClipQuality.hd);
+      r.dispose();
+      next.dispose();
+    });
+
+    test('less than 2 GB free: no recording, says why', () async {
+      final r = recorder(free: 1024 * 1024 * 1024);
+      expect(await r.quality, isNull);
+      expect(r.skipped, BetaClipSkip.lowDisk);
+      phase.value = WorkoutUiPhase.countdown;
+      await settle();
+      expect(cam.calls, isEmpty);
       r.dispose();
     });
 
-    test('released camera keeps the clip; dispose deletes an unclaimed one',
+    test('released camera keeps the video; dispose deletes an unclaimed one',
         () async {
       final r = recorder();
-      frames30(r, const Duration(seconds: 3));
+      await r.quality;
       phase.value = WorkoutUiPhase.countdown;
-      await Future<void>.delayed(Duration.zero);
-      frames30(r, const Duration(seconds: 2));
+      await settle();
       await r.beforeRelease(cam);
       expect(cam.calls, ['start', 'stop']);
       expect(tmp.listSync(), hasLength(1));
@@ -261,116 +334,173 @@ void main() {
     });
   });
 
-  group('send', () {
-    Future<BetaClipFile> clip({int bytes = 2000}) async {
-      final id = newClipId();
-      final f = File('${tmp.path}/$id.mp4');
-      final raf = await f.open(mode: FileMode.write);
-      await raf.setPosition(bytes - 1);
-      await raf.writeByte(1);
-      await raf.close();
-      return BetaClipFile(
-          id: id,
-          path: f.path,
-          exerciseId: 'squat',
-          duration: const Duration(seconds: 20),
-          fpsBefore: 29.97,
-          fpsDuring: 28.04);
+  group('upload queue', () {
+    late _Api api;
+    late _Conditions cond;
+    late Directory queueDir;
+    late List<(String, int, int)> puts;
+    var failPart = 0;
+
+    BetaUploader uploader({bool signedIn = true}) => BetaUploader(
+          api: api,
+          signedIn: () => signedIn,
+          conditions: cond,
+          dir: () async => queueDir,
+          put: (url, file, offset, size) async {
+            if (failPart > 0 && url.endsWith('p$failPart')) {
+              failPart = 0;
+              throw const SocketException('lost');
+            }
+            final bytes =
+                (await file.readAsBytes()).sublist(offset, offset + size);
+            puts.add((url, offset, bytes.length));
+            final n = int.parse(url.split('/p').last);
+            api.have[n] = '"e$n"';
+            return '"e$n"';
+          },
+        );
+
+    Future<BetaClipFile> recorded(int bytes) async {
+      final f = File('${tmp.path}/raw_${newClipId()}.mp4')
+        ..writeAsBytesSync(List.generate(bytes, (i) => i % 251));
+      return _clip(f.path);
     }
 
-    test('uploads to <user>/<id>.mp4, then the contract row; file deleted',
+    setUp(() async {
+      api = _Api();
+      cond = _Conditions();
+      queueDir = await Directory('${tmp.path}/queue').create();
+      puts = [];
+      failPart = 0;
+    });
+
+    test('queues with the counts, uploads every part, completes, cleans up',
         () async {
-      final c = await clip();
-      final b = _Backend();
-      final r = await sendBetaClip(c,
-          appReps: 12,
-          userReps: 10,
-          cameraAngle: 'front',
-          backend: b,
-          wifi: () async => true,
-          buildInfo: _build);
-      expect(r, BetaClipSendResult.sent);
-      expect(b.uploads, ['u1/${c.id}.mp4']);
-      final (name, params) = b.rpcs.single;
-      final fn = _contract['functions'][name] as Map<String, dynamic>;
-      expect(params.keys.toList(), fn['params']);
-      expect(params['p_size_bytes'], 2000);
-      expect(params['p_duration_ms'], 20000);
-      expect(params['p_fps_before'], 30.0);
-      expect(params['p_fps_during'], 28.0);
-      expect(params['p_app_version'], '2.0.0+23');
-      expect(File(c.path).existsSync(), isFalse);
+      final u = uploader();
+      final clip = await recorded(10);
+      final r = await u.enqueue(clip,
+          record: _rec(), userReps: 11, cameraAngle: 'front');
+      expect(r, BetaQueueResult.queued);
+      expect(File(clip.path).existsSync(), isFalse, reason: 'moved');
+      await u.idle();
+      final start = api.calls.first;
+      expect(start['action'], 'start');
+      expect(start['bytes'], 10);
+      final side = start['sidecar']! as Map<String, Object?>;
+      expect(side['app_reps'], 12);
+      expect(side['user_reps'], 11);
+      expect(side['camera_angle'], 'front');
+      expect(side['resolution'], '1080p');
+      expect(side['fps_baseline'], 28.0);
+      expect(side['fps_during'], 27.5);
+      expect(
+          side.keys.toSet(),
+          {...(_contract['sidecar_fields'] as List).cast<String>(),
+            'stopped_low_disk'});
+      expect(puts.map((p) => (p.$2, p.$3)), [(0, 4), (4, 4), (8, 2)]);
+      expect(api.calls.last, {
+        'action': 'complete',
+        'session_id': clip.id,
+        'parts': [
+          {'n': 1, 'etag': '"e1"'},
+          {'n': 2, 'etag': '"e2"'},
+          {'n': 3, 'etag': '"e3"'},
+        ],
+      });
+      expect(await const BetaUploadStore().load(), isEmpty);
+      expect(queueDir.listSync(), isEmpty);
+      expect(u.status.value.pending, 0);
     });
 
-    test('Wi-Fi only by default', () async {
-      final c = await clip();
-      final b = _Backend();
-      expect(
-          await sendBetaClip(c,
-              appReps: 1, userReps: 1, backend: b, wifi: () async => false),
-          BetaClipSendResult.needsWifi);
-      expect(b.uploads, isEmpty);
-      expect(
-          await sendBetaClip(c,
-              appReps: 1,
-              userReps: 1,
-              allowMobileData: true,
-              backend: b,
-              wifi: () async => false,
-              buildInfo: _build),
-          BetaClipSendResult.sent);
+    test('waits for Wi-Fi and charging (tester can turn it off)', () async {
+      cond.allowed = false;
+      final u = uploader();
+      await u.enqueue(await recorded(5), record: _rec(), userReps: 12);
+      await u.idle();
+      expect(api.calls, isEmpty);
+      expect(cond.lastWifiCharging, isTrue);
+      expect(u.status.value.pending, 1);
+      await const BetaUploadStore().setWifiAndCharging(false);
+      cond.allowed = true;
+      u.kick();
+      await u.idle();
+      expect(cond.lastWifiCharging, isFalse);
+      expect(u.status.value.pending, 0);
     });
 
-    test('over 15 MB is refused before any upload', () async {
-      final c = await clip(bytes: BetaClip.maxBytes + 1);
-      final b = _Backend();
-      expect(
-          await sendBetaClip(c,
-              appReps: 1, userReps: 1, backend: b, wifi: () async => true),
-          BetaClipSendResult.tooLarge);
-      expect(b.uploads, isEmpty);
-      expect(File(c.path).existsSync(), isTrue);
+    test('a lost part resumes with the parts R2 already has', () async {
+      failPart = 2;
+      final u = uploader();
+      await u.enqueue(await recorded(10), record: _rec(), userReps: 12);
+      await u.idle();
+      expect(u.status.value.pending, 1);
+      expect(u.status.value.lastError, 'network');
+      // Restart: a new uploader reads the stored queue.
+      final again = uploader();
+      again.kick();
+      await again.idle();
+      expect(api.calls.where((c) => c['action'] == 'resume'), hasLength(1));
+      expect(puts.map((p) => p.$1),
+          ['https://r2.test/p1', 'https://r2.test/p2', 'https://r2.test/p3']);
+      expect(api.calls.last['action'], 'complete');
+      expect(await const BetaUploadStore().load(), isEmpty);
     });
 
-    test('signed out, daily limit, failure keep the file', () async {
-      final c = await clip();
-      expect(
-          await sendBetaClip(c,
-              appReps: 1,
-              userReps: 1,
-              backend: _Backend(userId: null),
-              wifi: () async => true),
-          BetaClipSendResult.notSignedIn);
-      expect(
-          await sendBetaClip(c,
-              appReps: 1,
-              userReps: 1,
-              backend: _Backend(failRpc: const BackendException('54000')),
-              wifi: () async => true,
-              buildInfo: _build),
-          BetaClipSendResult.dailyLimit);
-      expect(
-          await sendBetaClip(c,
-              appReps: 1,
-              userReps: 1,
-              backend: _Backend(failRpc: const BackendException('network')),
-              wifi: () async => true,
-              buildInfo: _build),
-          BetaClipSendResult.failed);
-      expect(File(c.path).existsSync(), isTrue);
+    test('long workouts come in batches of URLs', () async {
+      api = _Api(partSize: 2, batch: 2);
+      final u = uploader();
+      await u.enqueue(await recorded(9), record: _rec(), userReps: 12);
+      await u.idle();
+      expect(puts, hasLength(5));
+      expect(api.calls.where((c) => c['action'] == 'resume'), hasLength(2));
+      expect(api.calls.last['action'], 'complete');
     });
 
-    test('delete my clips: files, then rows', () async {
-      final b = _Backend();
-      expect(await deleteMyBetaClips(backend: b), isTrue);
-      expect(b.removed, ['u1/a.mp4', 'u1/b.mp4']);
-      expect(b.rowsDeleted, isTrue);
+    test('storage nearly full and full are shown, the video waits', () async {
+      api.nearlyFull = true;
+      final u = uploader();
+      await u.enqueue(await recorded(3), record: _rec(), userReps: 12);
+      await u.idle();
+      expect(await const BetaUploadStore().nearlyFull(), isTrue);
+      api.failStart = const BackendException('storage_full', status: 507);
+      await u.enqueue(await recorded(3), record: _rec(), userReps: 12);
+      await u.idle();
+      expect(u.status.value.full, isTrue);
+      expect(u.status.value.pending, 1);
+    });
+
+    test('not signed in: nothing queued; delete all clears server and phone',
+        () async {
+      expect(
+          await uploader(signedIn: false)
+              .enqueue(await recorded(3), record: _rec(), userReps: 1),
+          BetaQueueResult.notSignedIn);
+      cond.allowed = false;
+      final u = uploader();
+      await u.enqueue(await recorded(3), record: _rec(), userReps: 12);
+      await u.idle();
+      expect(queueDir.listSync(), hasLength(1));
+      expect(await u.deleteAll(), isTrue);
+      expect(api.calls.last, {'action': 'delete_all'});
+      expect(queueDir.listSync(), isEmpty);
+      expect(await const BetaUploadStore().load(), isEmpty);
     });
   });
 
+  test('sidecar holds no account data', () async {
+    final s = await betaSidecar(_clip('/x.mp4'),
+        record: _rec(),
+        userReps: 10,
+        buildInfo: () async =>
+            const BuildInfo(version: '2.0.0', buildNumber: '22'),
+        deviceModel: () async => 'iPhone15,2');
+    expect(s['app_version'], '2.0.0+22');
+    expect(s['device_model'], 'iPhone15,2');
+    expect(jsonEncode(s), isNot(matches(RegExp(r'[\w.+-]+@[\w-]+\.[\w.]+'))));
+  });
+
   group('screens', () {
-    Widget app(Widget child, AppLanguage lang,
-            {double scale = 1, bool page = false}) =>
+    Widget app(Widget child, AppLanguage lang, {double scale = 1}) =>
         LocaleScope(
           controller: LocaleController(lang),
           child: MaterialApp(
@@ -382,7 +512,7 @@ void main() {
                 data: MediaQuery.of(context)
                     .copyWith(textScaler: TextScaler.linear(scale)),
                 child: c!),
-            home: page ? child : Scaffold(body: ListView(children: [child])),
+            home: Scaffold(body: ListView(children: [child])),
           ),
         );
 
@@ -390,7 +520,6 @@ void main() {
       for (final scale in [1.0, 2.0]) {
         testWidgets('consent ${lang.code} x$scale: equal buttons, both answers',
             (t) async {
-          await t.pumpWidget(app(const SizedBox(), lang));
           for (final (key, want) in [
             ('beta-clip-decline', BetaClipConsentState.declined),
             ('beta-clip-accept', BetaClipConsentState.accepted),
@@ -414,6 +543,18 @@ void main() {
       }
     }
 
+    testWidgets('consent text: whole workout, face, 30 days (EN)', (t) async {
+      await t.pumpWidget(app(const SizedBox(), AppLanguage.en));
+      t.state<NavigatorState>(find.byType(Navigator)).push(
+          MaterialPageRoute<void>(builder: (_) => const BetaClipConsentPage()));
+      await t.pumpAndSettle();
+      expect(find.textContaining('whole workout'), findsOneWidget);
+      expect(find.textContaining('your face'), findsOneWidget);
+      expect(find.textContaining('deleted after 30 days'), findsOneWidget);
+      expect(find.textContaining('Only the RepCoach development team'),
+          findsOneWidget);
+    });
+
     testWidgets('result: offer only before an answer', (t) async {
       await t.pumpWidget(app(BetaClipResultCard(record: _rec()), AppLanguage.en));
       await t.pumpAndSettle();
@@ -425,47 +566,43 @@ void main() {
       expect(find.byKey(const Key('beta-clip-offer')), findsNothing);
     });
 
-    testWidgets('result: fps drop note', (t) async {
+    testWidgets('result: low disk note (VI)', (t) async {
       await t.pumpWidget(app(
-          BetaClipResultCard(record: _rec(), skipped: BetaClipSkip.fpsDrop),
+          BetaClipResultCard(record: _rec(), skipped: BetaClipSkip.lowDisk),
           AppLanguage.vi));
       await t.pumpAndSettle();
-      expect(find.byKey(const Key('beta-clip-fps-drop')), findsOneWidget);
+      expect(find.text('Không quay: điện thoại còn dưới 2 GB trống.'),
+          findsOneWidget);
     });
 
-    testWidgets('result: send with counts; mobile data asks first',
+    testWidgets('result: queue with counts; nearly full and fps notes',
         (t) async {
       late BetaClipFile c;
       await t.runAsync(() async {
+        await const BetaUploadStore().setNearlyFull(true);
         final f = File('${tmp.path}/x.mp4')..writeAsBytesSync([1, 2, 3]);
-        c = BetaClipFile(
-            id: newClipId(),
-            path: f.path,
-            exerciseId: 'squat',
-            duration: const Duration(seconds: 18),
-            fpsBefore: 30,
-            fpsDuring: 29);
+        c = _clip(f.path, fpsDrop: true);
       });
-      final sent = <(int, int, String?, bool)>[];
+      final queued = <(int, String?)>[];
       await t.pumpWidget(app(
           BetaClipResultCard(
             record: _rec(),
             clip: c,
-            send: (clip,
-                {required appReps,
-                required userReps,
-                cameraAngle,
-                allowMobileData = false}) async {
-              sent.add((appReps, userReps, cameraAngle, allowMobileData));
-              return allowMobileData
-                  ? BetaClipSendResult.sent
-                  : BetaClipSendResult.needsWifi;
+            enqueue: (clip,
+                {required record, required userReps, cameraAngle}) async {
+              queued.add((userReps, cameraAngle));
+              return BetaQueueResult.queued;
             },
           ),
-          AppLanguage.en));
+          AppLanguage.vi));
       await t.pumpAndSettle();
-      expect(find.text('Send this clip to improve rep counting'),
+      expect(find.text('Gửi buổi tập này để cải thiện đếm rep'), findsOneWidget);
+      expect(find.textContaining('8 phút'), findsOneWidget);
+      expect(
+          find.text(
+              'Kho video beta đã gần đầy. Video mới có thể không tải lên được.'),
           findsOneWidget);
+      expect(find.byKey(const Key('beta-clip-fps-drop')), findsOneWidget);
       await t.tap(find.byKey(const Key('beta-clip-send')));
       await t.pumpAndSettle();
       await t.enterText(find.byKey(const Key('beta-your-count')), '11');
@@ -475,10 +612,7 @@ void main() {
       for (var i = 0; i < 10; i++) {
         await t.pump(const Duration(milliseconds: 100));
       }
-      await t.tap(find.byKey(const Key('beta-clip-mobile')));
-      await t.pumpAndSettle();
-      expect(sent, [(12, 11, 'front', false), (12, 11, 'front', true)]);
-      expect(find.text('Clip sent. Thank you!'), findsOneWidget);
+      expect(queued, [(11, 'front')]);
       expect(find.byKey(const Key('beta-clip-send-card')), findsNothing);
     });
 
@@ -487,13 +621,7 @@ void main() {
       late BetaClipFile c;
       await t.runAsync(() async {
         f = File('${tmp.path}/y.mp4')..writeAsBytesSync([1]);
-        c = BetaClipFile(
-            id: newClipId(),
-            path: f.path,
-            exerciseId: 'squat',
-            duration: const Duration(seconds: 5),
-            fpsBefore: 30,
-            fpsDuring: 30);
+        c = _clip(f.path);
       });
       await t.pumpWidget(
           app(BetaClipResultCard(record: _rec(), clip: c), AppLanguage.en));
@@ -503,15 +631,19 @@ void main() {
       expect(f.existsSync(), isFalse);
     });
 
-    testWidgets('settings: switch withdraws, delete reports', (t) async {
-      await const BetaClipConsent().write(BetaClipConsentState.accepted);
-      var deleted = 0;
-      await t.pumpWidget(app(
-          BetaClipSettingsSection(deleteAll: () async {
-            deleted++;
-            return true;
-          }),
-          AppLanguage.vi));
+    testWidgets('settings: consent, Wi-Fi + charging, delete', (t) async {
+      late BetaUploader u;
+      final api = _Api();
+      await t.runAsync(() async {
+        await const BetaClipConsent().write(BetaClipConsentState.accepted);
+        u = BetaUploader(
+            api: api,
+            signedIn: () => true,
+            conditions: _Conditions()..allowed = false,
+            dir: () async => tmp);
+      });
+      await t.pumpWidget(
+          app(BetaClipSettingsSection(uploader: u), AppLanguage.vi));
       await t.pumpAndSettle();
       final sw = find.byKey(const Key('beta-clip-switch'));
       expect(t.widget<SwitchListTile>(sw).value, isTrue);
@@ -519,10 +651,17 @@ void main() {
       await t.pumpAndSettle();
       expect(await const BetaClipConsent().read(),
           BetaClipConsentState.declined);
-      await t.tap(find.byKey(const Key('beta-clip-delete')));
+      final wc = find.byKey(const Key('beta-clip-wifi-charging'));
+      expect(t.widget<SwitchListTile>(wc).value, isTrue);
+      await t.tap(wc);
       await t.pumpAndSettle();
-      expect(deleted, 1);
-      expect(find.text('Đã xoá các clip của bạn.'), findsOneWidget);
+      expect(await const BetaUploadStore().wifiAndCharging(), isFalse);
+      await t.tap(find.byKey(const Key('beta-clip-delete')));
+      await t.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await t.pumpAndSettle();
+      expect(api.calls.last, {'action': 'delete_all'});
+      expect(find.text('Đã xoá các video của bạn.'), findsOneWidget);
     });
   });
 }
