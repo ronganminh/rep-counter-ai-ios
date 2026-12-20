@@ -91,6 +91,46 @@ python3 tool/seed_demo_accounts.py --reset
 `--print-docs` prints the seed data as JSON without any network or env
 (used by the app's contract test).
 
+## TestFlight tester accounts (staging only)
+
+For people testing a TestFlight / staging build. Same password
+handling as the reviewer accounts (random 20 characters, printed once,
+email already confirmed, a new password on every run), but **no workouts
+and no plan**: a tester starts as a brand-new user, so onboarding and the
+60-second first push-up (BR-04) can be tested for real. AI credits are full.
+Beta exercises and beta video upload need nothing per account: any
+signed-in user of a staging build can use them.
+
+| Account | Email |
+|---|---|
+| Tester 1..N | `tester1@repcoach-ai.duckdns.org` … `testerN@repcoach-ai.duckdns.org` (N ≤ 20) |
+
+Create or reset three testers without touching the reviewer passwords
+(env as above, `REPCOACH_ENV=staging`; the script refuses testers on prod):
+
+```bash
+python3 tool/seed_demo_accounts.py --testers 3 --only-testers
+```
+
+Running it again gives each tester a new password and tops up the credits;
+their data stays. Without `--only-testers` the reviewer accounts are reset
+too (new passwords, as in the section above).
+
+**Handing an account to someone else:** wipe it first, so the next person
+does not see the previous tester's workouts or videos:
+
+```bash
+python3 tool/seed_demo_accounts.py --reset-tester tester2
+```
+
+This signs in as tester2 and calls the app's own `delete-account` function
+(all rows, the tester's beta videos in R2 once the beta upload is deployed,
+and the auth user), then creates `tester2` again, empty, with a new password
+and full credits. Other accounts are not touched.
+
+Send each tester their email and password privately (not in a group chat),
+and ask them to sign in from Profile → Sign in → email and password.
+
 ## What each account has
 
 - **5 saved workouts** in the last 15 days (push-up × 3, dumbbell curl × 2,

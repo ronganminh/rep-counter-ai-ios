@@ -30,9 +30,6 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
     final items = [
       for (final profile in allExercises)
         (profile.id, profile.localizedName(context.s)),
-      ('squat', context.l10n.legacyExercisePickerSquat),
-      ('situp', context.l10n.legacyExercisePickerSitUp),
-      ('jumping_jack', context.l10n.legacyExercisePickerJumpingJack),
       ('lunge', context.l10n.legacyExercisePickerLunge),
     ].where((item) => matchesExerciseQuery(item.$2, _query)).toList();
     final l = AppLocalizations.of(context);
@@ -90,15 +87,20 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                      available.contains(item.$1)
-                                          ? context.l10n.legacyExercisePickerAvailable
-                                          : context.l10n.legacyExercisePickerComingSoon,
+                                      !available.contains(item.$1)
+                                          ? context.l10n.legacyExercisePickerComingSoon
+                                          : FeatureFlags.isBeta(item.$1)
+                                              ? context.l10n.betaBadge
+                                              : context.l10n.legacyExercisePickerAvailable,
+                                      key: Key('exercise-badge-${item.$1}'),
                                       style: TextStyle(
                                           fontSize: 10,
                                           fontWeight: FontWeight.w700,
-                                          color: available.contains(item.$1)
-                                              ? AppColors.success
-                                              : AppColors.text2)),
+                                          color: !available.contains(item.$1)
+                                              ? AppColors.text2
+                                              : FeatureFlags.isBeta(item.$1)
+                                                  ? AppColors.accent
+                                                  : AppColors.success)),
                                   const SizedBox(height: 20),
                                   Center(
                                       child: ExerciseIcon(

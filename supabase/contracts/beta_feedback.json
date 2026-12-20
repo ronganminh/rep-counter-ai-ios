@@ -1,0 +1,18 @@
+{
+  "description": "Beta exercises (L-D70). Builds with ENABLE_BETA_EXERCISES send a \"Count wrong?\" report through beta_feedback_add (PostgREST RPC) when signed in. Counts and an optional camera angle only; no video, image or pose. Checked by supabase/tests/beta_feedback.test.sql and test/features/beta/beta_feedback_test.dart.",
+  "functions": {
+    "beta_feedback_add": {
+      "params": [
+        "p_exercise_id",
+        "p_app_reps",
+        "p_user_reps",
+        "p_camera_angle",
+        "p_app_version",
+        "p_platform"
+      ],
+      "returns": { "id": "number" }
+    }
+  },
+  "camera_angles": ["front", "side", "diagonal"],
+  "platforms": ["ios", "android"]
+}

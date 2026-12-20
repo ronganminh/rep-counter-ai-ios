@@ -33,7 +33,9 @@ class FakeSupabase:
         self.plans = {}
         self.ledger = []  # (uid, kind, amount)
         self.calls = []
+        self.deleted = []
         self.seq = 0
+        self.next_id = 0
 
     def _uid(self, auth):
         token = auth.removeprefix("Bearer ")
@@ -47,7 +49,8 @@ class FakeSupabase:
                 return 200, {"users": [
                     {"id": i, "email": u["email"]} for i, u in self.users.items()]}
             if method == "POST":
-                uid = f"u{len(self.users) + 1}"
+                self.next_id += 1
+                uid = f"u{self.next_id}"
                 self.users[uid] = {"email": body["email"],
                                    "password": body["password"],
                                    "confirmed": body["email_confirm"]}
@@ -63,6 +66,16 @@ class FakeSupabase:
                     assert u["confirmed"]
                     return 200, {"access_token": f"user:{uid}"}
             return 400, {"error": "invalid_grant"}
+        if path == "/functions/v1/delete-account":
+            uid = self._uid(headers["Authorization"])
+            assert uid, "delete-account must run as the user"
+            self.deleted.append(self.users[uid]["email"])
+            del self.users[uid]
+            for t in (self.workouts, self.plans):
+                for k in [k for k in t if k[0] == uid]:
+                    del t[k]
+            self.ledger = [x for x in self.ledger if x[0] != uid]
+            return 200, {"ok": True}
         if path == "/rest/v1/ai_credit_ledger":
             assert headers["Authorization"] == f"Bearer {SERVICE}"
             self.ledger.append((body["user_id"], body["kind"], body["amount"]))
@@ -237,6 +250,78 @@ class SeedTest(unittest.TestCase):
             code, _, err = self.run_seed(env={"REPCOACH_ENV": "prod"})
         self.assertEqual(code, 1)
         self.assertIn("interactive", err)
+        self.assertEqual(len(self.fake.calls), before)
+
+    def test_testers_have_no_history_and_full_credits(self):
+        code, out, _ = self.run_seed("--testers", "3")
+        self.assertEqual(code, 0)
+        emails = sorted(u["email"] for u in self.fake.users.values())
+        self.assertEqual(emails, [
+            "reviewer-apple@repcoach-ai.duckdns.org",
+            "reviewer-google@repcoach-ai.duckdns.org",
+            "tester1@repcoach-ai.duckdns.org",
+            "tester2@repcoach-ai.duckdns.org",
+            "tester3@repcoach-ai.duckdns.org"])
+        for uid, u in self.fake.users.items():
+            self.assertTrue(u["confirmed"])
+            self.assertEqual(out.count(u["password"]), 1)
+            self.assertEqual(self.fake.balance(uid), 10)
+            if u["email"].startswith("tester"):
+                self.assertFalse([k for k in self.fake.workouts if k[0] == uid])
+                self.assertFalse([k for k in self.fake.plans if k[0] == uid])
+        self.assertIn("no history", out)
+
+    def test_only_testers_keeps_reviewer_passwords(self):
+        self.run_seed("--testers", "2")
+        before = {u["email"]: u["password"] for u in self.fake.users.values()}
+        code, out, _ = self.run_seed("--testers", "2", "--only-testers")
+        self.assertEqual(code, 0)
+        for u in self.fake.users.values():
+            if u["email"].startswith("reviewer"):
+                self.assertEqual(u["password"], before[u["email"]])
+                self.assertNotIn(u["email"], out.split("Done.")[1])
+            else:
+                self.assertNotEqual(u["password"], before[u["email"]])
+                self.assertIn(u["password"], out)
+        self.assertEqual(len(self.fake.users), 4)  # idempotent
+        self.assertEqual(self.run_seed("--only-testers")[0], 1)
+
+    def test_reset_tester_wipes_one_account_through_delete_account(self):
+        self.run_seed("--testers", "3", "--only-testers")
+        t2 = next(i for i, u in self.fake.users.items()
+                  if u["email"].startswith("tester2@"))
+        t1 = next(i for i, u in self.fake.users.items()
+                  if u["email"].startswith("tester1@"))
+        self.fake.workouts[(t2, "w")] = {"client_id": "w", "server_seq": 1}
+        self.fake.workouts[(t1, "w")] = {"client_id": "w", "server_seq": 2}
+        self.fake.ledger.append((t2, "consume", -6))
+        others = {i: u["password"] for i, u in self.fake.users.items()
+                  if i != t2}
+        code, out, _ = self.run_seed("--reset-tester", "tester2")
+        self.assertEqual(code, 0)
+        self.assertEqual(self.fake.deleted, ["tester2@repcoach-ai.duckdns.org"])
+        new = next(i for i, u in self.fake.users.items()
+                   if u["email"].startswith("tester2@"))
+        self.assertNotEqual(new, t2)
+        self.assertFalse([k for k in self.fake.workouts if k[0] == new])
+        self.assertEqual(self.fake.balance(new), 10)
+        self.assertIn(self.fake.users[new]["password"], out)
+        self.assertIn("wiped", out)
+        self.assertIn((t1, "w"), self.fake.workouts)  # other testers untouched
+        for i, p in others.items():
+            self.assertEqual(self.fake.users[i]["password"], p)
+        self.assertEqual(self.run_seed("--reset-tester", "tester2",
+                                       "--testers", "2")[0], 1)
+        with self.assertRaises(SystemExit):
+            with contextlib.redirect_stderr(io.StringIO()):
+                seed.main(["--reset-tester", "reviewer-apple"])
+
+    def test_testers_are_staging_only(self):
+        before = len(self.fake.calls)
+        code, _, err = self.run_seed("--testers", "1",
+                                     env={"REPCOACH_ENV": "prod"})
+        self.assertEqual(code, 1)
+        self.assertIn("staging", err)
         self.assertEqual(len(self.fake.calls), before)
 
     def test_passwords_are_strong_and_random(self):

@@ -19,6 +19,7 @@ export const USER_TABLES = [
   "push_tokens",
   "inbox_items",
   "ai_daily_pick",
+  "beta_feedback",
 ] as const;
 
 const admin = createClient(
