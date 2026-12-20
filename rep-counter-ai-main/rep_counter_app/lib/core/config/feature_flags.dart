@@ -70,6 +70,21 @@ class FeatureFlags {
   static bool isBeta(String id) =>
       enableBetaExercises && betaExerciseIds.contains(id);
 
+  /// Bài mới của plan 11 (docs/implementation/11_EXERCISE_ENGINES.md) đã có
+  /// profile nhưng chưa phát hành: bản store không hiện ở màn nào ngoài danh
+  /// sách bài tập (thẻ "Sắp ra mắt"). Bản beta (L-D70) hiện chúng với nhãn
+  /// BETA.
+  static const Set<String> preReleaseExerciseIds = {
+    'squat',
+    'situp',
+  };
+
+  /// Bài [id] có được hiện ở các màn ngoài danh sách bài tập không.
+  static bool showsExercise(String id) =>
+      enableAllExercises ||
+      isBeta(id) ||
+      !preReleaseExerciseIds.contains(id);
+
   /// Bài được chọn trực tiếp và đếm bằng camera trong bản store (DN-2,
   /// LIB-01): hít đất. Cuốn tạ đơn khi [enableCurlCamera]; kéo xà khi
   /// [enablePullUp] (gate A8).

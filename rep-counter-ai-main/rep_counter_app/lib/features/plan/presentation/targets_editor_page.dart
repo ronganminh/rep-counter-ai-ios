@@ -35,7 +35,8 @@ class _TargetsEditorPageState extends State<TargetsEditorPage> {
         context: context,
         builder: (c) => SafeArea(
               child: ListView(shrinkWrap: true, children: [
-                for (final e in allExercises) ...[
+                for (final e in allExercises
+                    .where((e) => FeatureFlags.showsExercise(e.id))) ...[
                   ListTile(
                       key: Key('add-${e.id}-reps'),
                       title: Text(c.exerciseName(e.id)),

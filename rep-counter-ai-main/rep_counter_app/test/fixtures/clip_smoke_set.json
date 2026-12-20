@@ -562,6 +562,142 @@
       "human_reviewed": false,
       "rep_unit": "one hammer curl with both arms together (the app counts each arm and TwoArmMerger merges both within 400 ms)",
       "notes": "Rep 1 is already on its way up in the first frame (top at 0.7 s), so it cannot be counted; 11 is the ceiling. 36-37.5 s: bends forward toward the camera to set the dumbbells down (must not count). 38.5-41.5 s: double-biceps flex, arms raised with elbows at shoulder height (must not count). The clip ends at 42 s, before the lifter walks into the camera."
+    },
+    "clip-pexels-squat-8837118": {
+      "kind": "pexels",
+      "exercise": "squat",
+      "pexels_id": "8837118",
+      "page": "https://www.pexels.com/video/8837118/",
+      "download": "https://www.pexels.com/download/video/8837118/",
+      "url": "https://videos.pexels.com/video-files/8837118/8837118-hd_1366_720_25fps.mp4",
+      "license": "Pexels License",
+      "credit": "pexels.com/video/8837118",
+      "bytes": 4813379,
+      "sha256": "019f2bb958094f51d65c3cfdcd7d04d1f344b736510b00627611e61f446a44d3",
+      "duration_ms": 29720,
+      "video": "H.264 1366x720, 25 fps",
+      "view": "side view, whole body, landscape; bright living room",
+      "fit": "exact",
+      "transcode": {
+        "fps": 5,
+        "width": 1280,
+        "height": 720
+      },
+      "loops": 1,
+      "reps_per_loop": 4,
+      "partial_reps_per_loop": 0,
+      "human_ground_truth": 4,
+      "rep_times_ms": [
+        2800,
+        9800,
+        18400,
+        26900
+      ],
+      "counted_by": "eye (Claude) on a numbered rep sheet (tool/clip_rep_sheet.py, MediaPipe pose signal as a pointer); times are the deepest point of each rep, +-0.3 s",
+      "human_reviewed": false,
+      "notes": "Slow squats with a 2-3 s hold at the bottom; the clip opens at the bottom of rep 1."
+    },
+    "clip-pexels-squat-7117089": {
+      "kind": "pexels",
+      "exercise": "squat",
+      "pexels_id": "7117089",
+      "page": "https://www.pexels.com/video/7117089/",
+      "download": "https://www.pexels.com/download/video/7117089/",
+      "url": "https://videos.pexels.com/video-files/7117089/7117089-hd_1080_2048_30fps.mp4",
+      "license": "Pexels License",
+      "credit": "pexels.com/video/7117089",
+      "bytes": 8834017,
+      "sha256": "2102a177ccb04f3c9517279c12dd1d43aa79b0bf86dca1744be1c23ba1c39189",
+      "duration_ms": 29300,
+      "video": "H.264 1080x2048, 30 fps",
+      "view": "side view, whole body, portrait; window behind (backlit)",
+      "fit": "exact",
+      "transcode": {
+        "fps": 5,
+        "width": 720,
+        "height": 1280
+      },
+      "loops": 1,
+      "reps_per_loop": 3,
+      "partial_reps_per_loop": 0,
+      "human_ground_truth": 3,
+      "rep_times_ms": [
+        3000,
+        13300,
+        24600
+      ],
+      "counted_by": "eye (Claude) on a numbered rep sheet (tool/clip_rep_sheet.py, MediaPipe pose signal as a pointer); times are the deepest point of each rep, +-0.3 s",
+      "human_reviewed": false,
+      "notes": "Opens at the bottom of rep 1; each squat holds the bottom for about 5 s. Shallow: the knee angle stays at 110-120 deg."
+    },
+    "clip-pexels-squat-4764175": {
+      "kind": "pexels",
+      "exercise": "squat",
+      "pexels_id": "4764175",
+      "page": "https://www.pexels.com/video/4764175/",
+      "download": "https://www.pexels.com/download/video/4764175/",
+      "url": "https://videos.pexels.com/video-files/4764175/4764175-hd_1080_1920_30fps.mp4",
+      "license": "Pexels License",
+      "credit": "pexels.com/video/4764175",
+      "bytes": 19349199,
+      "sha256": "74a34516199a6d886f708078300d0c76d91cb58fc02416ade2d75b6b0b598374",
+      "duration_ms": 28028,
+      "video": "H.264 1080x1920, 29.97 fps",
+      "view": "front view, whole body, portrait; outdoor park, wide stance",
+      "fit": "exact",
+      "transcode": {
+        "fps": 5,
+        "width": 720,
+        "height": 1280
+      },
+      "loops": 1,
+      "reps_per_loop": 5,
+      "partial_reps_per_loop": 0,
+      "human_ground_truth": 5,
+      "rep_times_ms": [
+        2000,
+        7300,
+        12900,
+        18700,
+        24800
+      ],
+      "counted_by": "eye (Claude) on a numbered rep sheet (tool/clip_rep_sheet.py, MediaPipe pose signal as a pointer); times are the deepest point of each rep, +-0.3 s",
+      "human_reviewed": false,
+      "notes": "Front view: the 2-D knee angle only reaches 128-138 deg because the thighs point at the camera; the Dart replay counts 4 of 5."
+    },
+    "clip-pexels-situp-8026878": {
+      "kind": "pexels",
+      "exercise": "situp",
+      "pexels_id": "8026878",
+      "page": "https://www.pexels.com/video/8026878/",
+      "download": "https://www.pexels.com/download/video/8026878/",
+      "url": "https://videos.pexels.com/video-files/8026878/8026878-hd_1366_720_25fps.mp4",
+      "license": "Pexels License",
+      "credit": "pexels.com/video/8026878",
+      "bytes": 6138372,
+      "sha256": "7eaa6954f9e85043f18da9f40a0b92a4eb109542b96654a1ff30ee0252e97281",
+      "duration_ms": 26040,
+      "video": "H.264 1366x720, 25 fps",
+      "view": "side view, whole body, landscape; bright living room; crunches with hands behind the head",
+      "fit": "exact",
+      "transcode": {
+        "fps": 5,
+        "width": 1280,
+        "height": 720
+      },
+      "loops": 1,
+      "reps_per_loop": 4,
+      "partial_reps_per_loop": 0,
+      "human_ground_truth": 4,
+      "rep_times_ms": [
+        1200,
+        4000,
+        6700,
+        9500
+      ],
+      "counted_by": "eye (Claude) on a numbered rep sheet (tool/clip_rep_sheet.py, MediaPipe pose signal as a pointer); times are the deepest point of each rep, +-0.3 s",
+      "human_reviewed": false,
+      "notes": "Crunches, not full sit-ups. 0-11 s: 4 reps; 11-19 s: legs out, lying flat; 19-26 s: sits up with straight legs and stays (not a rep)."
     }
   }
 }

@@ -459,6 +459,93 @@ class ExerciseProfile {
   final int minRepsPerSet;
 }
 
+/// Góc gối hông–gối–cổ chân, từng chân (độ). Đứng ≈ 170–180°, squat song
+/// song đùi ≈ 90°.
+({double? left, double? right}) _kneeAngle(Landmarks lm, double ml) => (
+      left: _angleAt(
+        lm.pt(PoseLandmarkType.leftHip, minLikelihood: ml),
+        lm.pt(PoseLandmarkType.leftKnee, minLikelihood: ml),
+        lm.pt(PoseLandmarkType.leftAnkle, minLikelihood: ml),
+      ),
+      right: _angleAt(
+        lm.pt(PoseLandmarkType.rightHip, minLikelihood: ml),
+        lm.pt(PoseLandmarkType.rightKnee, minLikelihood: ml),
+        lm.pt(PoseLandmarkType.rightAnkle, minLikelihood: ml),
+      ),
+    );
+
+double? _meanY(Landmarks lm, List<PoseLandmarkType> types, double ml) {
+  final ys = [
+    for (final t in types) lm.pt(t, minLikelihood: ml)?.dy,
+  ].whereType<double>().toList();
+  return ys.isEmpty ? null : ys.reduce((a, b) => a + b) / ys.length;
+}
+
+/// Đứng trên hai chân: trên ảnh cổ chân dưới gối, gối dưới hông, và cổ chân
+/// thấp hơn hông ít nhất nửa chiều dài thân (vai–hông).
+///
+/// Loại các tư thế ngồi bệt, nằm, quỳ — nơi gối cũng gập nhưng không phải
+/// squat (plan 11, docs/implementation/11_EXERCISE_ENGINES.md). Ở đáy squat
+/// sâu hông xuống ngang gối, nên cho phép gối cao hơn hông 0,1 thân.
+bool _standingLegs(Landmarks lm, double ml) {
+  final sh = lm.mid(
+      PoseLandmarkType.leftShoulder, PoseLandmarkType.rightShoulder,
+      minLikelihood: ml);
+  final hp = lm.mid(PoseLandmarkType.leftHip, PoseLandmarkType.rightHip,
+      minLikelihood: ml);
+  if (sh == null || hp == null) return false;
+  final torso = (sh - hp).distance;
+  if (torso < 1e-3) return false;
+  final kneeY = _meanY(
+      lm, const [PoseLandmarkType.leftKnee, PoseLandmarkType.rightKnee], ml);
+  final ankleY = _meanY(
+      lm, const [PoseLandmarkType.leftAnkle, PoseLandmarkType.rightAnkle], ml);
+  if (kneeY == null || ankleY == null) return false;
+  return ankleY > kneeY &&
+      kneeY > hp.dy - 0.1 * torso &&
+      ankleY - hp.dy > 0.5 * torso;
+}
+
+/// Góc hông vai–hông–gối, từng bên (độ). Nằm gập gối ≈ 120–155°, đỉnh
+/// gập bụng (crunch) ≈ 70–90°, ngồi dậy hẳn (sit-up) ≈ 50°.
+({double? left, double? right}) _hipAngle(Landmarks lm, double ml) => (
+      left: _angleAt(
+        lm.pt(PoseLandmarkType.leftShoulder, minLikelihood: ml),
+        lm.pt(PoseLandmarkType.leftHip, minLikelihood: ml),
+        lm.pt(PoseLandmarkType.leftKnee, minLikelihood: ml),
+      ),
+      right: _angleAt(
+        lm.pt(PoseLandmarkType.rightShoulder, minLikelihood: ml),
+        lm.pt(PoseLandmarkType.rightHip, minLikelihood: ml),
+        lm.pt(PoseLandmarkType.rightKnee, minLikelihood: ml),
+      ),
+    );
+
+/// Nằm gập gối: gối gập dưới 110°, gối cao hơn hông trên ảnh, và cổ chân
+/// không thấp hơn hông quá nửa thân (bàn chân đặt trên sàn ngang hông).
+///
+/// Loại đứng, squat, và ngồi duỗi chân lúc nghỉ (clip 8026878, 20–24 s: góc
+/// hông 70–98° như đỉnh rep nhưng gối duỗi 140–158°).
+bool _lyingKneesBent(Landmarks lm, double ml) {
+  final sh = lm.mid(
+      PoseLandmarkType.leftShoulder, PoseLandmarkType.rightShoulder,
+      minLikelihood: ml);
+  final hp = lm.mid(PoseLandmarkType.leftHip, PoseLandmarkType.rightHip,
+      minLikelihood: ml);
+  if (sh == null || hp == null) return false;
+  final torso = (sh - hp).distance;
+  if (torso < 1e-3) return false;
+  final knees = _kneeAngle(lm, ml);
+  final k = [knees.left, knees.right].whereType<double>().toList();
+  if (k.isEmpty || k.reduce((a, b) => a + b) / k.length >= 110) return false;
+  final kneeY = _meanY(
+      lm, const [PoseLandmarkType.leftKnee, PoseLandmarkType.rightKnee], ml);
+  if (kneeY == null || kneeY >= hp.dy) return false;
+  final ankleY = _meanY(
+      lm, const [PoseLandmarkType.leftAnkle, PoseLandmarkType.rightAnkle], ml);
+  return ankleY == null || ankleY - hp.dy < 0.5 * torso;
+}
+
 const _upperBody = [
   PoseLandmarkType.leftShoulder,
   PoseLandmarkType.rightShoulder,
@@ -585,7 +672,97 @@ const pullUp = ExerciseProfile(
   setupHint: 'Đặt máy cách xà 2–3 m, thấy cả xà và hai bàn tay khi treo.',
 );
 
-const allExercises = [pushUp, pullUp, dumbbellCurl, overheadExtension];
+/// Squat — plan 11 PR C (docs/implementation/11_EXERCISE_ENGINES.md).
+///
+/// Đo trên 5 clip Pexels (MediaPipe, test/fixtures/squat_pexels_*.json):
+/// đứng 170–179°, đáy squat 70–135°. Clip quay chính diện cho góc gối 2D
+/// nông (đáy 128–138°) vì đùi chĩa về phía máy, nên `repLo` đặt 140 chứ không
+/// phải 90–110: ngưỡng sâu hơn bỏ sót gần hết rep ở góc chính diện.
+///
+/// Quay nghiêng thì hai vai chồng lên nhau (bề rộng vai 3–5% cạnh ngắn), nên
+/// mức "quá xa" theo vai phải để 0. Thân đổ về trước tới 38° so với phương
+/// ngang ở đáy squat, nên dung sai trục thân là 60°.
+///
+/// Chưa mở ở bản store: chỉ hiện khi build với ENABLE_ALL_EXERCISES.
+const squat = ExerciseProfile(
+  id: 'squat',
+  name: 'Squat',
+  signal: _kneeAngle,
+  signalLabel: 'góc gối (độ)',
+  repHi: 160,
+  repLo: 140,
+  minAmplitude: 30,
+  orientation: BodyOrientation.vertical,
+  minLikelihood: 0.5,
+  combineArms: CombineArms.mean,
+  minPeriod: Duration(milliseconds: 900),
+  requiredLandmarks: [
+    PoseLandmarkType.leftShoulder,
+    PoseLandmarkType.rightShoulder,
+    PoseLandmarkType.leftHip,
+    PoseLandmarkType.rightHip,
+    PoseLandmarkType.leftKnee,
+    PoseLandmarkType.rightKnee,
+    PoseLandmarkType.leftAnkle,
+    PoseLandmarkType.rightAnkle,
+  ],
+  torsoAngleTolerance: 60,
+  shoulderWidthFraction: (min: 0.0, max: 0.60),
+  countGate: _standingLegs,
+  countGateGrace: Duration(seconds: 1),
+  smoothDuration: Duration(milliseconds: 350),
+  setupHint: 'Đặt máy ngang hông, cách 2–3 m, thấy trọn người từ đầu tới chân.',
+);
+
+/// Gập bụng — plan 11 PR C (docs/implementation/11_EXERCISE_ENGINES.md).
+///
+/// Cả ba clip Pexels đều là crunch (vai nhấc lên, lưng dưới nằm yên), nên
+/// ngưỡng đặt theo crunch: nằm 120–132°, đỉnh 72–88° trên clip 8026878. Ngồi
+/// dậy hẳn (≈ 50°) cũng qua được các ngưỡng này.
+///
+/// Thân người đi từ nằm ngang tới gần đứng, nên tắt kiểm tra trục thân (dung
+/// sai 90°). Quay nghiêng nên bỏ mức "quá xa" theo vai. `startFromTop`: chỉ
+/// đếm sau khi đã thấy tư thế nằm.
+///
+/// Chưa mở ở bản store: chỉ hiện khi build với ENABLE_ALL_EXERCISES.
+const situp = ExerciseProfile(
+  id: 'situp',
+  name: 'Gập bụng',
+  signal: _hipAngle,
+  signalLabel: 'góc hông (độ)',
+  repHi: 110,
+  repLo: 90,
+  minAmplitude: 20,
+  orientation: BodyOrientation.horizontal,
+  minLikelihood: 0.5,
+  combineArms: CombineArms.mean,
+  minPeriod: Duration(milliseconds: 900),
+  requiredLandmarks: [
+    PoseLandmarkType.leftShoulder,
+    PoseLandmarkType.rightShoulder,
+    PoseLandmarkType.leftHip,
+    PoseLandmarkType.rightHip,
+    PoseLandmarkType.leftKnee,
+    PoseLandmarkType.rightKnee,
+  ],
+  torsoAngleTolerance: 90,
+  shoulderWidthFraction: (min: 0.0, max: 0.60),
+  countGate: _lyingKneesBent,
+  countGateGrace: Duration(seconds: 1),
+  smoothDuration: Duration(milliseconds: 350),
+  startFromTop: true,
+  setupHint:
+      'Nằm nghiêng so với máy, cách 1,5–2 m, thấy trọn người từ đầu tới chân.',
+);
+
+const allExercises = [
+  pushUp,
+  pullUp,
+  dumbbellCurl,
+  overheadExtension,
+  squat,
+  situp,
+];
 
 /// Tên và câu hướng dẫn theo ngôn ngữ.
 ///
@@ -597,6 +774,8 @@ String exerciseNameFor(String id, S s) => switch (id) {
       'pull_up' => s.pullUpName,
       'curl' => s.curlName,
       'overhead_extension' => s.overheadName,
+      'squat' => s.squatName,
+      'situp' => s.situpName,
       _ => id,
     };
 
@@ -605,6 +784,8 @@ String exerciseHintFor(String id, S s) => switch (id) {
       'pull_up' => s.pullUpSetupHint,
       'curl' => s.curlSetupHint,
       'overhead_extension' => s.overheadSetupHint,
+      'squat' => s.squatSetupHint,
+      'situp' => s.situpSetupHint,
       _ => '',
     };
 
