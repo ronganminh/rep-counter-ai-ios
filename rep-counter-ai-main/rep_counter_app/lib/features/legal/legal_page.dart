@@ -49,6 +49,7 @@ class LegalPage extends StatelessWidget {
         _section(context, s.privNoAdsTitle, s.privNoAdsBody),
         _section(context, s.privChildrenTitle, s.privChildrenBody),
         _section(context, s.privChoicesTitle, s.privChoicesBody),
+        _section(context, s.privBetaTitle, s.privBetaBody),
         _section(context, s.privChangesTitle, s.privChangesBody),
         _section(context, s.privContactTitle,
             '${LegalConfig.developerName}\n${LegalConfig.contactEmail}'),

@@ -29,7 +29,7 @@ Staging project: `rvysencgtomkzwgdjaqh` (Tokyo). No production project yet.
 | `20261031000100_achievements.sql`            | G-1 achievements | `achievements_unlocked` gets a writer: a trigger on `workouts` unlocks the app's six achievements from live synced workouts (UTC days), never revoked (D-05); `achievements_list()` for the app; one-time backfill. **Applied to staging 2026-11-01** (SQL editor; version recorded in `supabase_migrations.schema_migrations`)                                                                                                                        |
 | `20261125000100_ai_coach_v2.sql`             | AI-1 coach v2    | Kinds `workout_review`, `plan_suggestion` in the ledger and `ai_credit_consume`; `ai_usage_counts(user)` (charged, not refunded: user today, everyone this month, UTC) and `ai_coach_history(user, days)` (live synced workouts, numbers only) for `ai-request` only (service role). **Apply before deploying the new `ai-request`** (08 §6)                                                                                                           |
 | `20261125000200_reminder_batch.sql`          | NT-2 layer 2     | Kind `reminder_batch` (AI reminder lines for the next 3–7 planned sessions; the app asks at most once a week) in the ledger and `ai_credit_consume`. Apply before deploying the `ai-request` that knows the kind (L-D44)                                                                                                                                                                                                                               |
-| `20261219000100_ai_daily_pick_week_plan.sql` | BR-05 C          | Price per kind (`daily_pick` 0, `week_plan` 1); table `ai_daily_pick` (one answer per user per UTC day, owner reads only, cascade); `purge_ai_daily_pick()` (7 days, pg_cron only). **Apply before deploying the new `ai-request`** (L-D67)                                                                                                                                                                                                            |
+| `20261219000100_ai_daily_pick_week_plan.sql` | BR-05 C          | Price per kind (`daily_pick` 0, `week_plan` 1); table `ai_daily_pick` (one answer per user per UTC day, owner reads only, cascade); `purge_ai_daily_pick(interval '7 days')` (pg_cron only). **Apply before deploying the new `ai-request`** (L-D67)                                                                                                                                                                                                   |
 | `20261220000100_beta_feedback.sql`           | Beta exercises   | Table `beta_feedback` (exercise, app count, user count, optional camera angle; no video or image); `beta_feedback_add` for the app; owner inserts and reads only, cascade (L-D70)                                                                                                                                                                                                                                                                      |
 | `20261220000200_beta_sessions.sql`           | Beta sessions    | Table `beta_sessions` (metadata of whole-workout videos in R2: key, bytes, part size, status, sidecar; owner reads only, writes by `beta-upload` with the service role, cascade); `beta_session_reserve` (3 per user per 24 h `BS429`, 7 GiB total `BS507`, id taken `BS409`), `beta_sessions_usage`, `purge_beta_sessions()` (rows > 30 days, unfinished uploads > 7 days; pg_cron). Table only, safe everywhere; the R2 side is staging only (L-D72) |
 | `20261220000300_beta_feedback_limit.sql`     | Beta exercises   | `beta_feedback_add`: at most 50 reports per user in 24 h (`54000`), QA P2 on #151                                                                                                                                                                                                                                                                                                                                                                      |
@@ -293,13 +293,13 @@ days; schedule the purge once, in the SQL editor (pg_cron as for A-2 sync):
 select cron.schedule(
   'purge-ai-daily-pick',
   '29 3 * * *',
-  $$select public.purge_ai_daily_pick()$$
+  $$select public.purge_ai_daily_pick(interval '7 days')$$
 );
 
 -- Check, and run once by hand (returns how many rows were removed).
 select jobid, jobname, schedule, active
   from cron.job where jobname = 'purge-ai-daily-pick';
-select public.purge_ai_daily_pick();
+select public.purge_ai_daily_pick(interval '7 days');
 
 -- To stop it: select cron.unschedule('purge-ai-daily-pick');
 ```
