@@ -4671,5 +4671,21 @@
   "betaClipFpsDropNote": "Việc quay làm chậm đếm rep trên máy này. Lần sau app sẽ quay 720p.",
   "betaClipSettingsWifiCharging": "Chỉ tải lên khi có Wi-Fi và đang sạc",
   "betaClipSettingsPending": "{count, plural, other{{count} buổi đang chờ tải lên}}",
-  "betaClipSettingsUploading": "{count, plural, other{Đang tải lên {count} buổi…}}"
+  "betaClipSettingsUploading": "{count, plural, other{Đang tải lên {count} buổi…}}",
+  "betaUploadNotifRunningTitle": "Đang gửi video beta",
+  "betaUploadNotifRunningBody": "Phần {done}/{total}",
+  "betaUploadNotifDoneTitle": "Đã gửi video beta",
+  "betaUploadNotifDoneBody": "Cảm ơn bạn đã giúp cải thiện việc đếm rep.",
+  "betaUploadNotifErrorTitle": "Chưa gửi được video beta",
+  "betaUploadNotifErrorBody": "Mở RepCoach › Cài đặt › Video beta để thử lại.",
+  "betaVideosOpen": "Danh sách video beta",
+  "betaVideosEmpty": "Chưa có video beta nào.",
+  "betaVideosWaiting": "Chờ Wi-Fi và sạc pin",
+  "betaVideosWaitingAny": "Đang chờ gửi",
+  "betaVideosUploading": "Đang gửi {percent}%",
+  "betaVideosSent": "Đã gửi",
+  "betaVideosError": "Chưa gửi được",
+  "betaVideosRetry": "Thử lại",
+  "betaVideosCancel": "Huỷ",
+  "betaVideosDelete": "Xoá"
 }

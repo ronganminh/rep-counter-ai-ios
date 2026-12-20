@@ -68,6 +68,16 @@ post_install do |installer|
       definitions = config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] || ['$(inherited)']
       definitions << 'PERMISSION_CAMERA=1' unless definitions.include?('PERMISSION_CAMERA=1')
       config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] = definitions
+      # Beta video upload (L-D72) never touches the photo library: compile
+      # those permission checks out so no Photos usage string is needed.
+      if target.name == 'background_downloader'
+        flags = config.build_settings['OTHER_SWIFT_FLAGS'] || ['$(inherited)']
+        flags = [flags] if flags.is_a?(String)
+        %w[BYPASS_PERMISSION_IOSADDTOPHOTOLIBRARY BYPASS_PERMISSION_IOSCHANGEPHOTOLIBRARY].each do |f|
+          flags += ['-D', f] unless flags.include?(f)
+        end
+        config.build_settings['OTHER_SWIFT_FLAGS'] = flags
+      end
       if $repcoachCiX64Simulator
         config.build_settings['EXCLUDED_ARCHS[sdk=iphonesimulator*]'] = 'arm64'
         config.build_settings['ONLY_ACTIVE_ARCH'] = 'YES'

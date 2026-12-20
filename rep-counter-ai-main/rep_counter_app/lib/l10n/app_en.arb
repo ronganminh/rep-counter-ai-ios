@@ -20583,5 +20583,38 @@
         "type": "int"
       }
     }
-  }
+  },
+  "betaUploadNotifRunningTitle": "Sending beta video",
+  "betaUploadNotifRunningBody": "Part {done} of {total}",
+  "@betaUploadNotifRunningBody": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "betaUploadNotifDoneTitle": "Beta video sent",
+  "betaUploadNotifDoneBody": "Thanks for helping improve rep counting.",
+  "betaUploadNotifErrorTitle": "Beta video not sent",
+  "betaUploadNotifErrorBody": "Open RepCoach › Settings › Beta videos to try again.",
+  "betaVideosOpen": "Beta video list",
+  "betaVideosEmpty": "No beta videos yet.",
+  "betaVideosWaiting": "Waiting for Wi-Fi and charging",
+  "betaVideosWaitingAny": "Waiting to send",
+  "betaVideosUploading": "Sending {percent}%",
+  "@betaVideosUploading": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "betaVideosSent": "Sent",
+  "betaVideosError": "Not sent",
+  "betaVideosRetry": "Try again",
+  "betaVideosCancel": "Cancel",
+  "betaVideosDelete": "Delete"
 }

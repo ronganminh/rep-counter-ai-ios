@@ -13,12 +13,19 @@ import 'beta_upload.dart';
 /// training. Pops the saved answer.
 class BetaClipConsentPage extends StatelessWidget {
   const BetaClipConsentPage(
-      {super.key, this.consent = const BetaClipConsent()});
+      {super.key,
+      this.consent = const BetaClipConsent(),
+      this.onAccepted = requestBetaUploadNotifications});
 
   final BetaClipConsent consent;
 
+  /// Asks for notification permission (tests pass a no-op).
+  final Future<void> Function() onAccepted;
+
   Future<void> _answer(BuildContext context, BetaClipConsentState s) async {
     await consent.write(s);
+    // Upload progress and the sent / not sent notice are notifications.
+    if (s == BetaClipConsentState.accepted) await onAccepted();
     if (context.mounted) Navigator.of(context).pop(s);
   }
 
@@ -71,7 +78,9 @@ class BetaClipConsentPage extends StatelessWidget {
 }
 
 typedef BetaEnqueue = Future<BetaQueueResult> Function(BetaClipFile clip,
-    {required WorkoutRecord record, required int userReps, String? cameraAngle});
+    {required WorkoutRecord record,
+    required int userReps,
+    String? cameraAngle});
 
 Future<BetaQueueResult> _appEnqueue(BetaClipFile clip,
         {required WorkoutRecord record,
@@ -128,9 +137,7 @@ class _BetaClipResultCardState extends State<BetaClipResultCard> {
     switch (r) {
       case BetaQueueResult.queued:
         if (mounted) setState(() => _queued = true);
-        return (await _wifiCharging)
-            ? l.betaClipQueuedWifi
-            : l.betaClipQueued;
+        return (await _wifiCharging) ? l.betaClipQueuedWifi : l.betaClipQueued;
       case BetaQueueResult.notSignedIn:
         return l.betaClipNotSignedIn;
       case BetaQueueResult.failed:
@@ -179,8 +186,8 @@ class _BetaClipResultCardState extends State<BetaClipResultCard> {
           FutureBuilder<bool>(
             future: _nearlyFull,
             builder: (_, s) => s.data == true
-                ? _note(const Key('beta-clip-nearly-full'),
-                    l.betaClipNearlyFull)
+                ? _note(
+                    const Key('beta-clip-nearly-full'), l.betaClipNearlyFull)
                 : const SizedBox.shrink(),
           ),
         ],
@@ -359,6 +366,14 @@ class _BetaClipSettingsSectionState extends State<BetaClipSettingsSection> {
                     );
             },
           ),
+        if (_uploader != null)
+          ListTile(
+            key: const Key('beta-videos-open'),
+            title: Text(l.betaVideosOpen),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => BetaVideosPage(uploader: _uploader))),
+          ),
         ListTile(
           key: const Key('beta-clip-delete'),
           title: Text(l.betaClipSettingsDelete),
@@ -369,6 +384,155 @@ class _BetaClipSettingsSectionState extends State<BetaClipSettingsSection> {
               : const Icon(Icons.delete_outline),
           onTap: _deleting ? null : _delete,
         ),
+      ],
+    );
+  }
+}
+
+/// Settings › Beta videos › list: each queued or sent workout with its state,
+/// progress and actions (try again, cancel, delete).
+class BetaVideosPage extends StatefulWidget {
+  const BetaVideosPage({super.key, required this.uploader});
+  final BetaUploader uploader;
+
+  @override
+  State<BetaVideosPage> createState() => _BetaVideosPageState();
+}
+
+class _BetaVideosPageState extends State<BetaVideosPage> {
+  bool? _wifiCharging;
+  final Set<String> _busy = {};
+
+  @override
+  void initState() {
+    super.initState();
+    widget.uploader.store.wifiAndCharging().then((v) {
+      if (mounted) setState(() => _wifiCharging = v);
+    });
+    widget.uploader.refreshStatus();
+    widget.uploader.kick();
+  }
+
+  Future<void> _run(String id, Future<Object?> Function() f) async {
+    setState(() => _busy.add(id));
+    final r = await f();
+    if (!mounted) return;
+    setState(() => _busy.remove(id));
+    if (r == false) {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          SnackBar(content: Text(context.l10n.betaClipDeleteFailed)));
+    }
+  }
+
+  String _state(BetaUploadJob j, BetaUploadStatus s) {
+    final l = context.l10n;
+    switch (j.state) {
+      case BetaJobState.sent:
+        return l.betaVideosSent;
+      case BetaJobState.uploading:
+        return l.betaVideosUploading(
+            ((s.progress[j.sessionId] ?? 0) * 100).floor());
+      case BetaJobState.error:
+        return switch (j.lastError) {
+          'daily_limit' => l.betaClipDailyLimit,
+          'storage_full' => l.betaClipFull,
+          _ => l.betaVideosError,
+        };
+      case BetaJobState.waiting:
+        return (_wifiCharging ?? true)
+            ? l.betaVideosWaiting
+            : l.betaVideosWaitingAny;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final u = widget.uploader;
+    return Scaffold(
+      appBar: AppBar(title: Text(l.betaClipSettingsTitle)),
+      body: ValueListenableBuilder<BetaUploadStatus>(
+        valueListenable: u.status,
+        builder: (context, s, _) {
+          final jobs = s.jobs.reversed.toList();
+          if (jobs.isEmpty) {
+            return Center(
+                child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Text(l.betaVideosEmpty,
+                        key: const Key('beta-videos-empty'),
+                        textAlign: TextAlign.center)));
+          }
+          return ListView(
+            children: [
+              if (s.nearlyFull || s.full)
+                ListTile(
+                    title: Text(s.full ? l.betaClipFull : l.betaClipNearlyFull,
+                        style: const TextStyle(color: AppColors.text2))),
+              for (final j in jobs) _row(j, s),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _row(BetaUploadJob j, BetaUploadStatus s) {
+    final l = context.l10n;
+    final id = j.sessionId;
+    final busy = _busy.contains(id);
+    final loc = MaterialLocalizations.of(context);
+    final when =
+        '${loc.formatMediumDate(j.createdAt)} ${loc.formatTimeOfDay(TimeOfDay.fromDateTime(j.createdAt))}';
+    final mb = (j.bytes / (1024 * 1024)).toStringAsFixed(0);
+    return Column(
+      key: Key('beta-video-$id'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ListTile(
+          title: Text('$when · $mb MB'),
+          subtitle: Text(_state(j, s), key: Key('beta-video-state-$id')),
+        ),
+        if (j.state == BetaJobState.uploading)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: LinearProgressIndicator(value: s.progress[id] ?? 0),
+          ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Wrap(
+            alignment: WrapAlignment.end,
+            spacing: 4,
+            children: [
+              if (j.state == BetaJobState.error)
+                TextButton(
+                  key: Key('beta-video-retry-$id'),
+                  onPressed: busy
+                      ? null
+                      : () => _run(id,
+                          () => widget.uploader.retry(id).then((_) => true)),
+                  child: Text(l.betaVideosRetry),
+                ),
+              if (j.state != BetaJobState.sent)
+                TextButton(
+                  key: Key('beta-video-cancel-$id'),
+                  onPressed: busy
+                      ? null
+                      : () => _run(id, () => widget.uploader.cancel(id)),
+                  child: Text(l.betaVideosCancel),
+                )
+              else
+                TextButton(
+                  key: Key('beta-video-delete-$id'),
+                  onPressed: busy
+                      ? null
+                      : () => _run(id, () => widget.uploader.delete(id)),
+                  child: Text(l.betaVideosDelete),
+                ),
+            ],
+          ),
+        ),
+        const Divider(height: 1),
       ],
     );
   }

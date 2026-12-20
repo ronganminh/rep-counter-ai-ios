@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -98,10 +99,10 @@ class _Api implements BetaUploadApi {
   bool nearlyFull = false;
   BackendException? failStart;
 
-  Map<String, Object?> _parts() {
+  Map<String, Object?> _parts({int after = 0}) {
     final n = (bytes + partSize - 1) ~/ partSize;
     final missing = [
-      for (var i = 1; i <= n; i++)
+      for (var i = after + 1; i <= n; i++)
         if (!have.containsKey(i)) i
     ];
     return {
@@ -120,7 +121,7 @@ class _Api implements BetaUploadApi {
       ],
       'more': missing.length > batch,
       'storage_nearly_full': nearlyFull,
-      'expires_in': 21600,
+      'expires_in': 604800,
     };
   }
 
@@ -134,13 +135,67 @@ class _Api implements BetaUploadApi {
         have.clear();
         return _parts();
       case 'resume':
-        return _parts();
+        return _parts(after: (body['after_part'] as int?) ?? 0);
+      case 'abort':
+        have.clear();
+        return {'ok': true};
       case 'complete':
         return {'ok': true, 'bytes': bytes};
       case 'delete_all':
         return {'deleted': 2};
     }
     throw const BackendException('invalid_request');
+  }
+}
+
+/// The OS transfer queue: parts wait until [deliver] runs them.
+class _Transfer implements BetaPartTransfer {
+  _Transfer(this.api);
+  final _Api api;
+  final queued = <BetaPartTask>[];
+  final sent = <(int, int, int)>[]; // n, offset, size
+  final _events = StreamController<BetaPartEvent>.broadcast();
+  int starts = 0;
+
+  @override
+  Future<void> start() async => starts++;
+  @override
+  Future<Set<String>> active() async => {for (final t in queued) t.id};
+  @override
+  Future<bool> enqueue(BetaPartTask t) async {
+    queued.add(t);
+    return true;
+  }
+
+  @override
+  Future<void> cancel(String sessionId) async =>
+      queued.removeWhere((t) => t.sessionId == sessionId);
+  @override
+  Stream<BetaPartEvent> get events => _events.stream;
+
+  /// Runs up to [count] queued parts; [failAt] loses the network there.
+  Future<void> deliver({int? count, int? failAt}) async {
+    var left = count ?? queued.length;
+    while (left-- > 0 && queued.isNotEmpty) {
+      final t = queued.removeAt(0);
+      if (t.n == failAt) {
+        _events.add(BetaPartEvent(t.sessionId, t.n, BetaPartState.failed,
+            error: 'network'));
+        await Future<void>.delayed(Duration.zero);
+        continue;
+      }
+      final raf = await File(t.path).open();
+      await raf.setPosition(t.offset);
+      final got = await raf.read(t.size);
+      await raf.close();
+      sent.add((t.n, t.offset, got.length));
+      api.have[t.n] = '"e${t.n}"';
+      _events.add(BetaPartEvent(t.sessionId, t.n, BetaPartState.running,
+          progress: 0.5));
+      _events.add(BetaPartEvent(t.sessionId, t.n, BetaPartState.done,
+          etag: '"e${t.n}"'));
+      await Future<void>.delayed(Duration.zero);
+    }
   }
 }
 
@@ -180,8 +235,10 @@ void main() {
     expect(BetaClipQuality.fhd.preset, ResolutionPreset.veryHigh);
     expect(BetaClipQuality.hd.preset, ResolutionPreset.high);
     expect(BetaClip.minFreeBytes, 2 * 1024 * 1024 * 1024);
-    expect(newClipId(), matches(RegExp(
-        r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$')));
+    expect(
+        newClipId(),
+        matches(RegExp(
+            r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$')));
   });
 
   test('median frame rate ignores empty samples', () {
@@ -260,8 +317,7 @@ void main() {
       r.dispose();
     });
 
-    test('records the whole workout through rests, frames unchanged',
-        () async {
+    test('records the whole workout through rests, frames unchanged', () async {
       await const BetaClipDevicePrefs().addBaseline(30);
       final r = recorder();
       expect(await r.quality, BetaClipQuality.fhd);
@@ -337,27 +393,16 @@ void main() {
   group('upload queue', () {
     late _Api api;
     late _Conditions cond;
+    late _Transfer os;
     late Directory queueDir;
-    late List<(String, int, int)> puts;
-    var failPart = 0;
 
-    BetaUploader uploader({bool signedIn = true}) => BetaUploader(
+    BetaUploader uploader({bool signedIn = true, _Transfer? transfer}) =>
+        BetaUploader(
           api: api,
           signedIn: () => signedIn,
           conditions: cond,
+          transfer: transfer ?? os,
           dir: () async => queueDir,
-          put: (url, file, offset, size) async {
-            if (failPart > 0 && url.endsWith('p$failPart')) {
-              failPart = 0;
-              throw const SocketException('lost');
-            }
-            final bytes =
-                (await file.readAsBytes()).sublist(offset, offset + size);
-            puts.add((url, offset, bytes.length));
-            final n = int.parse(url.split('/p').last);
-            api.have[n] = '"e$n"';
-            return '"e$n"';
-          },
         );
 
     Future<BetaClipFile> recorded(int bytes) async {
@@ -366,15 +411,17 @@ void main() {
       return _clip(f.path);
     }
 
+    Future<BetaUploadJob> job() async =>
+        (await const BetaUploadStore().load()).single;
+
     setUp(() async {
       api = _Api();
       cond = _Conditions();
+      os = _Transfer(api);
       queueDir = await Directory('${tmp.path}/queue').create();
-      puts = [];
-      failPart = 0;
     });
 
-    test('queues with the counts, uploads every part, completes, cleans up',
+    test('queues with the counts, hands every part to the OS, completes',
         () async {
       final u = uploader();
       final clip = await recorded(10);
@@ -395,7 +442,15 @@ void main() {
       expect(side['fps_during'], 27.5);
       expect(side.keys.toSet(),
           (_contract['sidecar_fields'] as List).cast<String>().toSet());
-      expect(puts.map((p) => (p.$2, p.$3)), [(0, 4), (4, 4), (8, 2)]);
+      // Byte ranges, Wi-Fi only by default; nothing sent in-app.
+      expect(os.queued.map((t) => (t.n, t.offset, t.size, t.wifiOnly)),
+          [(1, 0, 4, true), (2, 4, 4, true), (3, 8, 2, true)]);
+      expect((await job()).state, BetaJobState.uploading);
+      expect(queueDir.listSync(), hasLength(1), reason: 'kept until confirmed');
+
+      await os.deliver();
+      await u.idle();
+      expect(os.sent.map((p) => (p.$2, p.$3)), [(0, 4), (4, 4), (8, 2)]);
       expect(api.calls.last, {
         'action': 'complete',
         'session_id': clip.id,
@@ -405,9 +460,21 @@ void main() {
           {'n': 3, 'etag': '"e3"'},
         ],
       });
-      expect(await const BetaUploadStore().load(), isEmpty);
+      expect((await job()).state, BetaJobState.sent, reason: 'kept as history');
       expect(queueDir.listSync(), isEmpty);
       expect(u.status.value.pending, 0);
+    });
+
+    test('progress follows the parts', () async {
+      api = _Api(partSize: 5);
+      os = _Transfer(api);
+      final u = uploader();
+      await u.enqueue(await recorded(10), record: _rec(), userReps: 12);
+      await u.idle();
+      await os.deliver(count: 1);
+      await u.idle();
+      final id = (await job()).sessionId;
+      expect(u.status.value.progress[id], closeTo(0.5, 0.01));
     });
 
     test('waits for Wi-Fi and charging (tester can turn it off)', () async {
@@ -416,42 +483,102 @@ void main() {
       await u.enqueue(await recorded(5), record: _rec(), userReps: 12);
       await u.idle();
       expect(api.calls, isEmpty);
+      expect(os.queued, isEmpty);
       expect(cond.lastWifiCharging, isTrue);
-      expect(u.status.value.pending, 1);
+      expect((await job()).state, BetaJobState.waiting);
       await const BetaUploadStore().setWifiAndCharging(false);
       cond.allowed = true;
       u.kick();
       await u.idle();
       expect(cond.lastWifiCharging, isFalse);
-      expect(u.status.value.pending, 0);
+      expect(os.queued.every((t) => !t.wifiOnly), isTrue);
     });
 
-    test('a lost part resumes with the parts R2 already has', () async {
-      failPart = 2;
+    test('network lost mid-way: error, Retry sends only the missing parts',
+        () async {
       final u = uploader();
       await u.enqueue(await recorded(10), record: _rec(), userReps: 12);
       await u.idle();
-      expect(u.status.value.pending, 1);
-      expect(u.status.value.lastError, 'network');
-      // Restart: a new uploader reads the stored queue.
-      final again = uploader();
-      again.kick();
-      await again.idle();
-      expect(api.calls.where((c) => c['action'] == 'resume'), hasLength(1));
-      expect(puts.map((p) => p.$1),
-          ['https://r2.test/p1', 'https://r2.test/p2', 'https://r2.test/p3']);
+      await os.deliver(failAt: 2);
+      await u.idle();
+      final j = await job();
+      expect(j.state, BetaJobState.error);
+      expect(j.lastError, 'network');
+      expect(os.queued, isEmpty, reason: 'the rest is cancelled');
+      expect(queueDir.listSync(), hasLength(1));
+      expect(os.sent.map((p) => p.$1), [1]);
+
+      await u.retry(j.sessionId);
+      await u.idle();
+      expect(os.queued.map((t) => t.n), [2, 3]);
+      await os.deliver();
+      await u.idle();
+      expect(os.sent.map((p) => p.$1), [1, 2, 3]);
       expect(api.calls.last['action'], 'complete');
-      expect(await const BetaUploadStore().load(), isEmpty);
+      expect((await job()).state, BetaJobState.sent);
     });
 
-    test('long workouts come in batches of URLs', () async {
+    test('app killed: the next start re-queues exactly the missing parts',
+        () async {
+      final u = uploader();
+      await u.enqueue(await recorded(10), record: _rec(), userReps: 12);
+      await u.idle();
+      await os.deliver(count: 1); // part 1 reached R2, then force-quit
+      await u.dispose();
+      // Force-quit cancels the OS transfers.
+      final fresh = _Transfer(api);
+      final again = uploader(transfer: fresh);
+      again.kick();
+      await again.idle();
+      expect(fresh.starts, 1);
+      expect(api.calls.last['action'], 'resume');
+      expect(fresh.queued.map((t) => (t.n, t.offset)), [(2, 4), (3, 8)]);
+      await fresh.deliver();
+      await again.idle();
+      expect(api.calls.last['action'], 'complete');
+      expect(queueDir.listSync(), isEmpty);
+    });
+
+    test('suspended app: parts still with the OS are not queued twice',
+        () async {
+      final u = uploader();
+      await u.enqueue(await recorded(10), record: _rec(), userReps: 12);
+      await u.idle();
+      u.kick(); // e.g. back to foreground
+      await u.idle();
+      expect(os.queued.map((t) => t.n), [1, 2, 3]);
+    });
+
+    test('long workouts: URL batches through after_part', () async {
       api = _Api(partSize: 2, batch: 2);
+      os = _Transfer(api);
       final u = uploader();
       await u.enqueue(await recorded(9), record: _rec(), userReps: 12);
       await u.idle();
-      expect(puts, hasLength(5));
-      expect(api.calls.where((c) => c['action'] == 'resume'), hasLength(2));
+      expect(os.queued.map((t) => t.n), [1, 2, 3, 4, 5]);
+      expect([
+        for (final c in api.calls)
+          if (c['action'] == 'resume') c['after_part']
+      ], [
+        2,
+        4
+      ]);
+      await os.deliver();
+      await u.idle();
       expect(api.calls.last['action'], 'complete');
+    });
+
+    test('cancel stops the OS parts, aborts on the server, deletes the file',
+        () async {
+      final u = uploader();
+      await u.enqueue(await recorded(10), record: _rec(), userReps: 12);
+      await u.idle();
+      final id = (await job()).sessionId;
+      expect(await u.cancel(id), isTrue);
+      expect(os.queued, isEmpty);
+      expect(api.calls.last, {'action': 'abort', 'session_id': id});
+      expect(queueDir.listSync(), isEmpty);
+      expect(await const BetaUploadStore().load(), isEmpty);
     });
 
     test('storage nearly full and full are shown, the video waits', () async {
@@ -460,11 +587,12 @@ void main() {
       await u.enqueue(await recorded(3), record: _rec(), userReps: 12);
       await u.idle();
       expect(await const BetaUploadStore().nearlyFull(), isTrue);
+      expect(u.status.value.nearlyFull, isTrue);
       api.failStart = const BackendException('storage_full', status: 507);
       await u.enqueue(await recorded(3), record: _rec(), userReps: 12);
       await u.idle();
       expect(u.status.value.full, isTrue);
-      expect(u.status.value.pending, 1);
+      expect(u.status.value.pending, 2);
     });
 
     test('not signed in: nothing queued; delete all clears server and phone',
@@ -473,13 +601,13 @@ void main() {
           await uploader(signedIn: false)
               .enqueue(await recorded(3), record: _rec(), userReps: 1),
           BetaQueueResult.notSignedIn);
-      cond.allowed = false;
       final u = uploader();
       await u.enqueue(await recorded(3), record: _rec(), userReps: 12);
       await u.idle();
       expect(queueDir.listSync(), hasLength(1));
       expect(await u.deleteAll(), isTrue);
       expect(api.calls.last, {'action': 'delete_all'});
+      expect(os.queued, isEmpty);
       expect(queueDir.listSync(), isEmpty);
       expect(await const BetaUploadStore().load(), isEmpty);
     });
@@ -525,7 +653,8 @@ void main() {
             await t.pumpWidget(app(const SizedBox(), lang, scale: scale));
             t.state<NavigatorState>(find.byType(Navigator)).push(
                 MaterialPageRoute<void>(
-                    builder: (_) => const BetaClipConsentPage()));
+                    builder: (_) =>
+                        BetaClipConsentPage(onAccepted: () async {})));
             await t.pumpAndSettle();
             final a = find.byKey(const Key('beta-clip-accept'));
             final d = find.byKey(const Key('beta-clip-decline'));
@@ -544,7 +673,8 @@ void main() {
     testWidgets('consent text: whole workout, face, 30 days (EN)', (t) async {
       await t.pumpWidget(app(const SizedBox(), AppLanguage.en));
       t.state<NavigatorState>(find.byType(Navigator)).push(
-          MaterialPageRoute<void>(builder: (_) => const BetaClipConsentPage()));
+          MaterialPageRoute<void>(
+              builder: (_) => BetaClipConsentPage(onAccepted: () async {})));
       await t.pumpAndSettle();
       expect(find.textContaining('whole workout'), findsOneWidget);
       expect(find.textContaining('your face'), findsOneWidget);
@@ -554,12 +684,14 @@ void main() {
     });
 
     testWidgets('result: offer only before an answer', (t) async {
-      await t.pumpWidget(app(BetaClipResultCard(record: _rec()), AppLanguage.en));
+      await t
+          .pumpWidget(app(BetaClipResultCard(record: _rec()), AppLanguage.en));
       await t.pumpAndSettle();
       expect(find.byKey(const Key('beta-clip-offer')), findsOneWidget);
       await const BetaClipConsent().write(BetaClipConsentState.declined);
       await t.pumpWidget(const SizedBox());
-      await t.pumpWidget(app(BetaClipResultCard(record: _rec()), AppLanguage.en));
+      await t
+          .pumpWidget(app(BetaClipResultCard(record: _rec()), AppLanguage.en));
       await t.pumpAndSettle();
       expect(find.byKey(const Key('beta-clip-offer')), findsNothing);
     });
@@ -594,7 +726,8 @@ void main() {
           ),
           AppLanguage.vi));
       await t.pumpAndSettle();
-      expect(find.text('Gửi buổi tập này để cải thiện đếm rep'), findsOneWidget);
+      expect(
+          find.text('Gửi buổi tập này để cải thiện đếm rep'), findsOneWidget);
       expect(find.textContaining('8 phút'), findsOneWidget);
       expect(
           find.text(
@@ -638,6 +771,7 @@ void main() {
             api: api,
             signedIn: () => true,
             conditions: _Conditions()..allowed = false,
+            transfer: _Transfer(api),
             dir: () async => tmp);
       });
       await t.pumpWidget(
@@ -647,8 +781,8 @@ void main() {
       expect(t.widget<SwitchListTile>(sw).value, isTrue);
       await t.tap(sw);
       await t.pumpAndSettle();
-      expect(await const BetaClipConsent().read(),
-          BetaClipConsentState.declined);
+      expect(
+          await const BetaClipConsent().read(), BetaClipConsentState.declined);
       final wc = find.byKey(const Key('beta-clip-wifi-charging'));
       expect(t.widget<SwitchListTile>(wc).value, isTrue);
       await t.tap(wc);
@@ -661,6 +795,93 @@ void main() {
       expect(api.calls.last, {'action': 'delete_all'});
       expect(find.text('Đã xoá các video của bạn.'), findsOneWidget);
     });
+
+    for (final lang in AppLanguage.values) {
+      testWidgets('beta video list ${lang.code}: states and actions',
+          (t) async {
+        final api = _Api();
+        late BetaUploader u;
+        await t.runAsync(() async {
+          final dir = await Directory('${tmp.path}/q').create();
+          File('${dir.path}/a.mp4').writeAsBytesSync([1, 2, 3]);
+          File('${dir.path}/b.mp4').writeAsBytesSync([1, 2, 3]);
+          final at = DateTime(2026, 12, 20, 9);
+          await const BetaUploadStore().save([
+            BetaUploadJob(
+                sessionId: 'a',
+                path: '${dir.path}/a.mp4',
+                bytes: 3,
+                exerciseId: 'push_up',
+                sidecar: const {},
+                createdAt: at,
+                started: true,
+                state: BetaJobState.error,
+                lastError: 'network',
+                partSize: 4),
+            BetaUploadJob(
+                sessionId: 'b',
+                path: '${dir.path}/b.mp4',
+                bytes: 3,
+                exerciseId: 'squat',
+                sidecar: const {},
+                createdAt: at,
+                state: BetaJobState.waiting),
+            BetaUploadJob(
+                sessionId: 'c',
+                path: '${dir.path}/c.mp4',
+                bytes: 3,
+                exerciseId: 'squat',
+                sidecar: const {},
+                createdAt: at,
+                started: true,
+                state: BetaJobState.sent,
+                sentAt: at),
+          ]);
+          u = BetaUploader(
+              api: api,
+              signedIn: () => true,
+              conditions: _Conditions()..allowed = false,
+              transfer: _Transfer(api),
+              dir: () async => dir);
+        });
+        await t.pumpWidget(app(const SizedBox(), lang, scale: 2));
+        t.state<NavigatorState>(find.byType(Navigator)).push(
+            MaterialPageRoute<void>(
+                builder: (_) => BetaVideosPage(uploader: u)));
+        await t.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 50)));
+        await t.pumpAndSettle();
+        final vi = lang == AppLanguage.vi;
+        expect(find.text(vi ? 'Chưa gửi được' : 'Not sent'), findsOneWidget);
+        expect(
+            find.text(
+                vi ? 'Chờ Wi-Fi và sạc pin' : 'Waiting for Wi-Fi and charging'),
+            findsOneWidget);
+        expect(find.text(vi ? 'Đã gửi' : 'Sent'), findsOneWidget);
+        expect(find.byKey(const Key('beta-video-retry-a')), findsOneWidget);
+        expect(find.byKey(const Key('beta-video-cancel-b')), findsOneWidget);
+        expect(find.byKey(const Key('beta-video-delete-c')), findsOneWidget);
+        expect(t.takeException(), isNull);
+
+        await t.ensureVisible(find.byKey(const Key('beta-video-delete-c')));
+        await t.tap(find.byKey(const Key('beta-video-delete-c')));
+        await t.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 50)));
+        await t.pumpAndSettle();
+        expect(api.calls.last, {'action': 'abort', 'session_id': 'c'});
+        expect(find.byKey(const Key('beta-video-c')), findsNothing);
+
+        await t.ensureVisible(find.byKey(const Key('beta-video-cancel-b')));
+        await t.tap(find.byKey(const Key('beta-video-cancel-b')));
+        await t.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 50)));
+        await t.pumpAndSettle();
+        expect(find.byKey(const Key('beta-video-b')), findsNothing,
+            reason: 'never started: nothing on the server to abort');
+        expect(api.calls.where((c) => c['session_id'] == 'b'), isEmpty);
+        await t.runAsync(() => u.dispose());
+      });
+    }
   });
 }
 
