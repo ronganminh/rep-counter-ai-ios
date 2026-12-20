@@ -193,7 +193,7 @@ class PrivacyContractTests(unittest.TestCase):
             "deleted automatically after 30 days",
             "Settings › Beta videos",
             "deleted when you delete your account",
-            "\"Count wrong?\" reports are kept until you delete your account.",
+            "\"Count wrong?\" reports are deleted automatically after 180 days, and when you delete your account.",
             "Withdrawing does not affect your training",
             "The only exception is the opt-in beta video program",
         ):
@@ -223,7 +223,7 @@ class PrivacyContractTests(unittest.TestCase):
             "tự động bị xoá sau 30 ngày",
             "Cài đặt › Video beta",
             "bị xoá khi bạn xoá tài khoản",
-            "Báo cáo \"Đếm sai?\" được giữ cho tới khi bạn xoá tài khoản.",
+            "Báo cáo \"Đếm sai?\" tự động bị xoá sau 180 ngày, và bị xoá khi bạn xoá tài khoản.",
             "không ảnh hưởng tới việc tập",
             "Ngoại lệ duy nhất là chương trình video beta",
         ):

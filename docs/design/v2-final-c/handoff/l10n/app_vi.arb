@@ -4674,8 +4674,8 @@
   "betaClipSettingsUploading": "{count, plural, other{Đang tải lên {count} buổi…}}",
   "betaUploadNotifRunningTitle": "Đang gửi video beta",
   "betaUploadNotifRunningBody": "Phần {done}/{total}",
-  "betaUploadNotifDoneTitle": "Đã gửi video beta",
-  "betaUploadNotifDoneBody": "Cảm ơn bạn đã giúp cải thiện việc đếm rep.",
+  "betaUploadNotifDoneTitle": "Đã tải video beta lên",
+  "betaUploadNotifDoneBody": "Mở RepCoach để hoàn tất.",
   "betaUploadNotifErrorTitle": "Chưa gửi được video beta",
   "betaUploadNotifErrorBody": "Mở RepCoach › Cài đặt › Video beta để thử lại.",
   "betaVideosOpen": "Danh sách video beta",
@@ -4687,5 +4687,7 @@
   "betaVideosError": "Chưa gửi được",
   "betaVideosRetry": "Thử lại",
   "betaVideosCancel": "Huỷ",
-  "betaVideosDelete": "Xoá"
+  "betaVideosDelete": "Xoá",
+  "betaVideosFinish": "Mở app để hoàn tất",
+  "betaVideosBackgroundNote": "Video vẫn gửi khi app chạy nền, kể cả khi khoá màn hình. Mở app để hoàn tất."
 }

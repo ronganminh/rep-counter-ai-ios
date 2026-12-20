@@ -33,6 +33,7 @@ Staging project: `rvysencgtomkzwgdjaqh` (Tokyo). No production project yet.
 | `20261220000100_beta_feedback.sql`           | Beta exercises   | Table `beta_feedback` (exercise, app count, user count, optional camera angle; no video or image); `beta_feedback_add` for the app; owner inserts and reads only, cascade (L-D70)                                                                                                                                                                                                                                                                      |
 | `20261220000200_beta_sessions.sql`           | Beta sessions    | Table `beta_sessions` (metadata of whole-workout videos in R2: key, bytes, part size, status, sidecar; owner reads only, writes by `beta-upload` with the service role, cascade); `beta_session_reserve` (3 per user per 24 h `BS429`, 7 GiB total `BS507`, id taken `BS409`), `beta_sessions_usage`, `purge_beta_sessions()` (rows > 30 days, unfinished uploads > 7 days; pg_cron). Table only, safe everywhere; the R2 side is staging only (L-D72) |
 | `20261220000300_beta_feedback_limit.sql`     | Beta exercises   | `beta_feedback_add`: at most 50 reports per user in 24 h (`54000`), QA P2 on #151                                                                                                                                                                                                                                                                                                                                                                      |
+| `20261220000400_beta_feedback_purge.sql`     | Beta exercises   | `purge_beta_feedback(interval '180 days')` (pg_cron only): "Count wrong?" reports deleted after 180 days                                                                                                                                                                                                                                                                                                                                               |
 
 ## `ai-request`: provider and limits (secrets only)
 
@@ -330,6 +331,11 @@ Schedule the row purge once in the SQL editor (pg_cron as for A-2 sync):
 select cron.schedule('purge-beta-sessions', '47 3 * * *',
   $$select public.purge_beta_sessions()$$);
 -- To stop it: select cron.unschedule('purge-beta-sessions');
+
+-- Every day at 03:53 UTC: "Count wrong?" reports older than 180 days.
+select cron.schedule('purge-beta-feedback', '53 3 * * *',
+  $$select public.purge_beta_feedback(interval '180 days')$$);
+-- To stop it: select cron.unschedule('purge-beta-feedback');
 ```
 
 - The objects themselves expire by the bucket lifecycle (30 days). Also keep an

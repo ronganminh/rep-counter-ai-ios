@@ -20596,8 +20596,8 @@
       }
     }
   },
-  "betaUploadNotifDoneTitle": "Beta video sent",
-  "betaUploadNotifDoneBody": "Thanks for helping improve rep counting.",
+  "betaUploadNotifDoneTitle": "Beta video uploaded",
+  "betaUploadNotifDoneBody": "Open RepCoach to finish.",
   "betaUploadNotifErrorTitle": "Beta video not sent",
   "betaUploadNotifErrorBody": "Open RepCoach › Settings › Beta videos to try again.",
   "betaVideosOpen": "Beta video list",
@@ -20616,5 +20616,7 @@
   "betaVideosError": "Not sent",
   "betaVideosRetry": "Try again",
   "betaVideosCancel": "Cancel",
-  "betaVideosDelete": "Delete"
+  "betaVideosDelete": "Delete",
+  "betaVideosFinish": "Open the app to finish",
+  "betaVideosBackgroundNote": "Videos keep sending in the background, even with the screen locked. Open the app to finish."
 }

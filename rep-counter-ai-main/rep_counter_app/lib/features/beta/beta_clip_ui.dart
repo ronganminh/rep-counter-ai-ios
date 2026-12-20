@@ -430,6 +430,8 @@ class _BetaVideosPageState extends State<BetaVideosPage> {
       case BetaJobState.sent:
         return l.betaVideosSent;
       case BetaJobState.uploading:
+        // Every part is on the server; `complete` runs when the app runs.
+        if (j.parts > 0 && j.done.length >= j.parts) return l.betaVideosFinish;
         return l.betaVideosUploading(
             ((s.progress[j.sessionId] ?? 0) * 100).floor());
       case BetaJobState.error:
@@ -465,6 +467,12 @@ class _BetaVideosPageState extends State<BetaVideosPage> {
           }
           return ListView(
             children: [
+              ListTile(
+                key: const Key('beta-videos-note'),
+                dense: true,
+                title: Text(l.betaVideosBackgroundNote,
+                    style: const TextStyle(color: AppColors.text2)),
+              ),
               if (s.nearlyFull || s.full)
                 ListTile(
                     title: Text(s.full ? l.betaClipFull : l.betaClipNearlyFull,

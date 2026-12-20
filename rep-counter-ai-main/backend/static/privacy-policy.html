@@ -178,7 +178,7 @@
       <li><strong>Reports:</strong> kept after account deletion with the user IDs removed.</li>
       <li><strong>AI Coach conversations:</strong> not stored on the server; GroqCloud's retention is in section 11.</li>
       <li><strong>Daily pick answers:</strong> the server stores one daily pick answer per person per day (exercise, numbers, one sentence why and a random request ID). Each answer is deleted after 7 days, and all of them are deleted when you delete your account.</li>
-      <li><strong>Beta videos (beta builds only):</strong> each video and its record are deleted automatically 30 days after upload, earlier if you delete them in Settings › Beta videos, and when you delete your account. <strong>"Count wrong?" reports</strong> are kept until you delete your account (section 20).</li>
+      <li><strong>Beta videos (beta builds only):</strong> each video and its record are deleted automatically 30 days after upload, earlier if you delete them in Settings › Beta videos, and when you delete your account. <strong>"Count wrong?" reports</strong> are deleted automatically 180 days after they are sent, or earlier when you delete your account (section 20).</li>
       <li><strong>Server logs:</strong> RepCoach Nginx access/error logs rotate daily, keeping the current log plus 14 rotated files; older rotations are removed by log rotation. The feedback server writes metadata-only operational events to the host system journal, whose retention is set by server administration. Supabase keeps its own platform logs for a limited period under its terms.</li>
       <li><strong>Already-sent AI requests:</strong> turning off AI or deleting local workout history cannot recall data already transmitted to the server/provider.</li>
     </ul>
@@ -209,7 +209,7 @@
     <p><strong>"Count wrong?" reports</strong> (also beta builds only): when you tap "Count wrong?" on a result screen, the app sends the exercise, the app's count, your count, the camera angle if you chose one, the app version and the platform, linked to your account ID. They contain no video, image or pose data.</p>
     <p><strong>Purpose.</strong> This data is used only to improve rep counting. It is not used to train third-party models, and it is not sold or shared with third parties.</p>
     <p><strong>Storage and access.</strong> Videos are stored in Cloudflare R2 (Cloudflare, Inc.), a processor acting on our behalf, in a private bucket that only the RepCoach development team can access. The records of each upload (counts, device, status) and the "Count wrong?" reports are kept in our Supabase database, where row-level security lets you read only your own.</p>
-    <p><strong>Retention and deletion.</strong> Videos and their records are deleted automatically after 30 days. You can delete them at any time in the app (<strong>Settings › Beta videos</strong>), and they are deleted when you delete your account. "Count wrong?" reports are kept until you delete your account.</p>
+    <p><strong>Retention and deletion.</strong> Videos and their records are deleted automatically after 30 days. You can delete them at any time in the app (<strong>Settings › Beta videos</strong>), and they are deleted when you delete your account. "Count wrong?" reports are deleted automatically after 180 days, and when you delete your account.</p>
     <p><strong>Withdrawing consent.</strong> Switch beta videos off in <strong>Settings › Beta videos</strong> at any time; the app then stops recording for the program. Withdrawing does not affect your training or any other feature.</p>
 
     <h3>21. Changes and contact</h3>
@@ -312,7 +312,7 @@
       <li><strong>Báo cáo:</strong> được giữ sau khi xóa tài khoản nhưng bỏ ID người dùng.</li>
       <li><strong>Hội thoại AI Coach:</strong> không lưu trên máy chủ; thời gian lưu của GroqCloud nêu ở mục 11.</li>
       <li><strong>Câu trả lời gợi ý hằng ngày:</strong> máy chủ lưu mỗi người một câu trả lời gợi ý hằng ngày cho mỗi ngày (bài tập, các con số, một câu giải thích và một request ID ngẫu nhiên). Mỗi câu trả lời bị xoá sau 7 ngày, và tất cả bị xoá khi bạn xoá tài khoản.</li>
-      <li><strong>Video beta (chỉ bản beta):</strong> mỗi video và bản ghi của nó tự động bị xoá 30 ngày sau khi tải lên, sớm hơn nếu bạn xoá trong Cài đặt › Video beta, và khi bạn xoá tài khoản. <strong>Báo cáo "Đếm sai?"</strong> được giữ cho tới khi bạn xoá tài khoản (mục 20).</li>
+      <li><strong>Video beta (chỉ bản beta):</strong> mỗi video và bản ghi của nó tự động bị xoá 30 ngày sau khi tải lên, sớm hơn nếu bạn xoá trong Cài đặt › Video beta, và khi bạn xoá tài khoản. <strong>Báo cáo "Đếm sai?"</strong> tự động bị xoá 180 ngày sau khi gửi, hoặc sớm hơn khi bạn xoá tài khoản (mục 20).</li>
       <li><strong>Log máy chủ:</strong> access/error log Nginx của RepCoach xoay vòng mỗi ngày, giữ log hiện tại cộng 14 file đã xoay vòng; bản cũ hơn bị xóa theo cấu hình logrotate. Máy chủ nhận xét ghi sự kiện vận hành chỉ-metadata vào system journal của máy chủ, thời gian giữ do quản trị máy chủ đặt. Supabase giữ log nền tảng của họ trong thời gian giới hạn theo điều khoản của họ.</li>
       <li><strong>Yêu cầu AI đã gửi:</strong> tắt AI hoặc xóa lịch sử cục bộ không thể thu hồi dữ liệu đã truyền tới máy chủ/provider.</li>
     </ul>
@@ -343,7 +343,7 @@
     <p><strong>Báo cáo "Đếm sai?"</strong> (cũng chỉ có trong bản beta): khi bạn bấm "Đếm sai?" ở màn kết quả, app gửi bài tập, số app đếm, số bạn đếm, góc đặt máy nếu bạn chọn, phiên bản app và nền tảng, gắn với ID tài khoản. Báo cáo không chứa video, ảnh hay dữ liệu tư thế.</p>
     <p><strong>Mục đích.</strong> Dữ liệu này chỉ dùng để cải thiện việc đếm rep. Không dùng để huấn luyện mô hình của bên thứ ba, không bán và không chia sẻ cho bên thứ ba.</p>
     <p><strong>Lưu trữ và quyền truy cập.</strong> Video được lưu trên Cloudflare R2 (Cloudflare, Inc.), bên xử lý dữ liệu thay mặt chúng tôi, trong một bucket riêng tư chỉ đội phát triển RepCoach truy cập được. Bản ghi của mỗi lần tải lên (số đếm, thiết bị, trạng thái) và báo cáo "Đếm sai?" nằm trong cơ sở dữ liệu Supabase của chúng tôi, nơi row-level security chỉ cho bạn đọc dữ liệu của mình.</p>
-    <p><strong>Thời gian lưu và xoá.</strong> Video và bản ghi của chúng tự động bị xoá sau 30 ngày. Bạn có thể xoá bất cứ lúc nào trong app (<strong>Cài đặt › Video beta</strong>), và chúng bị xoá khi bạn xoá tài khoản. Báo cáo "Đếm sai?" được giữ cho tới khi bạn xoá tài khoản.</p>
+    <p><strong>Thời gian lưu và xoá.</strong> Video và bản ghi của chúng tự động bị xoá sau 30 ngày. Bạn có thể xoá bất cứ lúc nào trong app (<strong>Cài đặt › Video beta</strong>), và chúng bị xoá khi bạn xoá tài khoản. Báo cáo "Đếm sai?" tự động bị xoá sau 180 ngày, và bị xoá khi bạn xoá tài khoản.</p>
     <p><strong>Rút lại đồng ý.</strong> Tắt video beta trong <strong>Cài đặt › Video beta</strong> bất cứ lúc nào; app sẽ ngừng quay cho chương trình. Việc rút lại không ảnh hưởng tới việc tập hay bất kỳ tính năng nào khác.</p>
 
     <h3>21. Thay đổi và liên hệ</h3>

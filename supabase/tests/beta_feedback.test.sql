@@ -80,6 +80,30 @@ end $$;
 select test.as_user(:'u1');
 select public.beta_feedback_add('squat', 3, 3, null, null, null);
 
+-- Retention: reports older than 180 days are purged; app roles cannot purge.
+reset role;
+insert into public.beta_feedback (user_id, exercise_id, app_reps, user_reps, created_at)
+values (current_setting('t.u1')::uuid, 'squat', 1, 2, now() - interval '181 days');
+do $$
+declare v_n int;
+begin
+  v_n := public.purge_beta_feedback();
+  assert v_n = 1, 'purged ' || v_n;
+  assert (select count(*) from public.beta_feedback
+           where created_at < now() - interval '180 days') = 0, 'old row left';
+  assert (select count(*) from public.beta_feedback
+           where user_id = current_setting('t.u1')::uuid) > 0, 'recent rows gone';
+end $$;
+select test.as_user(:'u1');
+do $$
+begin
+  begin
+    perform public.purge_beta_feedback();
+    assert false, 'user could purge';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+
 reset role;
 delete from auth.users where id = current_setting('t.u1')::uuid;
 do $$

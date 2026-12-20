@@ -224,7 +224,7 @@ void main() {
       'deleted automatically after 30 days',
       'Settings › Beta videos',
       'deleted when you delete your account',
-      'kept until you delete your account',
+      'deleted automatically after 180 days',
       'does not affect your training',
     ]),
     ('vi', S.vi, 'Chương trình thử nghiệm (TestFlight / Google Play Internal testing)', [
@@ -248,7 +248,7 @@ void main() {
       'tự động bị xoá sau 30 ngày',
       'Cài đặt › Video beta',
       'bị xoá khi bạn xoá tài khoản',
-      'được giữ cho tới khi bạn xoá tài khoản',
+      'tự động bị xoá sau 180 ngày',
       'không ảnh hưởng tới việc tập',
     ]),
   ]) {

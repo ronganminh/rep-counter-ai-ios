@@ -799,6 +799,8 @@ void main() {
     for (final lang in AppLanguage.values) {
       testWidgets('beta video list ${lang.code}: states and actions',
           (t) async {
+        t.view.physicalSize = const Size(1080, 6000);
+        addTearDown(t.view.reset);
         final api = _Api();
         late BetaUploader u;
         await t.runAsync(() async {
@@ -827,6 +829,17 @@ void main() {
                 createdAt: at,
                 state: BetaJobState.waiting),
             BetaUploadJob(
+                sessionId: 'd',
+                path: '${dir.path}/b.mp4',
+                bytes: 3,
+                exerciseId: 'squat',
+                sidecar: const {},
+                createdAt: at,
+                started: true,
+                state: BetaJobState.uploading,
+                partSize: 4,
+                done: {1: '"e1"'}),
+            BetaUploadJob(
                 sessionId: 'c',
                 path: '${dir.path}/c.mp4',
                 bytes: 3,
@@ -839,7 +852,7 @@ void main() {
           ]);
           u = BetaUploader(
               api: api,
-              signedIn: () => true,
+              signedIn: () => false, // no sync: the list stays as stored
               conditions: _Conditions()..allowed = false,
               transfer: _Transfer(api),
               dir: () async => dir);
@@ -858,6 +871,13 @@ void main() {
                 vi ? 'Chờ Wi-Fi và sạc pin' : 'Waiting for Wi-Fi and charging'),
             findsOneWidget);
         expect(find.text(vi ? 'Đã gửi' : 'Sent'), findsOneWidget);
+        expect(
+            find.text(vi
+                ? 'Video vẫn gửi khi app chạy nền, kể cả khi khoá màn hình. Mở app để hoàn tất.'
+                : 'Videos keep sending in the background, even with the screen locked. Open the app to finish.'),
+            findsOneWidget);
+        expect(find.text(vi ? 'Mở app để hoàn tất' : 'Open the app to finish'),
+            findsOneWidget);
         expect(find.byKey(const Key('beta-video-retry-a')), findsOneWidget);
         expect(find.byKey(const Key('beta-video-cancel-b')), findsOneWidget);
         expect(find.byKey(const Key('beta-video-delete-c')), findsOneWidget);
