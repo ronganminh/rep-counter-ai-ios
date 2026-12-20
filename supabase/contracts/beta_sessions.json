@@ -13,7 +13,7 @@
     "global_cap_bytes": 7516192768,
     "near_full_bytes": 6442450944,
     "sessions_per_user_per_day": 3,
-    "url_expires_in": 21600,
+    "url_expires_in": 604800,
     "max_sidecar_bytes": 8192
   },
   "actions": {
@@ -51,7 +51,8 @@
     "resume": {
       "request": {
         "action": "resume",
-        "session_id": "uuid"
+        "session_id": "uuid",
+        "after_part": "number (optional): only missing parts after this one"
       },
       "response": "same as start: parts = missing parts only (at most max_urls_per_call, more = true when others remain), done = parts R2 already has"
     },

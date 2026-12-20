@@ -241,7 +241,7 @@ Deno.test("start → upload parts → complete: object, sidecar, row", async () 
   assertEquals(start.body.done, []);
   assertEquals(start.body.more, false);
   assertEquals(start.body.storage_nearly_full, false);
-  assertEquals(start.body.expires_in, 21600);
+  assertEquals(start.body.expires_in, 604800);
   assertEquals(
     start.body.parts.map((p: { n: number; size: number }) => [p.n, p.size]),
     [[1, PART_SIZE], [2, PART_SIZE], [3, 8 * MiB + 5]],
@@ -346,6 +346,30 @@ Deno.test("long session: at most 100 part URLs per call, more = true", async () 
     ],
   );
   assertEquals(r3.body.more, false);
+});
+
+Deno.test("after_part: next batch while earlier parts are still queued", async () => {
+  const { call } = setup();
+  const bytes = 250 * PART_SIZE + 1; // 251 parts
+  await call(startBody({ bytes }));
+  const next = await call({
+    action: "resume",
+    session_id: S1,
+    after_part: 100,
+  });
+  assertEquals(next.status, 200);
+  assertEquals(next.body.parts[0].n, 101);
+  assertEquals(next.body.parts.length, 100);
+  assertEquals(next.body.more, true);
+  const last = await call({
+    action: "resume",
+    session_id: S1,
+    after_part: 200,
+  });
+  assertEquals(last.body.parts.length, 51);
+  assertEquals(last.body.more, false);
+  const bad = await call({ action: "resume", session_id: S1, after_part: -1 });
+  assertEquals(bad.status, 400);
 });
 
 Deno.test("limits: storage_full, daily_limit, nearly-full warning", async () => {

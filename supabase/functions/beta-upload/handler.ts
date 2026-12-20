@@ -34,7 +34,10 @@ export const ALLOWED_PROJECT_REFS = ["rvysencgtomkzwgdjaqh"] as const;
 export const PART_SIZE = 16 * 1024 * 1024;
 export const MAX_PARTS = 10_000;
 export const MAX_URLS_PER_CALL = 100;
-export const URL_EXPIRES_IN = 21_600;
+// Part URLs wait in the OS upload queue (Wi-Fi + charging, possibly
+// overnight), so they live as long as SigV4 allows: 7 days, the same as the
+// bucket's rule that aborts unfinished multipart uploads.
+export const URL_EXPIRES_IN = 604_800;
 export const NEAR_FULL_BYTES = 6 * 1024 * 1024 * 1024;
 export const GLOBAL_CAP_BYTES = 7 * 1024 * 1024 * 1024;
 export const MAX_SIDECAR_BYTES = 8_192;
@@ -228,7 +231,7 @@ export async function handleBetaUpload(
       case "start":
         return done(200, await start(ctx, body));
       case "resume":
-        return done(200, await resume(ctx, sessionId(body)));
+        return done(200, await resume(ctx, sessionId(body), afterPart(body)));
       case "complete":
         return done(200, await complete(ctx, body));
       case "abort":
@@ -318,7 +321,18 @@ async function ownRow(ctx: Ctx, id: string): Promise<BetaSessionRow> {
   return row;
 }
 
-async function resume(ctx: Ctx, id: string) {
+/** Optional `after_part`: list missing parts after this number (the next
+ * batch while earlier parts are still queued on the phone). */
+function afterPart(body: Record<string, unknown>): number {
+  const v = body.after_part;
+  if (v === undefined || v === null) return 0;
+  if (typeof v !== "number" || !Number.isInteger(v) || v < 0) {
+    throw new Fail("invalid_request");
+  }
+  return v;
+}
+
+async function resume(ctx: Ctx, id: string, after = 0) {
   const row = await ownRow(ctx, id);
   if (row.status === "complete") throw new Fail("exists");
   let done: { n: number; etag: string; size: number }[] = [];
@@ -337,7 +351,7 @@ async function resume(ctx: Ctx, id: string) {
     }
     done = parts;
   }
-  return partsResponse(ctx, row, done, await ctx.deps.db.usage());
+  return partsResponse(ctx, row, done, await ctx.deps.db.usage(), after);
 }
 
 const partCount = (row: BetaSessionRow) =>
@@ -353,6 +367,7 @@ async function partsResponse(
   row: BetaSessionRow,
   uploaded: { n: number; etag: string; size: number }[],
   totalBytes: number,
+  after = 0,
 ) {
   const count = partCount(row);
   // A part with the wrong size is uploaded again (the new PUT replaces it).
@@ -362,7 +377,8 @@ async function partsResponse(
   const have = new Set(done.map((p) => p.n));
   const missing: number[] = [];
   for (let n = 1; n <= count; n++) if (!have.has(n)) missing.push(n);
-  const batch = missing.slice(0, MAX_URLS_PER_CALL);
+  const later = missing.filter((n) => n > after);
+  const batch = later.slice(0, MAX_URLS_PER_CALL);
   const parts = [];
   for (const n of batch) {
     const size = partBytes(row, n);
@@ -394,7 +410,7 @@ async function partsResponse(
     bytes: Number(row.bytes),
     parts,
     done,
-    more: missing.length > batch.length,
+    more: later.length > batch.length,
     storage_nearly_full: nearlyFull,
     expires_in: URL_EXPIRES_IN,
   };
