@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:ffi' as ffi;
 import 'dart:io';
 
 import 'package:battery_plus/battery_plus.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
@@ -521,17 +521,53 @@ Future<Map<String, Object?>> betaSidecar(
   };
 }
 
+/// The phone model without a plugin: `uname().machine` on iOS (e.g.
+/// "iPhone15,2"), the build properties on Android.
 Future<String?> betaDeviceModel() async {
   try {
-    final d = DeviceInfoPlugin();
-    if (Platform.isIOS) return (await d.iosInfo).utsname.machine;
+    if (Platform.isIOS) return _iosMachine();
     if (Platform.isAndroid) {
-      final a = await d.androidInfo;
-      return '${a.manufacturer} ${a.model}';
+      Future<String> prop(String k) async =>
+          '${(await Process.run('getprop', [k])).stdout}'.trim();
+      final m = '${await prop('ro.product.manufacturer')} '
+              '${await prop('ro.product.model')}'
+          .trim();
+      return m.isEmpty ? null : m;
     }
   } catch (_) {}
   return null;
 }
+
+// Darwin `struct utsname`: five fields of 256 bytes; machine is the last.
+const _utsField = 256;
+
+String? _iosMachine() {
+  final uname = ffi.DynamicLibrary.process().lookupFunction<
+      ffi.Int32 Function(ffi.Pointer<ffi.Uint8>),
+      int Function(ffi.Pointer<ffi.Uint8>)>('uname');
+  final buf = _alloc(_utsField * 5);
+  try {
+    if (uname(buf) != 0) return null;
+    final bytes = <int>[];
+    for (var i = _utsField * 4; i < _utsField * 5; i++) {
+      final b = buf[i];
+      if (b == 0) break;
+      bytes.add(b);
+    }
+    return bytes.isEmpty ? null : String.fromCharCodes(bytes);
+  } finally {
+    _free(buf);
+  }
+}
+
+final _malloc = ffi.DynamicLibrary.process().lookupFunction<
+    ffi.Pointer<ffi.Uint8> Function(ffi.IntPtr),
+    ffi.Pointer<ffi.Uint8> Function(int)>('malloc');
+final _freeFn = ffi.DynamicLibrary.process().lookupFunction<
+    ffi.Void Function(ffi.Pointer<ffi.Uint8>),
+    void Function(ffi.Pointer<ffi.Uint8>)>('free');
+ffi.Pointer<ffi.Uint8> _alloc(int n) => _malloc(n);
+void _free(ffi.Pointer<ffi.Uint8> p) => _freeFn(p);
 
 String? _os() {
   try {
