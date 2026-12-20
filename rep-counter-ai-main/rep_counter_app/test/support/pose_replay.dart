@@ -53,6 +53,11 @@ class PoseFixture {
     );
   }
 
+  /// Same clip with other frame times or frames (e.g. resampled).
+  factory PoseFixture.of(PoseFixture f,
+          {required List<int> tMs, required List<Landmarks?> frames}) =>
+      PoseFixture._(f.name, f.view, f.groundTruth, tMs, frames);
+
   final String name;
   final Size view;
   final int groundTruth;
