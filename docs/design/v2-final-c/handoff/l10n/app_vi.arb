@@ -165,6 +165,8 @@
   "squatSetupHint": "Đặt máy ngang hông, cách 2–3 m, thấy trọn người từ đầu tới chân.",
   "situpName": "Gập bụng",
   "situpSetupHint": "Nằm nghiêng so với máy, cách 1,5–2 m, thấy trọn người từ đầu tới chân.",
+  "jumpingJackName": "Bật nhảy dang tay",
+  "jumpingJackSetupHint": "Đứng đối diện máy, cách 2,5–3 m, máy ngang ngực, chừa khoảng trống trên đầu và thấy trọn người.",
   "pullUpName": "Kéo xà",
   "pullUpSetupHint": "Đặt máy cách xà 2–3 m, thấy cả xà và hai bàn tay khi treo.",
   "placeNoPose": "Chưa thấy người — bước vào khung",

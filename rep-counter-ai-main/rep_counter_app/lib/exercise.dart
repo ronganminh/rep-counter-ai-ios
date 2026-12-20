@@ -546,6 +546,32 @@ bool _lyingKneesBent(Landmarks lm, double ml) {
   return ankleY == null || ankleY - hp.dy < 0.5 * torso;
 }
 
+/// Cổ tay thấp hơn vai bao nhiêu, tính theo chiều dài thân vai–hông, từng
+/// bên. Tay buông ≈ +1,1, tay qua đầu ≈ −0,9.
+///
+/// Chia cho chiều dài thân chứ không cho bề rộng vai: lúc dang tay vai nhô
+/// lên và co lại, còn đoạn vai–hông gần như không đổi.
+({double? left, double? right}) _wristBelowShoulder(Landmarks lm, double ml) {
+  final sh = lm.mid(
+      PoseLandmarkType.leftShoulder, PoseLandmarkType.rightShoulder,
+      minLikelihood: ml);
+  final hp = lm.mid(PoseLandmarkType.leftHip, PoseLandmarkType.rightHip,
+      minLikelihood: ml);
+  if (sh == null || hp == null) return (left: null, right: null);
+  final torso = (sh - hp).distance;
+  if (torso < 1e-3) return (left: null, right: null);
+  double? one(PoseLandmarkType shoulder, PoseLandmarkType wrist) {
+    final s = lm.pt(shoulder, minLikelihood: ml);
+    final w = lm.pt(wrist, minLikelihood: ml);
+    return s == null || w == null ? null : (w.dy - s.dy) / torso;
+  }
+
+  return (
+    left: one(PoseLandmarkType.leftShoulder, PoseLandmarkType.leftWrist),
+    right: one(PoseLandmarkType.rightShoulder, PoseLandmarkType.rightWrist),
+  );
+}
+
 const _upperBody = [
   PoseLandmarkType.leftShoulder,
   PoseLandmarkType.rightShoulder,
@@ -755,6 +781,51 @@ const situp = ExerciseProfile(
       'Nằm nghiêng so với máy, cách 1,5–2 m, thấy trọn người từ đầu tới chân.',
 );
 
+/// Bật nhảy dang tay — plan 11 PR C (docs/implementation/11_EXERCISE_ENGINES.md).
+///
+/// Đếm theo tay: buông xuống (tín hiệu cao) → qua đầu (thấp) → buông xuống.
+/// Clip Pexels 5025960 quay chậm (≈ 2,1 s một rep); nén thời gian còn 1,05 s
+/// một rep vẫn đếm đủ ở 5 fps, tới 0,84 s thì sót 1/10. Vì vậy làm mượt rất
+/// ngắn (0,2 s, 2 khung) và `minPeriod` 450 ms.
+///
+/// Không bắt buộc khuỷu tay: lúc tay qua đầu cổ tay ra ngoài khung hướng dẫn,
+/// 2/10 điểm vẫn dưới mức 35%. `startFromTop`: chỉ đếm sau khi thấy tay buông.
+///
+/// Chưa mở ở bản store: chỉ hiện khi build với ENABLE_ALL_EXERCISES.
+const jumpingJack = ExerciseProfile(
+  id: 'jumping_jack',
+  name: 'Bật nhảy dang tay',
+  signal: _wristBelowShoulder,
+  signalLabel: 'cổ tay dưới vai (thân)',
+  repHi: 0.5,
+  repLo: -0.4,
+  minAmplitude: 0.8,
+  orientation: BodyOrientation.vertical,
+  minLikelihood: 0.5,
+  combineArms: CombineArms.mean,
+  minPeriod: Duration(milliseconds: 450),
+  requiredLandmarks: [
+    PoseLandmarkType.leftShoulder,
+    PoseLandmarkType.rightShoulder,
+    PoseLandmarkType.leftWrist,
+    PoseLandmarkType.rightWrist,
+    PoseLandmarkType.leftHip,
+    PoseLandmarkType.rightHip,
+    PoseLandmarkType.leftKnee,
+    PoseLandmarkType.rightKnee,
+    PoseLandmarkType.leftAnkle,
+    PoseLandmarkType.rightAnkle,
+  ],
+  shoulderWidthFraction: (min: 0.08, max: 0.50),
+  countGate: _standingLegs,
+  countGateGrace: Duration(seconds: 1),
+  smoothWindow: 2,
+  smoothDuration: Duration(milliseconds: 200),
+  startFromTop: true,
+  setupHint: 'Đứng đối diện máy, cách 2,5–3 m, máy ngang ngực, chừa khoảng '
+      'trống trên đầu và thấy trọn người.',
+);
+
 const allExercises = [
   pushUp,
   pullUp,
@@ -762,6 +833,7 @@ const allExercises = [
   overheadExtension,
   squat,
   situp,
+  jumpingJack,
 ];
 
 /// Tên và câu hướng dẫn theo ngôn ngữ.
@@ -776,6 +848,7 @@ String exerciseNameFor(String id, S s) => switch (id) {
       'overhead_extension' => s.overheadName,
       'squat' => s.squatName,
       'situp' => s.situpName,
+      'jumping_jack' => s.jumpingJackName,
       _ => id,
     };
 
@@ -786,6 +859,7 @@ String exerciseHintFor(String id, S s) => switch (id) {
       'overhead_extension' => s.overheadSetupHint,
       'squat' => s.squatSetupHint,
       'situp' => s.situpSetupHint,
+      'jumping_jack' => s.jumpingJackSetupHint,
       _ => '',
     };
 

@@ -30,7 +30,6 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
     final items = [
       for (final profile in allExercises)
         (profile.id, profile.localizedName(context.s)),
-      ('jumping_jack', context.l10n.legacyExercisePickerJumpingJack),
       ('lunge', context.l10n.legacyExercisePickerLunge),
     ].where((item) => matchesExerciseQuery(item.$2, _query)).toList();
     final l = AppLocalizations.of(context);

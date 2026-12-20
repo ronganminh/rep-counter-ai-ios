@@ -106,11 +106,14 @@ jobs:
         run: flutter test --coverage --reporter expanded
 
       # ON-01 B (BR-04) AC2: nothing comes between onboarding and the first
-      # rep with every staging flag on (no backend: flags only).
+      # rep with every staging flag on (no backend: flags only). L-D70: the
+      # beta exercises and "Count wrong?" run with the same flags.
       - name: First-rep journey with the staging flags
         run: >-
           flutter test test/qa_journeys/first_rep_journey_test.dart
           test/features/onboarding
+          test/features/beta
+          test/beta_exercises_test.dart
           --dart-define-from-file=test/qa_journeys/staging_flags.json
 
       - name: Upload coverage

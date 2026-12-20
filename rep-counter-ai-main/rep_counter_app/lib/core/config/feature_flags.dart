@@ -77,6 +77,7 @@ class FeatureFlags {
   static const Set<String> preReleaseExerciseIds = {
     'squat',
     'situp',
+    'jumping_jack',
   };
 
   /// Bài [id] có được hiện ở các màn ngoài danh sách bài tập không.
