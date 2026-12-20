@@ -13,6 +13,12 @@
       "returns": { "id": "number" }
     }
   },
+  "errors": {
+    "daily_limit": "54000",
+    "invalid_argument": "22023",
+    "not_signed_in": "28000"
+  },
+  "daily_limit": 50,
   "camera_angles": ["front", "side", "diagonal"],
   "platforms": ["ios", "android"]
 }

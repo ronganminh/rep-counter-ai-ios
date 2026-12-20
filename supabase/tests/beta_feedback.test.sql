@@ -63,11 +63,29 @@ begin
   assert (select count(*) from public.beta_feedback) = 0, 'u2 sees u1 rows';
 end $$;
 
+-- At most 50 reports per user in 24 hours (54000); other users unaffected.
+select test.as_user(:'u2');
+do $$
+declare v_state text;
+begin
+  for i in 1..50 loop
+    perform public.beta_feedback_add('squat', i, i, null, null, null);
+  end loop;
+  begin
+    perform public.beta_feedback_add('squat', 1, 1, null, null, null);
+    assert false, '51st report accepted';
+  exception when others then v_state := sqlstate; end;
+  assert v_state = '54000', v_state;
+end $$;
+select test.as_user(:'u1');
+select public.beta_feedback_add('squat', 3, 3, null, null, null);
+
 reset role;
 delete from auth.users where id = current_setting('t.u1')::uuid;
 do $$
 begin
-  assert (select count(*) from public.beta_feedback) = 0, 'no cascade';
+  assert (select count(*) from public.beta_feedback
+           where user_id = current_setting('t.u1')::uuid) = 0, 'no cascade';
 end $$;
 
 rollback;
