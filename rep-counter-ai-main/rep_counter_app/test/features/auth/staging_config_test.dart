@@ -72,6 +72,7 @@ void main() {
         'ENABLE_BILLING',
         'ENABLE_PUSH',
         'ENABLE_CURL_CAMERA',
+        'ENABLE_BETA_EXERCISES',
         'SUPABASE_URL',
         'SUPABASE_ANON_KEY',
         'SUPABASE_REDIRECT_URL',
@@ -117,6 +118,8 @@ void main() {
       expect(d['ENABLE_PUSH'], 'false');
       // L-D59: staging can test the curl camera; store builds leave it off.
       expect(d['ENABLE_CURL_CAMERA'], 'true');
+      // L-D70: TestFlight testers try the beta exercises.
+      expect(d['ENABLE_BETA_EXERCISES'], 'true');
     });
 
     test('the real staging file is git-ignored, the example is not', () {

@@ -107,6 +107,9 @@ void main() {
       await expectFail({..._valid(), 'ENABLE_XP': 'false'}, 'ENABLE_XP=false');
       await expectFail({..._valid(), 'ENABLE_ALL_EXERCISES': 'true'},
           'outside the DN-1 matrix');
+      // L-D70: beta exercises are TestFlight / staging only.
+      await expectFail({..._valid(), 'ENABLE_BETA_EXERCISES': 'true'},
+          'ENABLE_BETA_EXERCISES=true');
     }, skip: !hasPython);
 
     test('a diagnostic SHOW_* row on fails', () async {
