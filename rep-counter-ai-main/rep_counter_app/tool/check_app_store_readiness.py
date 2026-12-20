@@ -10,6 +10,12 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+
+CAMERA_USAGE = {
+    "en": "RepCoach uses the camera to count your reps on your phone. Video is only sent if you join the beta program and choose to send a session.",
+    "vi": "RepCoach dùng camera để đếm rep ngay trên điện thoại. Video chỉ được gửi đi khi bạn tham gia chương trình thử nghiệm và tự chọn gửi một buổi tập.",
+}
+
 def read(path):
     return (ROOT / path).read_text(encoding="utf-8-sig")
 
@@ -318,6 +324,11 @@ def main(argv=()):
         localized = read(f"ios/Runner/{lang}.lproj/InfoPlist.strings")
         ensure("NSCameraUsageDescription" in localized and "NSPhotoLibraryAddUsageDescription" in localized,
                f"Missing native {lang} permission prompts")
+        # L-D72: one neutral camera sentence for production and beta builds.
+        ensure(f'NSCameraUsageDescription = "{CAMERA_USAGE[lang]}";' in localized,
+               f"{lang} camera prompt must be the approved neutral sentence")
+    ensure(info.get("NSCameraUsageDescription") == CAMERA_USAGE["en"],
+           "Info.plist camera prompt must be the approved neutral sentence")
     project = read("ios/Runner.xcodeproj/project.pbxproj")
     ensure(project.count("TARGETED_DEVICE_FAMILY = 1;") == 3, "Release should target iPhone only")
     ensure("PrivacyInfo.xcprivacy in Resources" in project and "InfoPlist.strings in Resources" in project,

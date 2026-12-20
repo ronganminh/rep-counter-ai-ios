@@ -1,4 +1,4 @@
 /* English iOS permission dialogs. */
 CFBundleDisplayName = "RepCoach AI";
-NSCameraUsageDescription = "RepCoach AI uses your camera to detect exercise posture and count repetitions on your device. Camera frames are not uploaded.";
+NSCameraUsageDescription = "RepCoach uses the camera to count your reps on your phone. Video is only sent if you join the beta program and choose to send a session.";
 NSPhotoLibraryAddUsageDescription = "Save the workout story image to Photos only when you choose Save Image.";

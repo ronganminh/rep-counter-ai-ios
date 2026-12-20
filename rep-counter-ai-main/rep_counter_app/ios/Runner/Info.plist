@@ -49,7 +49,7 @@
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Save the workout story image to Photos only when you choose Save Image.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>RepCoach AI uses your camera to detect exercise posture and count repetitions on your device. Camera frames are not uploaded.</string>
+	<string>RepCoach uses the camera to count your reps on your phone. Video is only sent if you join the beta program and choose to send a session.</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
