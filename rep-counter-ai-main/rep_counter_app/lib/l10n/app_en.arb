@@ -1016,7 +1016,7 @@
   "@cameraPermissionTitle": {
     "description": "Existing shipping string S.cameraPermissionTitle [source: repo lib/core/i18n/app_strings.dart; status: existing]"
   },
-  "cameraPermissionBody": "The camera is only used to count reps on your device. Nothing is recorded and nothing leaves the phone.",
+  "cameraPermissionBody": "The camera is only used to count reps on your phone. Video is only sent if you join the beta program and choose to send a session.",
   "@cameraPermissionBody": {
     "description": "Existing shipping string S.cameraPermissionBody [source: repo lib/core/i18n/app_strings.dart; status: existing]"
   },
@@ -1156,11 +1156,11 @@
   "@onbCameraBody": {
     "description": "Existing shipping string S.onbCameraBody [source: repo lib/core/i18n/app_strings.dart; status: existing]"
   },
-  "onbPrivacyTitle": "Your footage stays on the phone",
+  "onbPrivacyTitle": "Reps are counted on your phone",
   "@onbPrivacyTitle": {
     "description": "Existing shipping string S.onbPrivacyTitle [source: repo lib/core/i18n/app_strings.dart; status: existing]"
   },
-  "onbPrivacyBody": "Camera frames and test videos are never uploaded. Only aggregate statistics are sent when you ask for AI feedback or consent to automatic feedback.",
+  "onbPrivacyBody": "Reps are counted on your phone. Video is only sent if you join the beta program and choose to send a session. Only aggregate statistics are sent when you ask for AI feedback or consent to automatic feedback.",
   "@onbPrivacyBody": {
     "description": "Existing shipping string S.onbPrivacyBody [source: repo lib/core/i18n/app_strings.dart; status: existing]"
   },
@@ -1216,7 +1216,7 @@
   "@cameraGrantedRetry": {
     "description": "Existing shipping string S.cameraGrantedRetry [source: repo lib/core/i18n/app_strings.dart; status: existing]"
   },
-  "cameraOnDeviceNote": "Frames are processed directly on your device and are never uploaded to a server.",
+  "cameraOnDeviceNote": "Reps are counted on your phone. Video is only sent if you join the beta program and choose to send a session.",
   "@cameraOnDeviceNote": {
     "description": "Existing shipping string S.cameraOnDeviceNote [source: repo lib/core/i18n/app_strings.dart; status: existing]"
   },
@@ -2049,7 +2049,7 @@
   "@legacySettingsPageProcessedDevice": {
     "description": "Existing inline context.tr in features/legal/settings_page.dart [source: repo inline tr; status: existing]"
   },
-  "legacySettingsPageCameraImagesStayPhone": "Camera images stay on your phone. Only aggregate statistics are sent when you request AI or enable automatic feedback.",
+  "legacySettingsPageCameraImagesStayPhone": "Reps are counted on your phone. Video is only sent if you join the beta program and choose to send a session.",
   "@legacySettingsPageCameraImagesStayPhone": {
     "description": "Existing inline context.tr in features/legal/settings_page.dart [source: repo inline tr; status: existing]"
   },

@@ -347,6 +347,7 @@ class S {
   // Camera / quyền
   final String cameraPermissionTitle;
   final String cameraPermissionBody;
+
   /// Neutral notice when camera access is off (App Store 5.1.1(iv)).
   final String cameraOffMessage;
   final String cameraUnavailable;
@@ -564,15 +565,20 @@ class S {
     curlName: 'Cuốn tạ đơn',
     curlSetupHint: 'Đứng thẳng, thấy rõ vai và hai cẳng tay trong khung.',
     overheadName: 'Duỗi tay sau qua đầu',
-    overheadSetupHint: 'Chừa khoảng trống phía trên đầu để thấy tạ khi duỗi thẳng tay.',
+    overheadSetupHint:
+        'Chừa khoảng trống phía trên đầu để thấy tạ khi duỗi thẳng tay.',
     squatName: 'Ngồi xổm',
-    squatSetupHint: 'Đặt máy ngang hông, cách 2–3 m, thấy trọn người từ đầu tới chân.',
+    squatSetupHint:
+        'Đặt máy ngang hông, cách 2–3 m, thấy trọn người từ đầu tới chân.',
     situpName: 'Gập bụng',
-    situpSetupHint: 'Nằm nghiêng so với máy, cách 1,5–2 m, thấy trọn người từ đầu tới chân.',
+    situpSetupHint:
+        'Nằm nghiêng so với máy, cách 1,5–2 m, thấy trọn người từ đầu tới chân.',
     jumpingJackName: 'Bật nhảy dang tay',
-    jumpingJackSetupHint: 'Đứng đối diện máy, cách 2,5–3 m, máy ngang ngực, chừa khoảng trống trên đầu và thấy trọn người.',
+    jumpingJackSetupHint:
+        'Đứng đối diện máy, cách 2,5–3 m, máy ngang ngực, chừa khoảng trống trên đầu và thấy trọn người.',
     pullUpName: 'Kéo xà',
-    pullUpSetupHint: 'Đặt máy cách xà 2–3 m, thấy cả xà và hai bàn tay khi treo.',
+    pullUpSetupHint:
+        'Đặt máy cách xà 2–3 m, thấy cả xà và hai bàn tay khi treo.',
     placeNoPose: 'Chưa thấy người — bước vào khung',
     placePartiallyOut: 'Đưa cả người vào trong khung',
     placeTooFar: 'Lại gần máy hơn',
@@ -610,12 +616,13 @@ class S {
     resultAiOffline: 'Không có mạng — chỉ hiển thị nhận xét cơ bản',
     resultAiFailed: 'Không lấy được nhận xét AI',
     resultAiRetry: 'Thử lại',
-    resultDisclaimer: 'Nhận xét chỉ mang tính tham khảo tập luyện, không phải tư vấn y tế.',
+    resultDisclaimer:
+        'Nhận xét chỉ mang tính tham khảo tập luyện, không phải tư vấn y tế.',
     historyTitle: 'Lịch sử',
     historyEmpty: 'Chưa có buổi tập nào',
     cameraPermissionTitle: 'Cần quyền camera',
     cameraPermissionBody:
-        'Camera chỉ dùng để đếm rep ngay trên máy. Video không được ghi lại và không rời khỏi thiết bị.',
+        'Camera chỉ dùng để đếm rep ngay trên điện thoại. Video chỉ được gửi khi bạn tham gia thử nghiệm và tự chọn gửi một buổi tập.',
     cameraOffMessage:
         'Quyền truy cập camera của RepCoach đang tắt. Tính năng đếm rep cần camera.',
     cameraUnavailable: 'Không mở được camera',
@@ -632,7 +639,8 @@ class S {
         'Dịch vụ AI phản hồi quá lâu. Kết quả đã được lưu, bạn có thể thử lại.',
     aiOffline: 'Không có kết nối mạng. Kết quả đã được lưu trên máy.',
     aiServerBusy: 'Máy chủ AI đang bận. Kết quả vẫn an toàn, hãy thử lại sau.',
-    aiUnknownError: 'Không thể nhận xét lúc này. Kết quả vẫn được lưu trên máy.',
+    aiUnknownError:
+        'Không thể nhận xét lúc này. Kết quả vẫn được lưu trên máy.',
     aiPrivacyNote:
         'Dịch vụ AI chỉ nhận số liệu tổng hợp của buổi tập, không nhận video hay ảnh của bạn.',
     aiAsk: 'Nhận nhận xét AI',
@@ -660,9 +668,9 @@ class S {
     onbCameraTitle: 'Camera trở thành HLV',
     onbCameraBody:
         'Đặt điện thoại chắc chắn, căn người theo khung xương và tập. MediaPipe đếm rep ngay trên thiết bị.',
-    onbPrivacyTitle: 'Hình ảnh ở lại trên máy',
+    onbPrivacyTitle: 'Đếm rep ngay trên điện thoại',
     onbPrivacyBody:
-        'Khung hình camera và video test không được tải lên. Chỉ thống kê nhẹ được gửi khi bạn yêu cầu hoặc đã bật nhận xét AI tự động.',
+        'Đếm rep ngay trên điện thoại. Video chỉ được gửi khi bạn tham gia thử nghiệm và tự chọn gửi một buổi tập. Chỉ thống kê nhẹ được gửi khi bạn yêu cầu hoặc đã bật nhận xét AI tự động.',
     onbSafetyTitle: 'Tập an toàn, hiểu giới hạn',
     onbSafetyBody:
         'Đây là công cụ hỗ trợ thể dục, không phải thiết bị y tế. AI và bộ đếm có thể sai; hãy dừng khi cơ thể khó chịu.',
@@ -680,7 +688,7 @@ class S {
     cameraContinue: 'Tiếp tục',
     cameraBack: 'Quay lại',
     cameraOnDeviceNote:
-        'Khung hình được xử lý trực tiếp trên thiết bị và không được tải lên máy chủ.',
+        'Đếm rep ngay trên điện thoại. Video chỉ được gửi khi bạn tham gia thử nghiệm và tự chọn gửi một buổi tập.',
     cameraOpening: 'Đang mở camera…',
     cameraOpeningBody: 'Quá trình này có thể mất vài giây.',
     cameraUnavailableBody:
@@ -795,32 +803,25 @@ class S {
     privChangesTitle: 'Thay đổi và liên hệ',
     privChangesBody:
         'Chính sách này có thể được cập nhật. Ngày hiệu lực ở trên cho biết bản sửa đổi mới nhất. Mọi câu hỏi về quyền riêng tư xin gửi về địa chỉ dưới đây.',
-    privAccountTitle:
-        'Tài khoản (tùy chọn)',
+    privAccountTitle: 'Tài khoản (tùy chọn)',
     privAccountBody:
         'Bạn có thể tạo tài khoản bằng email và mật khẩu, Đăng nhập bằng Apple hoặc Đăng nhập bằng Google. Tài khoản do Supabase Auth vận hành và gồm địa chỉ email, ID người dùng, nhà cung cấp đăng nhập và, với Apple hoặc Google, tên và email mà nhà cung cấp chia sẻ (Apple có thể cho địa chỉ chuyển tiếp ẩn). Supabase chỉ lưu mật khẩu ở dạng băm. Token đăng nhập được giữ trong Keychain (iOS) hoặc Keystore (Android) trên điện thoại. Bạn có thể đặt tên hiển thị trong Bạn bè.',
-    privSyncTitle:
-        'Đồng bộ đám mây',
+    privSyncTitle: 'Đồng bộ đám mây',
     privSyncBody:
         'Khi đã đăng nhập, buổi tập lưu trong lúc đăng nhập được đồng bộ vào tài khoản: bài tập, thời điểm bắt đầu, thời lượng, rep, ghi tay hay dang dở, và bản ghi buổi tập kèm chi tiết từng rep và thống kê chất lượng. Buổi tập lưu khi là khách chỉ được tải lên nếu bạn chọn gộp vào tài khoản. Kế hoạch, XP, thành tích, sổ tín dụng AI (thay đổi tín dụng kèm request ID ngẫu nhiên) và tin trong hộp thư của app cũng được lưu theo tài khoản. Ảnh và video camera không bao giờ được đồng bộ.',
-    privSocialTitle:
-        'Bạn bè và bảng xếp hạng',
+    privSocialTitle: 'Bạn bè và bảng xếp hạng',
     privSocialBody:
         'Bạn bè là tính năng tùy chọn. Bạn bè thấy tên hiển thị và tổng tuần các buổi tập đếm bằng camera của bạn trên bảng xếp hạng bạn bè. Lời mời hết hạn sau 7 ngày. Bạn có thể chặn hoặc báo cáo một người kèm lý do; báo cáo được giữ để nhà phát triển xử lý lạm dụng. Không ai tìm được bạn theo tên.',
-    privCoachTitle:
-        'AI Coach',
+    privCoachTitle: 'AI Coach',
     privCoachBody:
         'AI Coach, nhận xét buổi tập, gợi ý lịch tập và đánh giá tiến bộ cần tài khoản và dùng tín dụng AI miễn phí hằng tuần. Với mỗi yêu cầu, app gửi tới dịch vụ ai-request trên Supabase: loại yêu cầu và ngôn ngữ, tin nhắn bạn gõ cùng tối đa 15 lượt gần nhất của cuộc trò chuyện, một bản tóm tắt ngắn các lần trò chuyện trước (app giữ trên điện thoại của bạn), và số liệu tập (buổi gần nhất, mục tiêu và chỉ tiêu của kế hoạch đang theo). Để cá nhân hoá câu trả lời, dịch vụ còn đọc các buổi tập đã đồng bộ trong 4 tuần gần nhất từ tài khoản của bạn và chuyển thành tổng và trung bình. Dịch vụ kiểm tra đăng nhập và hạn mức, trừ tín dụng theo loại yêu cầu, gửi lời nhắc đã tối giản này tới GroqCloud và trả câu trả lời về. AI Coach là hệ thống AI, không phải con người. Khi đã bật AI Coach, mỗi ngày app tự động gửi tối đa 1 yêu cầu miễn phí khi bạn mở Trang chủ (gợi ý hằng ngày), gồm mục tiêu hôm nay và số liệu tóm tắt 4 tuần gần nhất, không có video hay ảnh. Gợi ý hằng ngày tốn 0 tín dụng; kế hoạch tuần sau, tin nhắn chat, nhận xét buổi tập, gợi ý lịch tập, đánh giá tiến bộ và tin nhắc do AI viết tốn 1 tín dụng mỗi lần. Bạn có thể tắt gợi ý hằng ngày trong Cài đặt › AI & Quyền riêng tư. Cuộc trò chuyện và bản tóm tắt không được lưu trên máy chủ của chúng tôi; chỉ ghi lại thay đổi tín dụng và một request ID ngẫu nhiên. Riêng câu trả lời gợi ý hằng ngày được máy chủ lưu theo ngày cho từng người, bị xoá sau 7 ngày và khi bạn xoá tài khoản. Thay đổi kế hoạch được gợi ý chỉ được áp dụng khi bạn chấp nhận. Bạn có thể xoá bản tóm tắt trong AI Coach, và nó bị xoá khi bạn xoá tài khoản.',
-    privNotifTitle:
-        'Thông báo',
+    privNotifTitle: 'Thông báo',
     privNotifBody:
         'Nhắc lịch tập là thông báo cục bộ, được điện thoại lên lịch từ kế hoạch của bạn. Chúng tắt cho tới khi bạn bật. Phiên bản này không dùng thông báo đẩy từ máy chủ.',
-    privDeletionTitle:
-        'Xóa tài khoản',
+    privDeletionTitle: 'Xóa tài khoản',
     privDeletionBody:
         'Trong app, mở Hồ sơ › Xóa tài khoản và xác nhận. Việc này thu hồi Đăng nhập bằng Apple (nếu dùng), xóa hồ sơ, buổi tập đã đồng bộ, kế hoạch, XP, thành tích, tín dụng, câu trả lời gợi ý hằng ngày, video beta, báo cáo "Đếm sai?", bạn bè, danh sách chặn, lời mời và hộp thư, rồi xóa chính tài khoản. Báo cáo bạn gửi hoặc bị gửi được giữ lại nhưng bỏ ID người dùng. Buổi tập trên điện thoại vẫn còn cho tới khi bạn xóa trong Cài đặt › Xóa lịch sử tập hoặc gỡ app. Bạn cũng có thể yêu cầu xóa trên web tại ${LegalConfig.accountDeletionUrl} hoặc qua email từ địa chỉ của tài khoản.',
-    privNoAdsTitle:
-        'Không quảng cáo, không theo dõi',
+    privNoAdsTitle: 'Không quảng cáo, không theo dõi',
     privNoAdsBody:
         'RepCoach AI không có SDK quảng cáo, analytics hay báo lỗi, không theo dõi bạn qua ứng dụng hoặc trang web khác và không bán dữ liệu cá nhân.',
     privBetaTitle:
@@ -828,8 +829,7 @@ class S {
     privBetaBody:
         'Mục này chỉ áp dụng cho bản beta phát hành qua TestFlight hoặc Google Play Internal testing. Bản trên App Store và Google Play không có tính năng này. Video beta là tự nguyện: app chỉ quay khi bạn đồng ý riêng trong app, và chỉ gửi khi bạn bấm gửi cho từng buổi tập. Với buổi tập bạn gửi, app tải lên video nguyên buổi tập, không có tiếng (có thể có khuôn mặt, cơ thể và nền căn phòng); số rep app đếm và số bạn nhập (theo từng set nếu có) và góc đặt máy nếu bạn chọn; đời máy, phiên bản hệ điều hành, phiên bản app và số đo tốc độ khung hình; gắn với ID tài khoản của bạn. Báo cáo "Đếm sai?" (cũng chỉ trong bản beta) gửi bài tập, số app đếm, số bạn đếm, góc đặt máy nếu chọn, phiên bản app và nền tảng. Dữ liệu này chỉ dùng để cải thiện việc đếm rep, không dùng để huấn luyện mô hình của bên thứ ba, không bán và không chia sẻ. Video được lưu trên Cloudflare R2 (bên xử lý dữ liệu thay mặt chúng tôi) trong bucket riêng tư, chỉ đội phát triển RepCoach truy cập được; bản ghi và báo cáo nằm trong cơ sở dữ liệu Supabase của chúng tôi. Video và bản ghi của chúng tự động bị xoá sau 30 ngày; bạn có thể xoá bất cứ lúc nào trong Cài đặt › Video beta, và chúng bị xoá khi bạn xoá tài khoản. Báo cáo "Đếm sai?" tự động bị xoá sau 180 ngày, và bị xoá khi bạn xoá tài khoản. Để rút lại đồng ý, tắt trong Cài đặt › Video beta; việc này không ảnh hưởng tới việc tập.',
     termsContactTitle: 'Liên hệ',
-    termsContactBody:
-        'Mọi câu hỏi về điều khoản xin gửi về địa chỉ dưới đây.',
+    termsContactBody: 'Mọi câu hỏi về điều khoản xin gửi về địa chỉ dưới đây.',
   );
 
   static const S en = S(
@@ -842,17 +842,23 @@ class S {
     pushUpSetupHint:
         'Place the phone low in front of you and set your hands so your skeleton matches the guide.',
     curlName: 'Dumbbell curl',
-    curlSetupHint: 'Stand upright with your shoulders and forearms clearly in frame.',
+    curlSetupHint:
+        'Stand upright with your shoulders and forearms clearly in frame.',
     overheadName: 'Overhead extension',
-    overheadSetupHint: 'Leave headroom above you so the weight stays in frame at full extension.',
+    overheadSetupHint:
+        'Leave headroom above you so the weight stays in frame at full extension.',
     squatName: 'Squat',
-    squatSetupHint: 'Place the phone at hip height 2–3 m away, with your whole body from head to feet in frame.',
+    squatSetupHint:
+        'Place the phone at hip height 2–3 m away, with your whole body from head to feet in frame.',
     situpName: 'Crunch',
-    situpSetupHint: 'Lie side-on to the phone 1.5–2 m away, with your whole body from head to feet in frame.',
+    situpSetupHint:
+        'Lie side-on to the phone 1.5–2 m away, with your whole body from head to feet in frame.',
     jumpingJackName: 'Jumping jack',
-    jumpingJackSetupHint: 'Face the phone 2.5–3 m away at chest height, with room above your head and your whole body in frame.',
+    jumpingJackSetupHint:
+        'Face the phone 2.5–3 m away at chest height, with room above your head and your whole body in frame.',
     pullUpName: 'Pull-up',
-    pullUpSetupHint: 'Place the phone 2–3 m from the bar so the bar and both hands stay in frame.',
+    pullUpSetupHint:
+        'Place the phone 2–3 m from the bar so the bar and both hands stay in frame.',
     placeNoPose: 'No one detected — step into the frame',
     placePartiallyOut: 'Move your whole body inside the guide',
     placeTooFar: 'Move closer to the camera',
@@ -890,12 +896,13 @@ class S {
     resultAiOffline: 'Offline — showing basic feedback only',
     resultAiFailed: 'Could not get AI feedback',
     resultAiRetry: 'Retry',
-    resultDisclaimer: 'Feedback is for training reference only and is not medical advice.',
+    resultDisclaimer:
+        'Feedback is for training reference only and is not medical advice.',
     historyTitle: 'History',
     historyEmpty: 'No workouts yet',
     cameraPermissionTitle: 'Camera permission needed',
     cameraPermissionBody:
-        'The camera is only used to count reps on your device. Nothing is recorded and nothing leaves the phone.',
+        'The camera is only used to count reps on your phone. Video is only sent if you join the beta program and choose to send a session.',
     cameraOffMessage:
         'Camera access is off for RepCoach. Rep counting needs the camera.',
     cameraUnavailable: 'Could not open the camera',
@@ -911,7 +918,8 @@ class S {
     aiTimeout:
         'The AI service took too long to answer. Your workout is saved — you can try again.',
     aiOffline: 'No network connection. Your workout is saved on this device.',
-    aiServerBusy: 'The AI server is busy. Your workout is safe — try again later.',
+    aiServerBusy:
+        'The AI server is busy. Your workout is safe — try again later.',
     aiUnknownError:
         'Could not get feedback right now. Your workout is still saved on this device.',
     aiPrivacyNote:
@@ -941,9 +949,9 @@ class S {
     onbCameraTitle: 'Your camera becomes the coach',
     onbCameraBody:
         'Prop the phone up steadily, line yourself up with the skeleton and train. MediaPipe counts your reps right on the device.',
-    onbPrivacyTitle: 'Your footage stays on the phone',
+    onbPrivacyTitle: 'Reps are counted on your phone',
     onbPrivacyBody:
-        'Camera frames and test videos are never uploaded. Only aggregate statistics are sent when you ask for AI feedback or consent to automatic feedback.',
+        'Reps are counted on your phone. Video is only sent if you join the beta program and choose to send a session. Only aggregate statistics are sent when you ask for AI feedback or consent to automatic feedback.',
     onbSafetyTitle: 'Train safely, know the limits',
     onbSafetyBody:
         'This is a fitness aid, not a medical device. The AI and the counter can be wrong — stop if anything feels off.',
@@ -961,7 +969,7 @@ class S {
     cameraContinue: 'Continue',
     cameraBack: 'Back',
     cameraOnDeviceNote:
-        'Frames are processed directly on your device and are never uploaded to a server.',
+        'Reps are counted on your phone. Video is only sent if you join the beta program and choose to send a session.',
     cameraOpening: 'Opening the camera…',
     cameraOpeningBody: 'This can take a few seconds.',
     cameraUnavailableBody:
@@ -1015,7 +1023,8 @@ class S {
     fbShortSession: 'Short session',
     aiCoach: 'AI Coach',
     guidePushUp: 'Hands down, body inside the frame — head at the top',
-    guidePullUp: 'Keep the bar and both hands in view — move the phone back if they are cut off',
+    guidePullUp:
+        'Keep the bar and both hands in view — move the phone back if they are cut off',
     exerciseHelp: exerciseHelpEn,
     helpTooltip: 'How it works',
     helpPlacement: 'Phone placement',
@@ -1076,32 +1085,25 @@ class S {
     privChangesTitle: 'Changes and contact',
     privChangesBody:
         'We may update this policy. The effective date above identifies the latest revision. Send privacy questions to the address below.',
-    privAccountTitle:
-        'Account (optional)',
+    privAccountTitle: 'Account (optional)',
     privAccountBody:
         'You can create an account with email and password, Sign in with Apple or Google Sign-In. The account is run by Supabase Auth and holds your email address, a user ID, the sign-in provider and, for Apple or Google, the name and email the provider shares (Apple may give a private relay address). Supabase stores passwords only as a hash. Sign-in tokens are kept in the iOS Keychain or Android Keystore on your phone. You can set a display name in Friends.',
-    privSyncTitle:
-        'Cloud sync',
+    privSyncTitle: 'Cloud sync',
     privSyncBody:
         'When you are signed in, workouts saved while signed in are synced to your account: exercise, start time, duration, reps, whether it was manual or partial, and the workout record with its per-rep detail and quality statistics. Workouts saved as a guest are uploaded only if you choose to merge them into your account. Your plans, XP, achievements, the AI credit ledger (credit changes with a random request ID) and in-app inbox messages are stored with your account too. Camera images and video are never synced.',
-    privSocialTitle:
-        'Friends and leaderboard',
+    privSocialTitle: 'Friends and leaderboard',
     privSocialBody:
         'Friends is optional. Friends see your display name and your weekly totals from camera-counted workouts on the friends leaderboard. Invites expire after 7 days. You can block or report a person with a reason; reports are kept so the developer can act on abuse. Nobody can search for you by name.',
-    privCoachTitle:
-        'AI Coach',
+    privCoachTitle: 'AI Coach',
     privCoachBody:
         'AI Coach, workout reviews, plan suggestions and progress reviews need an account and use weekly free AI credits. For each request the app sends to the ai-request service on Supabase: the request type and language, the messages you type with up to the last 15 turns of that chat, a short summary of earlier chats that the app keeps on your phone, and workout numbers (your last workout, your active plan\'s targets and goal). To personalise answers, the service also reads your synced workouts of the last 4 weeks from your account and turns them into totals and averages. It checks your sign-in and usage limits, charges the credits for that request type, sends this minimized prompt to GroqCloud and returns the answer. AI Coach is an AI system, not a human. Once AI Coach is on, the app automatically sends at most 1 free request a day when you open Home (the daily pick), with today\'s target and a summary of the last 4 weeks of workout numbers, and no video or photos. The daily pick costs 0 credits; the next-week plan, chat messages, workout reviews, plan suggestions, progress reviews and AI reminder messages cost 1 credit each. You can turn the daily pick off in Settings › AI & privacy. The conversation and the summary are not stored on our servers; only the credit change and a random request ID are recorded. The daily pick answer is the exception: the server stores it per person per day, deletes it after 7 days and when you delete your account. Suggested plan changes apply only if you accept them. You can clear the coach\'s summary in AI Coach, and it is removed when you delete your account.',
-    privNotifTitle:
-        'Notifications',
+    privNotifTitle: 'Notifications',
     privNotifBody:
         'Workout reminders are local notifications that your phone schedules from your plan. They stay off until you turn them on. This version does not use remote push notifications.',
-    privDeletionTitle:
-        'Deleting your account',
+    privDeletionTitle: 'Deleting your account',
     privDeletionBody:
         'In the app, open Profile › Delete account and confirm. This revokes Sign in with Apple when used, deletes your profile, synced workouts, plans, XP, achievements, credits, daily pick answers, beta videos, "Count wrong?" reports, friends, blocks, invites and inbox, then deletes the account itself. Reports you sent or received are kept without your user ID. Workouts on your phone stay until you delete them in Settings › Delete workout history or uninstall the app. You can also request deletion on the web at ${LegalConfig.accountDeletionUrl} or by email from your account\'s address.',
-    privNoAdsTitle:
-        'No ads, no tracking',
+    privNoAdsTitle: 'No ads, no tracking',
     privNoAdsBody:
         'RepCoach AI has no advertising, analytics or crash-reporting SDK, does not track you across other apps or websites, and does not sell personal data.',
     privBetaTitle:
