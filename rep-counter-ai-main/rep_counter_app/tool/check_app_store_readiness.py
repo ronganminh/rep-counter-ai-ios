@@ -149,6 +149,8 @@ PRODUCTION_FLAGS = {
     # DN-2 / L-D59: push-ups only in 2.0. Flip to True (here and in the
     # production defines) only when curl reaches >= 95 % with 0 extra reps.
     "ENABLE_CURL_CAMERA": False,
+    # L-D70: squat, crunch and jumping jack are TestFlight / staging beta only.
+    "ENABLE_BETA_EXERCISES": False,
     "APPLE_SIGN_IN_ENABLED": True,
 }
 STAGING_SUPABASE_REF = "rvysencgtomkzwgdjaqh"

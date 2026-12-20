@@ -15,6 +15,7 @@ import '../../credits/ai_coach_v2.dart';
 import '../../achievements/achievement.dart';
 import '../../achievements/achievement_service.dart';
 import '../../achievements/presentation/achievement_earned_card.dart';
+import '../../beta/beta_feedback.dart';
 import 'widgets/form_score_details.dart';
 import 'widgets/result_feedback_card.dart';
 import 'widgets/result_hero.dart';
@@ -284,6 +285,11 @@ class _ResultPageState extends State<ResultPage> {
                   padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
                   children: [
                     ResultHero(record: r),
+                    // L-D70: beta builds only (never production).
+                    if (!widget.readOnly && BetaFeedback.offerFor(r)) ...[
+                      const SizedBox(height: 8),
+                      BetaCountWrongButton(record: r),
+                    ],
                     if (_newAchievements.isNotEmpty) ...[
                       const SizedBox(height: 28),
                       for (var i = 0; i < _newAchievements.length; i++) ...[

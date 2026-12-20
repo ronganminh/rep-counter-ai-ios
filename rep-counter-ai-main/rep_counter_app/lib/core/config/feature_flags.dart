@@ -10,6 +10,8 @@ library;
 
 import 'package:flutter/services.dart' show appFlavor;
 
+import '../../exercise.dart' show allExercises;
+
 class FeatureFlags {
   const FeatureFlags._();
 
@@ -55,6 +57,19 @@ class FeatureFlags {
   static const bool enableCurlCamera =
       bool.fromEnvironment('ENABLE_CURL_CAMERA', defaultValue: false);
 
+  /// Bài beta cho TestFlight / staging (L-D70): squat, crunch, jumping jack
+  /// mở camera từ thư viện và kế hoạch, thẻ có nhãn BETA, màn kết quả có nút
+  /// "Đếm sai?". Production luôn tắt (gate `check_app_store_readiness.py`).
+  static const bool enableBetaExercises =
+      bool.fromEnvironment('ENABLE_BETA_EXERCISES', defaultValue: false);
+
+  /// Id các bài beta. Chỉ bài đã có profile đếm mới vào [cameraExerciseIds].
+  static const Set<String> betaExerciseIds = {'squat', 'situp', 'jumping_jack'};
+
+  /// Bài [id] đang chạy ở chế độ beta (cờ bật và là bài beta).
+  static bool isBeta(String id) =>
+      enableBetaExercises && betaExerciseIds.contains(id);
+
   /// Bài được chọn trực tiếp và đếm bằng camera trong bản store (DN-2,
   /// LIB-01): hít đất. Cuốn tạ đơn khi [enableCurlCamera]; kéo xà khi
   /// [enablePullUp] (gate A8).
@@ -66,6 +81,9 @@ class FeatureFlags {
         mvpExerciseId,
         if (enableCurlCamera) 'curl',
         if (enablePullUp) 'pull_up',
+        if (enableBetaExercises)
+          for (final p in allExercises)
+            if (betaExerciseIds.contains(p.id)) p.id,
       };
 
   /// Id các bài hiện trên màn hình chính (cùng tập với [cameraExerciseIds]).

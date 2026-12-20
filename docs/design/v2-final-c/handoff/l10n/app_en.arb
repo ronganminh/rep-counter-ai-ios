@@ -20363,5 +20363,58 @@
         "type": "String"
       }
     }
+  },
+  "betaBadge": "BETA",
+  "@betaBadge": {
+    "description": "L-D70 beta exercises (2026-12-20): badge on a beta exercise card (TestFlight / staging only). Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaCountWrong": "Count wrong?",
+  "@betaCountWrong": {
+    "description": "L-D70 beta exercises (2026-12-20): button on the result screen of a camera workout in a beta build. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaFeedbackTitle": "How many reps did you do?",
+  "@betaFeedbackTitle": {
+    "description": "L-D70 beta exercises (2026-12-20): title of the count-wrong sheet. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaFeedbackAppCounted": "The app counted {count}",
+  "@betaFeedbackAppCounted": {
+    "description": "L-D70 beta exercises (2026-12-20): what the app counted; {count} is a number. Source EN · VI machine-assisted, needs native review (D-41)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "betaFeedbackYourCount": "Your count",
+  "@betaFeedbackYourCount": {
+    "description": "L-D70 beta exercises (2026-12-20): label of the number field. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaFeedbackAngle": "Camera angle (optional)",
+  "@betaFeedbackAngle": {
+    "description": "L-D70 beta exercises (2026-12-20): optional camera angle chips. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaAngleFront": "Front",
+  "@betaAngleFront": {
+    "description": "L-D70 beta exercises (2026-12-20): camera angle chip. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaAngleSide": "Side",
+  "@betaAngleSide": {
+    "description": "L-D70 beta exercises (2026-12-20): camera angle chip. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaAngleDiagonal": "Diagonal",
+  "@betaAngleDiagonal": {
+    "description": "L-D70 beta exercises (2026-12-20): camera angle chip. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaFeedbackNote": "Only these numbers are saved. No video or photo.",
+  "@betaFeedbackNote": {
+    "description": "L-D70 beta exercises (2026-12-20): privacy line on the sheet. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaFeedbackSend": "Send",
+  "@betaFeedbackSend": {
+    "description": "L-D70 beta exercises (2026-12-20): send button. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaFeedbackThanks": "Thanks! Your count was saved.",
+  "@betaFeedbackThanks": {
+    "description": "L-D70 beta exercises (2026-12-20): snackbar after sending. Source EN · VI machine-assisted, needs native review (D-41)"
   }
 }
