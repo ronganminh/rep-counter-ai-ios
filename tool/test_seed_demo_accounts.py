@@ -349,6 +349,20 @@ class SeedTest(unittest.TestCase):
         self.assertEqual(plan["weekdays"], [1, 2, 4, 5, 6, 7])  # rest: Wed
         self.assertEqual(docs["plan"]["sessions"], [])
 
+    def test_docs_match_the_admin_api_fixture(self):
+        # admin-api (create_user with sample_history) builds the same
+        # documents in TypeScript (supabase/functions/_shared/demo_seed.ts)
+        # and checks them against this fixture too.
+        root = pathlib.Path(__file__).resolve().parent.parent
+        fixture = json.loads(
+            (root / "supabase/contracts/demo_seed_docs.json").read_text())
+        for case in fixture["cases"]:
+            today = dt.date.fromisoformat(case["today"])
+            now = dt.datetime.fromisoformat(case["now"].replace("Z", "+00:00"))
+            docs = seed.build_docs(today, now, fixture["timezone"])
+            self.assertEqual(json.loads(json.dumps(docs)), case["docs"],
+                             case["today"])
+
 
 if __name__ == "__main__":
     unittest.main()

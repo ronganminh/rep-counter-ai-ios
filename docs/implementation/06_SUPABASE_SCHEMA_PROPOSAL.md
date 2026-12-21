@@ -8,7 +8,7 @@ Scope: the backend parts of the roadmap that are BLOCKED today (01_TASK_DEPENDEN
 
 ## 1 · Conventions (from the existing migration, applied everywhere)
 
-1. **Ownership.** Every user-owned row has `user_id uuid not null references auth.users (id) on delete cascade`. Account deletion (`functions/delete-account`) deletes the auth user; the cascade removes the rows. `USER_TABLES` in `functions/delete-account/index.ts` lists every table so the function can also delete explicitly before the user.
+1. **Ownership.** Every user-owned row has `user_id uuid not null references auth.users (id) on delete cascade`. Account deletion (`functions/delete-account`) deletes the auth user; the cascade removes the rows. `USER_TABLES` in `functions/_shared/account_deletion.ts` (shared by delete-account and admin-api) lists every table so the function can also delete explicitly before the user.
 2. **RLS on every table**, explicit grants (the project has "auto-expose new tables" OFF and "automatic RLS" ON), `revoke all … from anon`, policies written with `(select auth.uid())` (evaluated once per statement).
 3. **Two kinds of tables.**
    - *Client-owned* (workouts, plans, profile): the owner may `select / insert / update` their rows through PostgREST. No `delete` grant: deletions are tombstones (`deleted_at`) so they sync.

@@ -1,0 +1,59 @@
+{
+  "_comment": "admin-api (L-D73): the /admin page's only server. POST {action, ...} with the admin's own access token (aal2, row in admin_users). Checked by functions/admin-api/handler_test.ts and supabase/tests/admin.test.sql.",
+  "read_actions": ["overview", "list_users", "user_detail"],
+  "write_actions": [
+    "view_ai_content",
+    "video_url",
+    "credits_add",
+    "credits_set",
+    "ban",
+    "unban",
+    "send_password_reset",
+    "reset_tester",
+    "delete_user",
+    "create_user",
+    "create_testers"
+  ],
+  "account_types": ["user", "tester", "reviewer"],
+  "limits": {
+    "requestsPerMinute": 60,
+    "writesPerMinute": 10,
+    "accountsPerHour": 20,
+    "testersPerBatch": 10
+  },
+  "video_url_expires_in": 900,
+  "errors": {
+    "invalid_request": 400,
+    "invalid_type": 400,
+    "confirm_mismatch": 400,
+    "not_a_tester": 400,
+    "self_action": 400,
+    "unauthorized": 401,
+    "forbidden": 403,
+    "mfa_required": 403,
+    "origin_not_allowed": 403,
+    "not_found": 404,
+    "method_not_allowed": 405,
+    "email_taken": 409,
+    "not_ready": 409,
+    "rate_limited": 429,
+    "server_error": 500,
+    "audit_failed": 500,
+    "delete_failed": 500,
+    "video_unavailable": 503
+  },
+  "functions": {
+    "admin_rate_hit": {
+      "params": ["p_admin", "p_write", "p_max_total", "p_max_write"]
+    },
+    "admin_created_last_hour": { "params": ["p_admin"] },
+    "admin_tester_numbers": { "params": [] },
+    "admin_overview": { "params": [] },
+    "admin_list_users": {
+      "params": ["p_search", "p_filter", "p_limit", "p_offset"]
+    },
+    "admin_user_detail": { "params": ["p_user"] },
+    "admin_credit_adjust": { "params": ["p_user", "p_amount", "p_set"] },
+    "admin_seed_history": { "params": ["p_user", "p_workouts", "p_plans"] }
+  }
+}

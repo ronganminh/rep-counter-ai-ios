@@ -26,7 +26,11 @@ grant usage on schema auth to anon, authenticated, service_role;
 create table if not exists auth.users (
   id uuid primary key default gen_random_uuid(),
   email text,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  last_sign_in_at timestamptz,
+  banned_until timestamptz,
+  raw_app_meta_data jsonb,
+  raw_user_meta_data jsonb
 );
 
 -- Same contract as Supabase: the caller's id from the JWT claims PostgREST

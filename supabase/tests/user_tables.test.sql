@@ -1,11 +1,12 @@
 -- Every table that holds a user's rows (a column referencing auth.users)
 -- has RLS on, is hidden from anon, cascades or nulls on account deletion,
--- and is listed in delete-account's USER_TABLES so the function can delete
+-- and is listed in USER_TABLES (_shared/account_deletion.ts, used by
+-- delete-account and admin-api) so the function can delete
 -- it with the service role (which needs the delete grant).
 \set ON_ERROR_STOP 1
 begin;
 
-\set delete_account `cat "$FUNCTIONS_DIR/delete-account/index.ts"`
+\set delete_account `cat "$FUNCTIONS_DIR/_shared/account_deletion.ts"`
 select set_config('t.index', :'delete_account', false);
 
 do $$

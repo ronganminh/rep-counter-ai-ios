@@ -101,6 +101,13 @@ export interface BetaUploadDeps {
     removeAllForUser(userId: string): Promise<void>;
   };
   now?(): Date;
+  /**
+   * Whether this user may start a new beta session (L-D73: an admin can
+   * turn it off per account; app_metadata.repcoach_beta_upload = false).
+   * Absent = everyone may. Only start is gated: resume, complete, abort and
+   * delete_all keep working so nothing is left half uploaded.
+   */
+  betaAllowed?(userId: string): Promise<boolean>;
   log?(event: string, fields?: Record<string, unknown>): void;
 }
 
@@ -218,6 +225,15 @@ export async function handleBetaUpload(
   if (uploading && !deps.enabled) return failWith("beta_disabled");
   // Staging without the R2 secrets: same error name, 503 (contract).
   if (!deps.r2) return failWith("beta_disabled", 503);
+  if (action === "start" && deps.betaAllowed) {
+    let allowed = false;
+    try {
+      allowed = await deps.betaAllowed(userId);
+    } catch {
+      return failWith("server_error");
+    }
+    if (!allowed) return failWith("beta_disabled");
+  }
 
   const ctx: Ctx = {
     deps,
