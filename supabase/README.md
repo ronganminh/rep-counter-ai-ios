@@ -10,6 +10,7 @@ Staging project: `rvysencgtomkzwgdjaqh` (Tokyo). No production project yet.
 | `functions/_shared/`         | `jwt.ts` (ES256 / RS256), `stores.ts` (Apple / Google APIs), `store_config.ts` (secrets), `r2.ts` (Cloudflare R2, SigV4) + `beta_sessions.ts` (beta keys, delete a user's objects), `assert.ts` + `test_helpers.ts` (tests only).                                                                                                                                                                                                                                                                                                                                                                                          |
 | `functions/delete-account/`  | Account deletion (App Store 5.1.1(v)): verify JWT → revoke Sign in with Apple (if the app sent an authorization code) → delete the user's beta session objects in R2 (only when the R2 secrets are set, i.e. staging) → delete the user's rows → `auth.admin.deleteUser`. `handler.ts` holds the logic, `apple.ts` the Apple revocation, `index.ts` the wiring.                                                                                                                                                                                                                                                            |
 | `functions/beta-upload/`     | Staging only (L-D72): JWT → project ref must be staging and `BETA_UPLOAD_ENABLED=true` → `beta_session_reserve` (3 sessions per user per 24 h, 7 GiB total cap, no per-session limit) → presigned multipart URLs to Cloudflare R2 (`_shared/r2.ts`, SigV4) for `beta/<user>/<session>.mp4`; `resume`, `complete` (size check, sidecar JSON), `abort`, `delete_all`. Contract `contracts/beta_sessions.json`.                                                                                                                                                                                                               |
+| `functions/admin-api/`       | `/admin` web (L-D73): JWT verified by GoTrue → `aal = aal2` (MFA TOTP) → row in `admin_users` → acts with the service role. Overview, user list/detail, credits, ban, password reset, reset tester, delete (same steps as `delete-account`, `_shared/account_deletion.ts`), create accounts (invite or generated password shown once; batch testers). Every write and every view of AI content / a beta video is written to `admin_audit_log` first. Contract `contracts/admin_api.json`.                                                                                                                                  |
 | `migrations/`                | User-owned tables: `user_id … references auth.users on delete cascade`, RLS on, explicit grants (the project does not auto-expose tables). Schema agreed in `docs/implementation/06_SUPABASE_SCHEMA_PROPOSAL.md` (owner decision L-D30).                                                                                                                                                                                                                                                                                                                                                                                   |
 | `contracts/`                 | Request/response shapes of the SQL functions and Edge Functions the app calls. Checked by the SQL tests against the database and by the Flutter tests against the client adapters.                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `tests/`                     | `run.sh` applies every migration to a fresh plain Postgres with `supabase_stub.sql` (roles, `auth.users`, `auth.uid()`) and runs `*.test.sql` (RLS, grants, idempotency, contracts; `user_tables.test.sql` checks that every table holding user rows has RLS, cascades, is in `delete-account`'s `USER_TABLES` and can be deleted by the service role).                                                                                                                                                                                                                                                                    |
@@ -34,6 +35,7 @@ Staging project: `rvysencgtomkzwgdjaqh` (Tokyo). No production project yet.
 | `20261220000200_beta_sessions.sql`           | Beta sessions    | Table `beta_sessions` (metadata of whole-workout videos in R2: key, bytes, part size, status, sidecar; owner reads only, writes by `beta-upload` with the service role, cascade); `beta_session_reserve` (3 per user per 24 h `BS429`, 7 GiB total `BS507`, id taken `BS409`), `beta_sessions_usage`, `purge_beta_sessions()` (rows > 30 days, unfinished uploads > 7 days; pg_cron). Table only, safe everywhere; the R2 side is staging only (L-D72) |
 | `20261220000300_beta_feedback_limit.sql`     | Beta exercises   | `beta_feedback_add`: at most 50 reports per user in 24 h (`54000`), QA P2 on #151                                                                                                                                                                                                                                                                                                                                                                      |
 | `20261220000400_beta_feedback_purge.sql`     | Beta exercises   | `purge_beta_feedback(interval '180 days')` (pg_cron only): "Count wrong?" reports deleted after 180 days                                                                                                                                                                                                                                                                                                                                               |
+| `20261221000100_admin.sql`                   | Admin web        | `admin_users` (service role / SQL only), append-only `admin_audit_log` (no update/delete for any role, trigger), `admin_api_calls` (rate limit); service-role-only `admin_rate_hit`, `admin_created_last_hour`, `admin_tester_numbers`, `admin_overview`, `admin_list_users`, `admin_user_detail`, `admin_credit_adjust`, `admin_seed_history` (L-D73)                                                                                                 |
 
 ## `ai-request`: provider and limits (secrets only)
 
@@ -350,6 +352,63 @@ select cron.schedule('purge-beta-feedback', '53 3 * * *',
   `BETA_UPLOAD_ENABLED` on production: `beta-upload` only accepts the staging
   project ref (`ALLOWED_PROJECT_REFS` in `handler.ts`), and `delete-account`
   skips R2 when its secrets are absent.
+
+**Admin web `/admin` (L-D73).** Staging first. Apply the migration
+(`supabase
+db push`), then deploy the function with JWT verification on (the
+default):
+
+```bash
+supabase secrets set --project-ref rvysencgtomkzwgdjaqh \
+  ADMIN_ORIGIN=https://repcoach-ai.duckdns.org
+supabase functions deploy admin-api --project-ref rvysencgtomkzwgdjaqh
+supabase functions deploy delete-account --project-ref rvysencgtomkzwgdjaqh
+supabase functions deploy beta-upload --project-ref rvysencgtomkzwgdjaqh
+```
+
+(`delete-account` and `beta-upload` changed too: the deletion steps moved to
+`_shared/account_deletion.ts`, and `beta-upload` honours the per-account "beta
+videos off" switch.) The R2 secrets above, when set, also give `admin-api` its
+15-minute video links. Optional: `ADMIN_INVITE_REDIRECT` (default
+`com.ronganminh.repcoach://login-callback`).
+
+In the dashboard:
+
+1. Authentication › Multi-Factor: **TOTP enabled** (on by default on new
+   projects). Without a verified TOTP factor the admin token stays `aal1` and
+   `admin-api` answers `403 mfa_required`.
+2. Authentication › URL Configuration › Redirect URLs: add
+   `https://repcoach-ai.duckdns.org/admin/` (Google / Apple sign-in on /admin).
+3. SQL editor, once per admin (sign in to the app or /admin once first so the
+   user exists). Only SQL can add an admin; `admin-api` cannot:
+
+```sql
+insert into public.admin_users (user_id)
+select id from auth.users where email = '<owner email>';
+-- Remove: delete from public.admin_users where user_id = '<id>';
+```
+
+On the VPS add the page's public settings to the backend `.env` (the project URL
+and its **publishable** key; never the service key, which the backend refuses to
+serve) and deploy the web with `web_apply.sh`:
+
+```
+ADMIN_SUPABASE_URL=https://rvysencgtomkzwgdjaqh.supabase.co
+ADMIN_SUPABASE_PUBLISHABLE_KEY=<publishable key>
+```
+
+First visit: sign in, scan the QR code with an authenticator app, enter the
+code. Each later visit asks for the code again (the page keeps the session in
+this tab only). Read the audit log in the SQL editor:
+
+```sql
+select created_at, admin_id, action, target_user_id, detail
+from public.admin_audit_log order by created_at desc limit 100;
+```
+
+If the browser shows a CORS error on `admin-api` preflight, redeploy it with
+`--no-verify-jwt`: the function verifies the token itself and refuses everything
+without `aal2` + `admin_users`.
 
 **Smoke test on staging, without deleting a real user.** Expect `401`
 (`UNAUTHORIZED_INVALID_JWT_FORMAT` from the gateway, as for `ai-request`):
