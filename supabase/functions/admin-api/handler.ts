@@ -503,7 +503,7 @@ class Ctx {
           // "admin" included: admins are added only with SQL.
           throw new Fail("invalid_type");
         }
-        const mode = body.password_mode ?? "invite";
+        const mode = body.password_mode ?? "generated";
         if (mode !== "invite" && mode !== "generated") {
           throw new Fail("invalid_request");
         }

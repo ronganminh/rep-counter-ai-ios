@@ -153,10 +153,11 @@
           <label class="check"><input name="sample_history" type="checkbox"> Attach sample workout history (like the reviewer accounts)</label>
           <fieldset>
             <legend>Password</legend>
-            <label class="check"><input name="password_mode" type="radio" value="invite" checked>
-              Email an invite (the person sets their own password)</label>
-            <label class="check"><input name="password_mode" type="radio" value="generated">
-              Generate a password and show it once (for addresses that get no mail)</label>
+            <label class="check"><input name="password_mode" type="radio" value="generated" checked>
+              Generate a password and show it once (default)</label>
+            <label class="check"><input name="password_mode" type="radio" value="invite">
+              Email an invite instead</label>
+            <p class="muted">Người nhận mở app và bấm Quên mật khẩu để đặt mật khẩu. / The person opens the app and taps Forgot password to set a password.</p>
           </fieldset>
           <button type="submit">Create account</button>
         </form>

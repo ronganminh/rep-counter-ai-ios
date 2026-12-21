@@ -92,6 +92,24 @@ begin
   assert test.error_of('truncate public.admin_audit_log') = '42501';
 end $$;
 
+-- One-year retention: only purge_admin_audit_log deletes, only old rows.
+insert into public.admin_audit_log (admin_id, action, target_user_id, created_at)
+values (:'adm', 'user.ban', :'u1', now() - interval '366 days');
+do $$
+begin
+  assert public.purge_admin_audit_log() = 1, 'old row not purged';
+  assert (select count(*) from public.admin_audit_log) = 1, 'recent row purged';
+  assert test.error_of('select public.purge_admin_audit_log(interval ''30 days'')') = '22023';
+  -- The bypass does not outlive the purge.
+  assert test.error_of('delete from public.admin_audit_log') = '42501';
+end $$;
+select test.as_service();
+do $$
+begin
+  assert test.error_of('select public.purge_admin_audit_log()') = '42501';
+end $$;
+reset role;
+
 select test.as_service();
 -- Rate limit: 3 per minute of which 1 write.
 do $$

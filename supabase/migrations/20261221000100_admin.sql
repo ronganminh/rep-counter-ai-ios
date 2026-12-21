@@ -52,6 +52,12 @@ grant select, insert on public.admin_audit_log to service_role;
 create or replace function public.admin_audit_log_immutable()
 returns trigger language plpgsql set search_path = '' as $$
 begin
+  -- Only purge_admin_audit_log (one-year retention, L-D73) may delete, and
+  -- only inside its own transaction.
+  if tg_op = 'DELETE'
+     and current_setting('repcoach.admin_audit_purge', true) = 'on' then
+    return null;
+  end if;
   raise exception 'admin_audit_log is append-only' using errcode = '42501';
 end $$;
 
@@ -373,6 +379,26 @@ revoke all on function public.admin_seed_history(uuid, jsonb, jsonb)
   from public, anon, authenticated;
 revoke all on function public.admin_audit_log_immutable()
   from public, anon, authenticated;
+
+-- Retention (PM 2026-12-21): audit rows are kept one year. Run daily by
+-- pg_cron (supabase/README.md); no API role may call it.
+create or replace function public.purge_admin_audit_log(
+  p_older_than interval default interval '365 days')
+returns int language plpgsql security definer set search_path = '' as $$
+declare v_rows int;
+begin
+  if p_older_than < interval '365 days' then
+    raise exception 'admin audit rows are kept at least 365 days'
+      using errcode = '22023';
+  end if;
+  perform set_config('repcoach.admin_audit_purge', 'on', true);
+  delete from public.admin_audit_log where created_at < now() - p_older_than;
+  get diagnostics v_rows = row_count;
+  perform set_config('repcoach.admin_audit_purge', 'off', true);
+  return v_rows;
+end $$;
+revoke execute on function public.purge_admin_audit_log(interval)
+  from public, anon, authenticated, service_role;
 
 grant execute on function public.admin_rate_hit(uuid, boolean, integer, integer)
   to service_role;

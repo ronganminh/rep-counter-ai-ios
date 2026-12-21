@@ -469,7 +469,7 @@ Deno.test("rate limits: requests per minute and accounts per hour → 429", asyn
   assertEquals(auth.created.length + auth.invited.length, 0);
 });
 
-Deno.test("create_user: admin type refused; invite by default, no password", async () => {
+Deno.test("create_user: admin type refused; invite mode returns no password", async () => {
   const { call, auth, db } = setup();
   for (const type of ["admin", "superuser", 3]) {
     assertEquals(
@@ -482,7 +482,11 @@ Deno.test("create_user: admin type refused; invite by default, no password", asy
     (await call({ action: "create_user", email: "not an email" })).status,
     400,
   );
-  const r = await call({ action: "create_user", email: " New@Example.com " });
+  const r = await call({
+    action: "create_user",
+    email: " New@Example.com ",
+    password_mode: "invite",
+  });
   assertEquals(r.status, 200);
   assertEquals(r.body.mode, "invite");
   assertEquals("password" in r.body, false);
@@ -604,4 +608,13 @@ Deno.test("bad requests: unknown action, bad body, bad filter", async () => {
       .status,
     404,
   );
+});
+
+Deno.test("create_user: generated password is the default", async () => {
+  const { call, auth } = setup();
+  const r = await call({ action: "create_user", email: "d@example.com" });
+  assertEquals(r.status, 200);
+  assertEquals(r.body.mode, "generated");
+  assertEquals(typeof r.body.password, "string");
+  assertEquals(auth.invited, []);
 });

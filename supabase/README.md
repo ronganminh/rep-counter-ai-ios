@@ -338,6 +338,11 @@ select cron.schedule('purge-beta-sessions', '47 3 * * *',
 select cron.schedule('purge-beta-feedback', '53 3 * * *',
   $$select public.purge_beta_feedback(interval '180 days')$$);
 -- To stop it: select cron.unschedule('purge-beta-feedback');
+
+-- Admin audit log: rows older than one year (L-D73, PM 2026-12-21).
+select cron.schedule('purge-admin-audit-log', '59 3 * * *',
+  $$select public.purge_admin_audit_log(interval '365 days')$$);
+-- To stop it: select cron.unschedule('purge-admin-audit-log');
 ```
 
 - The objects themselves expire by the bucket lifecycle (30 days). Also keep an
