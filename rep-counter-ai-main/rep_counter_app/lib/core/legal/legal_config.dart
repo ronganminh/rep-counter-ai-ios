@@ -11,7 +11,7 @@ abstract final class LegalConfig {
   static const accountDeletionUrl = AppConfig.accountDeletionUrl;
   static const websiteUrl = AppConfig.websiteUrl;
 
-  static const effectiveDate = '19/12/2026';
-  static const effectiveDateEn = 'December 19, 2026';
+  static const effectiveDate = '20/12/2026';
+  static const effectiveDateEn = 'December 20, 2026';
   static const aiConsentVersion = '2026-10-01-groq';
 }

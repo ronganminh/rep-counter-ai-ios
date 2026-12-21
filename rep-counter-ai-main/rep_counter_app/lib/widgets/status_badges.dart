@@ -56,7 +56,7 @@ class SyncStatusBadge extends StatelessWidget {
 }
 
 /// "On-device" privacy badge (COMPONENT_REGISTRY #23): camera frames are
-/// processed on the phone and never uploaded.
+/// processed on the phone (beta builds send video only when the tester chooses).
 class PrivacyBadge extends StatelessWidget {
   const PrivacyBadge({super.key});
 

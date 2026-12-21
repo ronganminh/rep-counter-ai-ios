@@ -229,3 +229,26 @@ Deno.test("revoke: a rejected code returns false without revoking", async () => 
   assertEquals(ok, false);
   assertEquals(calls, 1);
 });
+
+Deno.test("beta objects (R2) are deleted before the rows", async () => {
+  const { d, calls } = deps({
+    deleteBetaObjects: (id) => {
+      calls.push(`r2:${id}`);
+      return Promise.resolve();
+    },
+  });
+  const res = await handleDeleteAccount(req(), d);
+  assertEquals(res.status, 200);
+  assertEquals(calls, ["getUser", "r2:user-1", "data:user-1", "user:user-1"]);
+});
+
+Deno.test("beta objects failure: 500, no rows or user deleted", async () => {
+  const { d, calls, logs } = deps({
+    deleteBetaObjects: () => Promise.reject(new Error("r2 secret detail")),
+  });
+  const res = await handleDeleteAccount(req(), d);
+  assertEquals(res.status, 500);
+  assertEquals(await res.json(), { error: "delete_failed" });
+  assertEquals(calls, ["getUser"]);
+  if (logs.join("").includes("secret")) throw new Error("leaked detail");
+});

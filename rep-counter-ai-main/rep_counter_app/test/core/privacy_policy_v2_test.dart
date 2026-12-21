@@ -26,6 +26,7 @@ String _privacyText(S s) => [
       s.privNoAdsBody,
       s.privChildrenBody,
       s.privChoicesBody,
+      s.privBetaBody,
       s.privChangesBody,
     ].join('\n');
 
@@ -69,10 +70,10 @@ void main() {
     });
   }
 
-  test('effective date is the daily pick revision (L-D68) in both languages',
+  test('effective date is the testing program revision (PR C) in both languages',
       () {
-    expect(LegalConfig.effectiveDate, '19/12/2026');
-    expect(LegalConfig.effectiveDateEn, 'December 19, 2026');
+    expect(LegalConfig.effectiveDate, '20/12/2026');
+    expect(LegalConfig.effectiveDateEn, 'December 20, 2026');
   });
 
   test('web privacy policy matches the app (v2, bilingual)', () {
@@ -194,6 +195,90 @@ void main() {
       'Mỗi câu trả lời bị xoá sau 7 ngày, và tất cả bị xoá khi bạn xoá tài khoản.',
       'câu trả lời gợi ý hằng ngày, XP',
       'hiện tại: v3',
+    ]) {
+      expect(html, contains(f), reason: 'missing "$f"');
+    }
+  });
+
+  // PR C (L-D72): the testing program section (beta videos, "Count wrong?"
+  // reports), TestFlight / Google Play internal testing builds only.
+  for (final (name, s, title, facts) in [
+    ('en', S.en, 'Testing program (TestFlight / Google Play internal testing)', [
+      'The versions on the App Store and Google Play do not have this feature',
+      'separate consent',
+      'tap send',
+      'whole workout without sound',
+      'face, body and room background',
+      'the count you entered (per set where available)',
+      'camera angle',
+      'device model, OS version, app version and frame-rate measurements',
+      'account ID',
+      '"Count wrong?" reports',
+      'only to improve rep counting',
+      'not used to train third-party models',
+      'not sold or shared',
+      'Cloudflare R2 (a processor acting on our behalf)',
+      'private bucket',
+      'RepCoach development team',
+      'Supabase',
+      'deleted automatically after 30 days',
+      'Settings › Beta videos',
+      'deleted when you delete your account',
+      'deleted automatically after 180 days',
+      'does not affect your training',
+    ]),
+    ('vi', S.vi, 'Chương trình thử nghiệm (TestFlight / Google Play Internal testing)', [
+      'Bản trên App Store và Google Play không có tính năng này',
+      'đồng ý riêng',
+      'bấm gửi',
+      'video nguyên buổi tập, không có tiếng',
+      'khuôn mặt, cơ thể và nền căn phòng',
+      'số bạn nhập (theo từng set nếu có)',
+      'góc đặt máy',
+      'đời máy, phiên bản hệ điều hành, phiên bản app và số đo tốc độ khung hình',
+      'ID tài khoản',
+      'Báo cáo "Đếm sai?"',
+      'chỉ dùng để cải thiện việc đếm rep',
+      'không dùng để huấn luyện mô hình của bên thứ ba',
+      'không bán và không chia sẻ',
+      'Cloudflare R2 (bên xử lý dữ liệu thay mặt chúng tôi)',
+      'bucket riêng tư',
+      'đội phát triển RepCoach',
+      'Supabase',
+      'tự động bị xoá sau 30 ngày',
+      'Cài đặt › Video beta',
+      'bị xoá khi bạn xoá tài khoản',
+      'tự động bị xoá sau 180 ngày',
+      'không ảnh hưởng tới việc tập',
+    ]),
+  ]) {
+    test('testing program in the in-app policy ($name)', () {
+      expect(s.privBetaTitle, title);
+      for (final f in facts) {
+        expect(s.privBetaBody, contains(f), reason: 'missing "$f"');
+      }
+      expect(s.privCameraBody,
+          contains(name == 'en' ? 'opt-in beta videos' : 'video beta tự nguyện'));
+      expect(s.privSecurityBody, contains('Cloudflare R2'));
+      for (final body in [s.privRetentionBody, s.privDeletionBody]) {
+        expect(body.toLowerCase(),
+            contains(name == 'en' ? 'beta videos' : 'video beta'));
+      }
+      expect(s.privChoicesBody,
+          contains(name == 'en' ? 'Settings › Beta videos' : 'Cài đặt › Video beta'));
+    });
+  }
+
+  test('web policy section 20 is the testing program (EN/VI)', () {
+    final html = File('$_web/privacy-policy.html').readAsStringSync();
+    for (final f in [
+      '20. Testing program (TestFlight / Google Play internal testing)',
+      '20. Chương trình thử nghiệm (TestFlight / Google Play Internal testing)',
+      '21. Changes and contact',
+      '21. Thay đổi và liên hệ',
+      'Cloudflare R2',
+      'deleted automatically after 30 days',
+      'tự động bị xoá sau 30 ngày',
     ]) {
       expect(html, contains(f), reason: 'missing "$f"');
     }

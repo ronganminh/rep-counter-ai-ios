@@ -74,7 +74,7 @@
     <h1>Privacy Policy</h1>
     <p class="muted">This page explains what stays on your device, what an optional account syncs, what is sent when you use AI feedback or AI Coach, which service providers process it, and how to delete it.</p>
     <div class="meta">
-      <div><b>Effective date</b>December 19, 2026</div>
+      <div><b>Effective date</b>December 20, 2026</div>
       <div><b>AI consent version</b>2026-10-01-groq</div>
       <div><b>Developer</b>RỒNG ẨN MÌNH</div>
       <div><b>Contact</b><a href="mailto:ronganminh221@gmail.com">ronganminh221@gmail.com</a></div>
@@ -89,7 +89,7 @@
     <p>This policy describes the RepCoach AI mobile app (iOS and Android), its optional account and cloud services run on Supabase, the AI Coach service (<code>ai-request</code>), and the RepCoach AI workout-feedback server. You can use the rep counter, plans, history and reminders as a guest without an account. An account is optional: it backs up your workouts and enables friends, the leaderboard and AI Coach.</p>
 
     <h3>2. Camera, video, audio and pose processing</h3>
-    <p>RepCoach AI uses the camera to detect body pose and count repetitions. Live camera frames and pose landmarks used for counting are processed on your device. Camera images, workout video, and raw pose-landmark coordinates are not sent to any RepCoach server, are not synced to your account, and are not sent for AI feedback or AI Coach.</p>
+    <p>RepCoach AI uses the camera to detect body pose and count repetitions. Live camera frames and pose landmarks used for counting are processed on your device. Camera images, workout video, and raw pose-landmark coordinates are not sent to any RepCoach server, are not synced to your account, and are not sent for AI feedback or AI Coach. The only exception is the opt-in beta video program in beta builds distributed through TestFlight or Google Play internal testing (section 20); the App Store and Google Play versions have no such feature.</p>
     <p>The app may use on-device/system speech and local sound effects for rep counts, cues and set sounds. The app does not record the microphone.</p>
 
     <h3>3. Information stored on your device</h3>
@@ -146,6 +146,7 @@
     <ul>
       <li><strong>Supabase</strong> (Supabase, Inc.): account authentication, the cloud database, and the <code>ai-request</code> and <code>delete-account</code> Edge Functions. The project is hosted in the Asia-Pacific (Tokyo) region. Database row-level security lets each signed-in person read only their own rows; friends see only what section 6 describes.</li>
       <li><strong>GroqCloud</strong> (Groq, Inc.): AI inference for workout feedback and AI Coach (section 11).</li>
+      <li><strong>Cloudflare R2</strong> (Cloudflare, Inc.): private storage for beta videos, in beta builds only and only for testers who opt in (section 20).</li>
       <li><strong>Apple</strong> and <strong>Google</strong>: only when you choose Sign in with Apple or Google Sign-In; they handle that sign-in under their own privacy policies.</li>
       <li>The server host that runs the RepCoach AI feedback server and these web pages.</li>
     </ul>
@@ -177,12 +178,13 @@
       <li><strong>Reports:</strong> kept after account deletion with the user IDs removed.</li>
       <li><strong>AI Coach conversations:</strong> not stored on the server; GroqCloud's retention is in section 11.</li>
       <li><strong>Daily pick answers:</strong> the server stores one daily pick answer per person per day (exercise, numbers, one sentence why and a random request ID). Each answer is deleted after 7 days, and all of them are deleted when you delete your account.</li>
+      <li><strong>Beta videos (beta builds only):</strong> each video and its record are deleted automatically 30 days after upload, earlier if you delete them in Settings › Beta videos, and when you delete your account. <strong>"Count wrong?" reports</strong> are deleted automatically 180 days after they are sent, or earlier when you delete your account (section 20).</li>
       <li><strong>Server logs:</strong> RepCoach Nginx access/error logs rotate daily, keeping the current log plus 14 rotated files; older rotations are removed by log rotation. The feedback server writes metadata-only operational events to the host system journal, whose retention is set by server administration. Supabase keeps its own platform logs for a limited period under its terms.</li>
       <li><strong>Already-sent AI requests:</strong> turning off AI or deleting local workout history cannot recall data already transmitted to the server/provider.</li>
     </ul>
 
     <h3>16. Deleting your account and data</h3>
-    <p><strong>In the app:</strong> open <strong>Profile › Delete account</strong>, type the confirmation word and confirm. This revokes your Sign in with Apple token when you used Apple, deletes your profile, synced workouts, plans, AI credit ledger, daily pick answers, XP, level progress, achievements, entitlements, push tokens, inbox, friendships, blocks and invites, and then deletes the account itself. Reports you sent or received are kept with your user ID removed.</p>
+    <p><strong>In the app:</strong> open <strong>Profile › Delete account</strong>, type the confirmation word and confirm. This revokes your Sign in with Apple token when you used Apple, deletes your profile, synced workouts, plans, AI credit ledger, daily pick answers, XP, level progress, achievements, entitlements, push tokens, inbox, friendships, blocks and invites, beta videos (the stored files and their records) and "Count wrong?" reports, and then deletes the account itself. Reports you sent or received are kept with your user ID removed.</p>
     <p><strong>On the web:</strong> follow <a href="/delete-account.html">repcoach-ai.duckdns.org/delete-account.html</a> to request deletion by email without the app.</p>
     <p>Workouts stored on your phone are separate: delete them in <strong>Settings › Delete workout history</strong> or uninstall the app. You can also delete local history without an account.</p>
 
@@ -193,9 +195,24 @@
     <p>All data that leaves the device is sent over HTTPS. Provider credentials remain on servers rather than in the mobile app. The database uses row-level security; account deletion and AI Coach run in server functions that check your sign-in. The feedback server limits request size, validates allowed fields, uses bounded timeouts and applies rate limiting. No security method can guarantee absolute protection, so RepCoach AI minimizes what leaves the device.</p>
 
     <h3>19. Your choices</h3>
-    <p>You can train as a guest, keep AI off, turn the AI Coach daily pick off, revoke camera permission in your device settings, turn reminders off, export or delete your workout history, change your display name, block people, sign out, and delete your account at any time. To ask about your data, contact us at the address below.</p>
+    <p>You can train as a guest, keep AI off, turn the AI Coach daily pick off, in beta builds switch beta videos off and delete the ones you sent (Settings › Beta videos), revoke camera permission in your device settings, turn reminders off, export or delete your workout history, change your display name, block people, sign out, and delete your account at any time. To ask about your data, contact us at the address below.</p>
 
-    <h3>20. Changes and contact</h3>
+    <h3 id="en-testing-program">20. Testing program (TestFlight / Google Play internal testing)</h3>
+    <p>This section applies only to beta builds of RepCoach AI distributed through Apple TestFlight or Google Play internal testing. <strong>The versions on the App Store and Google Play do not have this feature</strong>: they never record or upload workout video.</p>
+    <p><strong>Beta videos are opt-in.</strong> Nothing is recorded for this program unless you give separate consent in the app, and nothing is sent unless you also tap send for a given workout. For a workout you send, the app uploads:</p>
+    <ul>
+      <li>the video of the whole workout, without sound. It may show your face, your body and the room behind you;</li>
+      <li>the rep count the app counted and the count you entered (per set where available), and the camera angle if you chose one;</li>
+      <li>device model, operating-system version, app version and frame-rate measurements;</li>
+      <li>your account ID, which links the video to your account.</li>
+    </ul>
+    <p><strong>"Count wrong?" reports</strong> (also beta builds only): when you tap "Count wrong?" on a result screen, the app sends the exercise, the app's count, your count, the camera angle if you chose one, the app version and the platform, linked to your account ID. They contain no video, image or pose data.</p>
+    <p><strong>Purpose.</strong> This data is used only to improve rep counting. It is not used to train third-party models, and it is not sold or shared with third parties.</p>
+    <p><strong>Storage and access.</strong> Videos are stored in Cloudflare R2 (Cloudflare, Inc.), a processor acting on our behalf, in a private bucket that only the RepCoach development team can access. The records of each upload (counts, device, status) and the "Count wrong?" reports are kept in our Supabase database, where row-level security lets you read only your own.</p>
+    <p><strong>Retention and deletion.</strong> Videos and their records are deleted automatically after 30 days. You can delete them at any time in the app (<strong>Settings › Beta videos</strong>), and they are deleted when you delete your account. "Count wrong?" reports are deleted automatically after 180 days, and when you delete your account.</p>
+    <p><strong>Withdrawing consent.</strong> Switch beta videos off in <strong>Settings › Beta videos</strong> at any time; the app then stops recording for the program. Withdrawing does not affect your training or any other feature.</p>
+
+    <h3>21. Changes and contact</h3>
     <p>We may update this policy when the app, backend, provider or data flow changes. The effective date and AI consent version above identify this revision. For privacy questions or deletion requests, contact <strong>RỒNG ẨN MÌNH</strong> at <a href="mailto:ronganminh221@gmail.com">ronganminh221@gmail.com</a>.</p>
   </section>
 
@@ -206,7 +223,7 @@
     <p>Chính sách này mô tả ứng dụng RepCoach AI (iOS và Android), tài khoản và dịch vụ đám mây tùy chọn chạy trên Supabase, dịch vụ AI Coach (<code>ai-request</code>) và máy chủ nhận xét buổi tập RepCoach AI. Bạn có thể dùng bộ đếm rep, kế hoạch, lịch sử và nhắc lịch như khách, không cần tài khoản. Tài khoản là tùy chọn: nó sao lưu buổi tập và mở tính năng bạn bè, bảng xếp hạng và AI Coach.</p>
 
     <h3>2. Camera, video, âm thanh và xử lý tư thế</h3>
-    <p>RepCoach AI dùng camera để nhận diện tư thế và đếm rep. Khung hình camera trực tiếp và landmark tư thế dùng cho việc đếm được xử lý trên thiết bị. Ảnh camera, video buổi tập và tọa độ landmark thô không được gửi tới máy chủ nào của RepCoach, không được đồng bộ vào tài khoản và không được gửi cho nhận xét AI hay AI Coach.</p>
+    <p>RepCoach AI dùng camera để nhận diện tư thế và đếm rep. Khung hình camera trực tiếp và landmark tư thế dùng cho việc đếm được xử lý trên thiết bị. Ảnh camera, video buổi tập và tọa độ landmark thô không được gửi tới máy chủ nào của RepCoach, không được đồng bộ vào tài khoản và không được gửi cho nhận xét AI hay AI Coach. Ngoại lệ duy nhất là chương trình video beta tự nguyện trong bản beta phát hành qua TestFlight hoặc Google Play Internal testing (mục 20); bản trên App Store và Google Play không có tính năng này.</p>
     <p>Ứng dụng có thể dùng giọng đọc hệ thống/trên thiết bị và âm thanh cục bộ để đọc rep, nhắc tư thế và báo set. Ứng dụng không ghi âm micro.</p>
 
     <h3>3. Dữ liệu lưu trên thiết bị</h3>
@@ -263,6 +280,7 @@
     <ul>
       <li><strong>Supabase</strong> (Supabase, Inc.): xác thực tài khoản, cơ sở dữ liệu đám mây và các Edge Function <code>ai-request</code>, <code>delete-account</code>. Dự án đặt ở vùng Asia-Pacific (Tokyo). Row-level security của cơ sở dữ liệu cho mỗi người đã đăng nhập chỉ đọc được dữ liệu của mình; bạn bè chỉ thấy những gì mục 6 nêu.</li>
       <li><strong>GroqCloud</strong> (Groq, Inc.): AI inference cho nhận xét buổi tập và AI Coach (mục 11).</li>
+      <li><strong>Cloudflare R2</strong> (Cloudflare, Inc.): lưu trữ riêng tư cho video beta, chỉ trong bản beta và chỉ với tester đã đồng ý (mục 20).</li>
       <li><strong>Apple</strong> và <strong>Google</strong>: chỉ khi bạn chọn Đăng nhập bằng Apple hoặc Google; họ xử lý việc đăng nhập theo chính sách riêng.</li>
       <li>Máy chủ chạy máy chủ nhận xét RepCoach AI và các trang web này.</li>
     </ul>
@@ -294,12 +312,13 @@
       <li><strong>Báo cáo:</strong> được giữ sau khi xóa tài khoản nhưng bỏ ID người dùng.</li>
       <li><strong>Hội thoại AI Coach:</strong> không lưu trên máy chủ; thời gian lưu của GroqCloud nêu ở mục 11.</li>
       <li><strong>Câu trả lời gợi ý hằng ngày:</strong> máy chủ lưu mỗi người một câu trả lời gợi ý hằng ngày cho mỗi ngày (bài tập, các con số, một câu giải thích và một request ID ngẫu nhiên). Mỗi câu trả lời bị xoá sau 7 ngày, và tất cả bị xoá khi bạn xoá tài khoản.</li>
+      <li><strong>Video beta (chỉ bản beta):</strong> mỗi video và bản ghi của nó tự động bị xoá 30 ngày sau khi tải lên, sớm hơn nếu bạn xoá trong Cài đặt › Video beta, và khi bạn xoá tài khoản. <strong>Báo cáo "Đếm sai?"</strong> tự động bị xoá 180 ngày sau khi gửi, hoặc sớm hơn khi bạn xoá tài khoản (mục 20).</li>
       <li><strong>Log máy chủ:</strong> access/error log Nginx của RepCoach xoay vòng mỗi ngày, giữ log hiện tại cộng 14 file đã xoay vòng; bản cũ hơn bị xóa theo cấu hình logrotate. Máy chủ nhận xét ghi sự kiện vận hành chỉ-metadata vào system journal của máy chủ, thời gian giữ do quản trị máy chủ đặt. Supabase giữ log nền tảng của họ trong thời gian giới hạn theo điều khoản của họ.</li>
       <li><strong>Yêu cầu AI đã gửi:</strong> tắt AI hoặc xóa lịch sử cục bộ không thể thu hồi dữ liệu đã truyền tới máy chủ/provider.</li>
     </ul>
 
     <h3>16. Xóa tài khoản và dữ liệu</h3>
-    <p><strong>Trong app:</strong> mở <strong>Hồ sơ › Xóa tài khoản</strong>, gõ từ xác nhận và xác nhận. Việc này thu hồi token Đăng nhập bằng Apple nếu bạn dùng Apple, xóa hồ sơ, buổi tập đã đồng bộ, kế hoạch, sổ tín dụng AI, câu trả lời gợi ý hằng ngày, XP, tiến độ cấp, thành tích, quyền lợi gói, push token, hộp thư, bạn bè, danh sách chặn và lời mời, rồi xóa chính tài khoản. Báo cáo bạn gửi hoặc bị gửi được giữ lại nhưng bỏ ID người dùng.</p>
+    <p><strong>Trong app:</strong> mở <strong>Hồ sơ › Xóa tài khoản</strong>, gõ từ xác nhận và xác nhận. Việc này thu hồi token Đăng nhập bằng Apple nếu bạn dùng Apple, xóa hồ sơ, buổi tập đã đồng bộ, kế hoạch, sổ tín dụng AI, câu trả lời gợi ý hằng ngày, XP, tiến độ cấp, thành tích, quyền lợi gói, push token, hộp thư, bạn bè, danh sách chặn, lời mời, video beta (file đã lưu và bản ghi) và báo cáo "Đếm sai?", rồi xóa chính tài khoản. Báo cáo bạn gửi hoặc bị gửi được giữ lại nhưng bỏ ID người dùng.</p>
     <p><strong>Trên web:</strong> vào <a href="/delete-account.html">repcoach-ai.duckdns.org/delete-account.html</a> để yêu cầu xóa qua email mà không cần app.</p>
     <p>Buổi tập lưu trên điện thoại là riêng: xóa trong <strong>Cài đặt › Xóa lịch sử tập</strong> hoặc gỡ app. Bạn cũng có thể xóa lịch sử cục bộ khi không có tài khoản.</p>
 
@@ -310,9 +329,24 @@
     <p>Mọi dữ liệu rời thiết bị đi qua HTTPS. Credential của các provider nằm trên máy chủ thay vì nhúng trong app. Cơ sở dữ liệu dùng row-level security; xóa tài khoản và AI Coach chạy trong function phía máy chủ có kiểm tra đăng nhập. Máy chủ nhận xét giới hạn kích thước request, xác thực field được phép, dùng timeout hữu hạn và áp dụng rate limit. Không có biện pháp bảo mật nào đảm bảo tuyệt đối, vì vậy RepCoach AI giảm dữ liệu rời thiết bị xuống mức cần thiết.</p>
 
     <h3>19. Lựa chọn của bạn</h3>
-    <p>Bạn có thể tập như khách, tắt AI, tắt gợi ý hằng ngày của AI Coach, thu hồi quyền camera trong cài đặt thiết bị, tắt nhắc lịch, xuất hoặc xóa lịch sử tập, đổi tên hiển thị, chặn người khác, đăng xuất và xóa tài khoản bất cứ lúc nào. Muốn hỏi về dữ liệu của bạn, hãy liên hệ địa chỉ dưới đây.</p>
+    <p>Bạn có thể tập như khách, tắt AI, tắt gợi ý hằng ngày của AI Coach, trong bản beta tắt video beta và xoá các video đã gửi (Cài đặt › Video beta), thu hồi quyền camera trong cài đặt thiết bị, tắt nhắc lịch, xuất hoặc xóa lịch sử tập, đổi tên hiển thị, chặn người khác, đăng xuất và xóa tài khoản bất cứ lúc nào. Muốn hỏi về dữ liệu của bạn, hãy liên hệ địa chỉ dưới đây.</p>
 
-    <h3>20. Thay đổi và liên hệ</h3>
+    <h3 id="vi-testing-program">20. Chương trình thử nghiệm (TestFlight / Google Play Internal testing)</h3>
+    <p>Mục này chỉ áp dụng cho bản beta của RepCoach AI phát hành qua Apple TestFlight hoặc Google Play Internal testing. <strong>Bản trên App Store và Google Play không có tính năng này</strong>: chúng không bao giờ quay hay tải lên video buổi tập.</p>
+    <p><strong>Video beta là tự nguyện.</strong> App không quay gì cho chương trình này nếu bạn chưa đồng ý riêng trong app, và không gửi gì nếu bạn chưa bấm gửi cho từng buổi tập. Với buổi tập bạn gửi, app tải lên:</p>
+    <ul>
+      <li>video nguyên buổi tập, không có tiếng. Video có thể có khuôn mặt, cơ thể bạn và nền căn phòng phía sau;</li>
+      <li>số rep app đếm và số bạn nhập (theo từng set nếu có), và góc đặt máy nếu bạn chọn;</li>
+      <li>đời máy, phiên bản hệ điều hành, phiên bản app và số đo tốc độ khung hình (fps);</li>
+      <li>ID tài khoản của bạn, để gắn video với tài khoản.</li>
+    </ul>
+    <p><strong>Báo cáo "Đếm sai?"</strong> (cũng chỉ có trong bản beta): khi bạn bấm "Đếm sai?" ở màn kết quả, app gửi bài tập, số app đếm, số bạn đếm, góc đặt máy nếu bạn chọn, phiên bản app và nền tảng, gắn với ID tài khoản. Báo cáo không chứa video, ảnh hay dữ liệu tư thế.</p>
+    <p><strong>Mục đích.</strong> Dữ liệu này chỉ dùng để cải thiện việc đếm rep. Không dùng để huấn luyện mô hình của bên thứ ba, không bán và không chia sẻ cho bên thứ ba.</p>
+    <p><strong>Lưu trữ và quyền truy cập.</strong> Video được lưu trên Cloudflare R2 (Cloudflare, Inc.), bên xử lý dữ liệu thay mặt chúng tôi, trong một bucket riêng tư chỉ đội phát triển RepCoach truy cập được. Bản ghi của mỗi lần tải lên (số đếm, thiết bị, trạng thái) và báo cáo "Đếm sai?" nằm trong cơ sở dữ liệu Supabase của chúng tôi, nơi row-level security chỉ cho bạn đọc dữ liệu của mình.</p>
+    <p><strong>Thời gian lưu và xoá.</strong> Video và bản ghi của chúng tự động bị xoá sau 30 ngày. Bạn có thể xoá bất cứ lúc nào trong app (<strong>Cài đặt › Video beta</strong>), và chúng bị xoá khi bạn xoá tài khoản. Báo cáo "Đếm sai?" tự động bị xoá sau 180 ngày, và bị xoá khi bạn xoá tài khoản.</p>
+    <p><strong>Rút lại đồng ý.</strong> Tắt video beta trong <strong>Cài đặt › Video beta</strong> bất cứ lúc nào; app sẽ ngừng quay cho chương trình. Việc rút lại không ảnh hưởng tới việc tập hay bất kỳ tính năng nào khác.</p>
+
+    <h3>21. Thay đổi và liên hệ</h3>
     <p>Chúng tôi có thể cập nhật chính sách khi ứng dụng, backend, provider hoặc luồng dữ liệu thay đổi. Ngày hiệu lực và phiên bản đồng ý AI ở đầu trang xác định bản sửa đổi này. Nếu có câu hỏi về quyền riêng tư hoặc yêu cầu xóa, liên hệ <strong>RỒNG ẨN MÌNH</strong> qua <a href="mailto:ronganminh221@gmail.com">ronganminh221@gmail.com</a>.</p>
   </section>
 </main>

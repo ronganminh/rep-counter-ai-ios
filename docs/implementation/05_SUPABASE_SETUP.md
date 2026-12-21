@@ -212,7 +212,7 @@ tool/build_ios.sh --ipa --release --build-number=<N> \
 1. Upload with **Transporter** (or Xcode › Organizer › Distribute App › App Store Connect › Upload).
 2. App Store Connect › TestFlight: wait for processing; answer the export-compliance question (the app uses only the standard encryption of HTTPS).
 3. Add the build to an **Internal Testing** group only (App Store Connect users, no Beta App Review). Do not add it to an external group.
-4. Write "STAGING" and the build number in the "What to Test" field.
+4. Write "STAGING" and the build number in the "What to Test" field; from build 22 paste the text in `docs/qa/TESTFLIGHT_WHAT_TO_TEST.md` (beta exercises and beta clips).
 
 **Android → Play internal testing**
 

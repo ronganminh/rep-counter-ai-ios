@@ -168,8 +168,8 @@ class ResultFeedbackCard extends StatelessWidget {
           Expanded(
               child: Text(
                   context.tr(
-                      'Chỉ gửi số liệu tổng hợp khi bạn yêu cầu hoặc đã bật AI tự động. Video không rời máy.',
-                      'Only aggregate statistics are sent when you request AI or enable automatic feedback. Video stays on your device.'),
+                      'Chỉ gửi số liệu tổng hợp khi bạn yêu cầu hoặc đã bật AI tự động. AI không bao giờ nhận video.',
+                      'Only aggregate statistics are sent when you request AI or enable automatic feedback. AI never receives video.'),
                   style: const TextStyle(
                       fontSize: 12, color: AppColors.text2, height: 1.4))),
         ]),
@@ -204,14 +204,15 @@ class _Skeleton extends StatelessWidget {
   const _Skeleton();
   @override
   Widget build(BuildContext context) {
-    Widget bar(double widthFactor, {double height = 12}) => FractionallySizedBox(
-        alignment: Alignment.centerLeft,
-        widthFactor: widthFactor,
-        child: Container(
-            height: height,
-            decoration: BoxDecoration(
-                color: AppColors.surface3,
-                borderRadius: BorderRadius.circular(999))));
+    Widget bar(double widthFactor, {double height = 12}) =>
+        FractionallySizedBox(
+            alignment: Alignment.centerLeft,
+            widthFactor: widthFactor,
+            child: Container(
+                height: height,
+                decoration: BoxDecoration(
+                    color: AppColors.surface3,
+                    borderRadius: BorderRadius.circular(999))));
     return ExcludeSemantics(
         key: const Key('ai-skeleton'),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

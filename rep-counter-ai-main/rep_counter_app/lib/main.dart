@@ -15,6 +15,7 @@ import 'app/route_observer.dart';
 import 'features/auth/application/auth_controller.dart';
 import 'features/auth/application/auth_scope.dart';
 import 'features/auth/data/auth_bootstrap.dart';
+import 'features/beta/beta_upload.dart';
 import 'features/auth/presentation/password_reset_pages.dart';
 import 'features/credits/credits_controller.dart';
 import 'features/credits/reminder_ai.dart';
@@ -98,6 +99,9 @@ class _RepCounterAppState extends State<RepCounterApp> {
     final sync = createSyncController(auth)?..start();
     final credits = createCreditsController(auth);
     installReminderAiWriter(credits);
+    // Beta builds only (null elsewhere): picks up background uploads that
+    // finished while the app was away and re-sends parts after a force-quit.
+    if (_ciVideoAsset.isEmpty) BetaUploader.instance?.kick();
     final xp = createXpController(auth, sync: sync);
     final social = createSocialApi();
     final inbox = createInboxController(auth);

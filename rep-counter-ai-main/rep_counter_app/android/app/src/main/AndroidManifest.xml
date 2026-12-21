@@ -7,6 +7,13 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- Beta video upload (L-D72) runs as plain WorkManager jobs. WorkManager
+         and background_downloader also declare a foreground service; no build
+         uses one, so remove it: no FOREGROUND_SERVICE* in the store AAB and no
+         Play foreground-service declaration. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"
+        tools:node="remove" />
+
     <!-- Plugin camera tự khai RECORD_AUDIO dù app đặt enableAudio: false.
          Gỡ đi: app không bao giờ ghi âm, và xin quyền micro mà không dùng vừa
          mâu thuẫn với Chính sách quyền riêng tư vừa là rủi ro khi Google Play
@@ -25,6 +32,13 @@
         android:label="RepCoach AI"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <!-- See FOREGROUND_SERVICE above (L-D72). -->
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            tools:node="remove" />
+        <service
+            android:name="com.bbflight.background_downloader.UIDTJobService"
+            tools:node="remove" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

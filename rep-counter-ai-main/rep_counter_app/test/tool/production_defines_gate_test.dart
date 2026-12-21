@@ -110,6 +110,9 @@ void main() {
       // L-D70: beta exercises are TestFlight / staging only.
       await expectFail({..._valid(), 'ENABLE_BETA_EXERCISES': 'true'},
           'ENABLE_BETA_EXERCISES=true');
+      // L-D72: clip upload never ships.
+      await expectFail({..._valid(), 'ENABLE_BETA_CLIP_UPLOAD': 'true'},
+          'ENABLE_BETA_CLIP_UPLOAD=true');
     }, skip: !hasPython);
 
     test('a diagnostic SHOW_* row on fails', () async {

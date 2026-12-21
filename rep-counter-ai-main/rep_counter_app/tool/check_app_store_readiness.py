@@ -10,6 +10,12 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+
+CAMERA_USAGE = {
+    "en": "RepCoach counts your reps on your phone. Video only leaves your phone if you choose to send it.",
+    "vi": "RepCoach đếm rep ngay trên điện thoại. Video chỉ rời máy khi bạn tự chọn gửi.",
+}
+
 def read(path):
     return (ROOT / path).read_text(encoding="utf-8-sig")
 
@@ -151,6 +157,8 @@ PRODUCTION_FLAGS = {
     "ENABLE_CURL_CAMERA": False,
     # L-D70: squat, crunch and jumping jack are TestFlight / staging beta only.
     "ENABLE_BETA_EXERCISES": False,
+    # L-D72: clip upload is TestFlight / staging only; no store privacy change.
+    "ENABLE_BETA_CLIP_UPLOAD": False,
     "APPLE_SIGN_IN_ENABLED": True,
 }
 STAGING_SUPABASE_REF = "rvysencgtomkzwgdjaqh"
@@ -316,6 +324,11 @@ def main(argv=()):
         localized = read(f"ios/Runner/{lang}.lproj/InfoPlist.strings")
         ensure("NSCameraUsageDescription" in localized and "NSPhotoLibraryAddUsageDescription" in localized,
                f"Missing native {lang} permission prompts")
+        # L-D72: one neutral camera sentence for production and beta builds.
+        ensure(f'NSCameraUsageDescription = "{CAMERA_USAGE[lang]}";' in localized,
+               f"{lang} camera prompt must be the approved neutral sentence")
+    ensure(info.get("NSCameraUsageDescription") == CAMERA_USAGE["en"],
+           "Info.plist camera prompt must be the approved neutral sentence")
     project = read("ios/Runner.xcodeproj/project.pbxproj")
     ensure(project.count("TARGETED_DEVICE_FAMILY = 1;") == 3, "Release should target iPhone only")
     ensure("PrivacyInfo.xcprivacy in Resources" in project and "InfoPlist.strings in Resources" in project,

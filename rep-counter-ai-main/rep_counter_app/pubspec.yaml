@@ -41,6 +41,11 @@ dependencies:
   app_links: ^7.2.2
   # X-2: keeps the screen on while the guided timer counts.
   wakelock_plus: ^1.8.0
+  connectivity_plus: 7.0.0
+  battery_plus: ^7.1.2
+  background_downloader: 9.7.1
+  disk_space_plus: ^0.2.8
+  path_provider: ^2.1.7
 
 dev_dependencies:
   flutter_test:

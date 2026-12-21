@@ -1016,7 +1016,7 @@
   "@cameraPermissionTitle": {
     "description": "Existing shipping string S.cameraPermissionTitle [source: repo lib/core/i18n/app_strings.dart; status: existing]"
   },
-  "cameraPermissionBody": "The camera is only used to count reps on your device. Nothing is recorded and nothing leaves the phone.",
+  "cameraPermissionBody": "RepCoach counts your reps on your phone. Video only leaves your phone if you choose to send it.",
   "@cameraPermissionBody": {
     "description": "Existing shipping string S.cameraPermissionBody [source: repo lib/core/i18n/app_strings.dart; status: existing]"
   },
@@ -1156,11 +1156,11 @@
   "@onbCameraBody": {
     "description": "Existing shipping string S.onbCameraBody [source: repo lib/core/i18n/app_strings.dart; status: existing]"
   },
-  "onbPrivacyTitle": "Your footage stays on the phone",
+  "onbPrivacyTitle": "Counted on your phone",
   "@onbPrivacyTitle": {
     "description": "Existing shipping string S.onbPrivacyTitle [source: repo lib/core/i18n/app_strings.dart; status: existing]"
   },
-  "onbPrivacyBody": "Camera frames and test videos are never uploaded. Only aggregate statistics are sent when you ask for AI feedback or consent to automatic feedback.",
+  "onbPrivacyBody": "RepCoach counts your reps on your phone. Video only leaves your phone if you choose to send it. Only aggregate statistics are sent when you ask for AI feedback or consent to automatic feedback.",
   "@onbPrivacyBody": {
     "description": "Existing shipping string S.onbPrivacyBody [source: repo lib/core/i18n/app_strings.dart; status: existing]"
   },
@@ -1216,7 +1216,7 @@
   "@cameraGrantedRetry": {
     "description": "Existing shipping string S.cameraGrantedRetry [source: repo lib/core/i18n/app_strings.dart; status: existing]"
   },
-  "cameraOnDeviceNote": "Frames are processed directly on your device and are never uploaded to a server.",
+  "cameraOnDeviceNote": "RepCoach counts your reps on your phone. Video only leaves your phone if you choose to send it.",
   "@cameraOnDeviceNote": {
     "description": "Existing shipping string S.cameraOnDeviceNote [source: repo lib/core/i18n/app_strings.dart; status: existing]"
   },
@@ -2049,7 +2049,7 @@
   "@legacySettingsPageProcessedDevice": {
     "description": "Existing inline context.tr in features/legal/settings_page.dart [source: repo inline tr; status: existing]"
   },
-  "legacySettingsPageCameraImagesStayPhone": "Camera images stay on your phone. Only aggregate statistics are sent when you request AI or enable automatic feedback.",
+  "legacySettingsPageCameraImagesStayPhone": "RepCoach counts your reps on your phone. Video only leaves your phone if you choose to send it.",
   "@legacySettingsPageCameraImagesStayPhone": {
     "description": "Existing inline context.tr in features/legal/settings_page.dart [source: repo inline tr; status: existing]"
   },
@@ -20440,5 +20440,183 @@
   "betaFeedbackThanks": "Thanks! Your count was saved.",
   "@betaFeedbackThanks": {
     "description": "L-D70 beta exercises (2026-12-20): snackbar after sending. Source EN · VI machine-assisted, needs native review (D-41)"
-  }
+  },
+  "betaClipOfferTitle": "Help improve rep counting",
+  "@betaClipOfferTitle": {
+    "description": "L-D72 beta clip upload (2026-12-20): result-screen card inviting testers to send set videos. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipOfferBody": "Send videos of your workouts with your own count. You decide for every workout.",
+  "@betaClipOfferBody": {
+    "description": "L-D72 beta clip upload (2026-12-20): card body. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipOfferButton": "Learn more",
+  "@betaClipOfferButton": {
+    "description": "L-D72 beta clip upload (2026-12-20): opens the consent screen. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipConsentTitle": "Record your workouts for the dev team?",
+  "@betaClipConsentTitle": {
+    "description": "L-D72 beta clip upload (2026-12-20): consent screen title. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipConsentRecord": "While you train, the app records the whole workout in good quality (no sound). Nothing leaves your phone unless you tap Send video on the result screen.",
+  "@betaClipConsentRecord": {
+    "description": "L-D72 beta clip upload (2026-12-20): consent: what is recorded. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipConsentFace": "The video shows your body and may show your face and your room.",
+  "@betaClipConsentFace": {
+    "description": "L-D72 beta clip upload (2026-12-20): consent: face may be in frame. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipConsentUse": "It is used only to improve rep counting. Only the RepCoach development team can watch it. Videos are stored on our cloud storage (Cloudflare R2).",
+  "@betaClipConsentUse": {
+    "description": "L-D72 beta clip upload (2026-12-20): consent: purpose and who sees it. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipConsentDelete": "Videos are deleted after 30 days. You can delete all of them at any time in Settings › Beta videos.",
+  "@betaClipConsentDelete": {
+    "description": "L-D72 beta clip upload (2026-12-20): consent: retention and deletion. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipConsentNo": "Saying no changes nothing in your training.",
+  "@betaClipConsentNo": {
+    "description": "L-D72 beta clip upload (2026-12-20): consent: declining is free. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipConsentAccept": "Allow recording",
+  "@betaClipConsentAccept": {
+    "description": "L-D72 beta clip upload (2026-12-20): consent: accept (same weight as decline). Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipConsentDecline": "No thanks",
+  "@betaClipConsentDecline": {
+    "description": "L-D72 beta clip upload (2026-12-20): consent: decline (same weight as accept). Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipSendTitle": "Send this workout to improve rep counting",
+  "@betaClipSendTitle": {
+    "description": "L-D72 beta clip upload (2026-12-20): result-screen card with a recorded clip. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipSendBody": "About {minutes} min of video. It is deleted from this phone when you leave this screen, unless you send it.",
+  "@betaClipSendBody": {
+    "description": "L-D72 beta session video: card body; {minutes} is the video length in minutes. Source EN · VI machine-assisted, needs native review (D-41)",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "betaClipSendButton": "Send video",
+  "@betaClipSendButton": {
+    "description": "L-D72 beta clip upload (2026-12-20): opens the count sheet, then sends. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipDailyLimit": "You've sent 3 workouts today. The rest upload tomorrow.",
+  "@betaClipDailyLimit": {
+    "description": "L-D72 beta clip upload (2026-12-20): error. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipNotSignedIn": "Sign in to send videos.",
+  "@betaClipNotSignedIn": {
+    "description": "L-D72 beta clip upload (2026-12-20): error. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipFailed": "Couldn't queue the video. Try again.",
+  "@betaClipFailed": {
+    "description": "L-D72 beta clip upload (2026-12-20): error. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipSettingsTitle": "Beta videos",
+  "@betaClipSettingsTitle": {
+    "description": "L-D72 beta clip upload (2026-12-20): settings section. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipSettingsRecord": "Record my workouts",
+  "@betaClipSettingsRecord": {
+    "description": "L-D72 beta clip upload (2026-12-20): settings switch (consent). Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipSettingsDelete": "Delete my sent videos",
+  "@betaClipSettingsDelete": {
+    "description": "L-D72 beta clip upload (2026-12-20): settings button. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipDeleted": "Your videos were deleted.",
+  "@betaClipDeleted": {
+    "description": "L-D72 beta clip upload (2026-12-20): snackbar. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipDeleteFailed": "Couldn't delete. Check your connection and try again.",
+  "@betaClipDeleteFailed": {
+    "description": "L-D72 beta clip upload (2026-12-20): snackbar. Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipQueuedWifi": "Queued. It uploads on Wi-Fi while your phone is charging.",
+  "@betaClipQueuedWifi": {
+    "description": "L-D72 beta session video (PM 2026-12-20). Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipQueued": "Queued. It uploads in the background while the app is open.",
+  "@betaClipQueued": {
+    "description": "L-D72 beta session video (PM 2026-12-20). Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipNearlyFull": "The beta video storage is nearly full. New videos may not upload.",
+  "@betaClipNearlyFull": {
+    "description": "L-D72 beta session video (PM 2026-12-20). Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipFull": "The beta video storage is full. Your videos wait on this phone until there is room.",
+  "@betaClipFull": {
+    "description": "L-D72 beta session video (PM 2026-12-20). Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipLowDisk": "Not recorded: less than 2 GB free on this phone.",
+  "@betaClipLowDisk": {
+    "description": "L-D72 beta session video (PM 2026-12-20). Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipLowDiskStop": "Recording stopped early: this phone was running out of space.",
+  "@betaClipLowDiskStop": {
+    "description": "L-D72 beta session video (PM 2026-12-20). Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipFpsDropNote": "Recording slowed rep counting on this phone. Next time the app records in 720p.",
+  "@betaClipFpsDropNote": {
+    "description": "L-D72 beta session video (PM 2026-12-20). Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipSettingsWifiCharging": "Upload only on Wi-Fi while charging",
+  "@betaClipSettingsWifiCharging": {
+    "description": "L-D72 beta session video (PM 2026-12-20). Source EN · VI machine-assisted, needs native review (D-41)"
+  },
+  "betaClipSettingsPending": "{count, plural, =1{1 workout waiting to upload} other{{count} workouts waiting to upload}}",
+  "@betaClipSettingsPending": {
+    "description": "L-D72 beta session video (PM 2026-12-20). Source EN · VI machine-assisted, needs native review (D-41)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "betaClipSettingsUploading": "{count, plural, =1{Uploading 1 workout…} other{Uploading {count} workouts…}}",
+  "@betaClipSettingsUploading": {
+    "description": "L-D72 beta session video (PM 2026-12-20). Source EN · VI machine-assisted, needs native review (D-41)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "betaUploadNotifRunningTitle": "Sending beta video",
+  "betaUploadNotifRunningBody": "Part {done} of {total}",
+  "@betaUploadNotifRunningBody": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "betaUploadNotifDoneTitle": "Beta video uploaded",
+  "betaUploadNotifDoneBody": "Open RepCoach to finish.",
+  "betaUploadNotifErrorTitle": "Beta video not sent",
+  "betaUploadNotifErrorBody": "Open RepCoach › Settings › Beta videos to try again.",
+  "betaVideosOpen": "Beta video list",
+  "betaVideosEmpty": "No beta videos yet.",
+  "betaVideosWaiting": "Waiting for Wi-Fi and charging",
+  "betaVideosWaitingAny": "Waiting to send",
+  "betaVideosUploading": "Sending {percent}%",
+  "@betaVideosUploading": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "betaVideosSent": "Sent",
+  "betaVideosError": "Not sent",
+  "betaVideosRetry": "Try again",
+  "betaVideosCancel": "Cancel",
+  "betaVideosDelete": "Delete",
+  "betaVideosFinish": "Open the app to finish",
+  "betaVideosBackgroundNote": "Videos keep sending in the background, even with the screen locked. Open the app to finish."
 }

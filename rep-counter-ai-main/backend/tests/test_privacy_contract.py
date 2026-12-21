@@ -58,10 +58,10 @@ class PrivacyContractTests(unittest.TestCase):
         self.assertIn('lang="vi"', POLICY)
 
     def test_policy_and_app_share_effective_date_and_consent_version(self):
-        self.assertIn("December 19, 2026", POLICY)
+        self.assertIn("December 20, 2026", POLICY)
         self.assertIn("2026-10-01-groq", POLICY)
-        self.assertIn("effectiveDate = '19/12/2026'", LEGAL)
-        self.assertIn("effectiveDateEn = 'December 19, 2026'", LEGAL)
+        self.assertIn("effectiveDate = '20/12/2026'", LEGAL)
+        self.assertIn("effectiveDateEn = 'December 20, 2026'", LEGAL)
         self.assertIn("aiConsentVersion = '2026-10-01-groq'", LEGAL)
         self.assertIn("LegalConfig.aiConsentVersion", CONSENT)
 
@@ -161,6 +161,71 @@ class PrivacyContractTests(unittest.TestCase):
             "Câu trả lời gợi ý hằng ngày:",
             "bị xoá sau 7 ngày",
             "khi bạn xoá tài khoản",
+        ):
+            self.assertIn(value, vi)
+
+    def test_policy_discloses_beta_testing_program(self):
+        # PR C (L-D72): beta videos and "Count wrong?" reports, section 20,
+        # EN and VI; store builds have no such feature.
+        en, vi = POLICY.split('id="vi"', 1)
+        self.assertIn(
+            '<h3 id="en-testing-program">20. Testing program '
+            "(TestFlight / Google Play internal testing)</h3>",
+            en,
+        )
+        self.assertIn("<h3>21. Changes and contact</h3>", en)
+        for value in (
+            "The versions on the App Store and Google Play do not have this feature",
+            "give separate consent in the app",
+            "tap send for a given workout",
+            "the video of the whole workout, without sound",
+            "may show your face, your body and the room behind you",
+            "the count you entered (per set where available)",
+            "frame-rate measurements",
+            "your account ID",
+            "\"Count wrong?\" reports",
+            "only to improve rep counting",
+            "not used to train third-party models",
+            "not sold or shared",
+            "Cloudflare R2",
+            "a processor acting on our behalf",
+            "private bucket that only the RepCoach development team can access",
+            "deleted automatically after 30 days",
+            "Settings › Beta videos",
+            "deleted when you delete your account",
+            "\"Count wrong?\" reports are deleted automatically after 180 days, and when you delete your account.",
+            "Withdrawing does not affect your training",
+            "The only exception is the opt-in beta video program",
+        ):
+            self.assertIn(value, en)
+        self.assertIn(
+            '<h3 id="vi-testing-program">20. Chương trình thử nghiệm '
+            "(TestFlight / Google Play Internal testing)</h3>",
+            vi,
+        )
+        self.assertIn("<h3>21. Thay đổi và liên hệ</h3>", vi)
+        for value in (
+            "Bản trên App Store và Google Play không có tính năng này",
+            "đồng ý riêng trong app",
+            "bấm gửi cho từng buổi tập",
+            "video nguyên buổi tập, không có tiếng",
+            "khuôn mặt, cơ thể bạn và nền căn phòng",
+            "số bạn nhập (theo từng set nếu có)",
+            "tốc độ khung hình",
+            "ID tài khoản",
+            "Báo cáo \"Đếm sai?\"",
+            "chỉ dùng để cải thiện việc đếm rep",
+            "Không dùng để huấn luyện mô hình của bên thứ ba",
+            "không bán và không chia sẻ",
+            "Cloudflare R2",
+            "bên xử lý dữ liệu thay mặt chúng tôi",
+            "chỉ đội phát triển RepCoach truy cập được",
+            "tự động bị xoá sau 30 ngày",
+            "Cài đặt › Video beta",
+            "bị xoá khi bạn xoá tài khoản",
+            "Báo cáo \"Đếm sai?\" tự động bị xoá sau 180 ngày, và bị xoá khi bạn xoá tài khoản.",
+            "không ảnh hưởng tới việc tập",
+            "Ngoại lệ duy nhất là chương trình video beta",
         ):
             self.assertIn(value, vi)
 

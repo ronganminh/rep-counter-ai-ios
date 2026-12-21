@@ -163,6 +163,11 @@ class BetaCountWrongButton extends StatelessWidget {
   final WorkoutRecord record;
   final Future<void> Function(BetaFeedbackEntry e) submit;
 
+  Future<String?> _submit(BetaFeedbackEntry e) async {
+    await submit(e);
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) => Align(
         alignment: Alignment.centerLeft,
@@ -171,7 +176,7 @@ class BetaCountWrongButton extends StatelessWidget {
           onPressed: () => showModalBottomSheet<void>(
             context: context,
             isScrollControlled: true,
-            builder: (_) => BetaFeedbackSheet(record: record, submit: submit),
+            builder: (_) => BetaFeedbackSheet(record: record, submit: _submit),
           ),
           icon: const Icon(Icons.flag_outlined, size: 20),
           label: Text(context.l10n.betaCountWrong),
@@ -181,10 +186,16 @@ class BetaCountWrongButton extends StatelessWidget {
 
 class BetaFeedbackSheet extends StatefulWidget {
   const BetaFeedbackSheet(
-      {super.key, required this.record, required this.submit});
+      {super.key, required this.record, required this.submit, this.sendLabel});
 
   final WorkoutRecord record;
-  final Future<void> Function(BetaFeedbackEntry e) submit;
+
+  /// Saves or sends the report. Returns the message to show (null: the
+  /// default thanks), or throws [BetaFeedbackKeepOpen] to keep the sheet.
+  final Future<String?> Function(BetaFeedbackEntry e) submit;
+
+  /// The send button's text (default "Send").
+  final String? sendLabel;
 
   @override
   State<BetaFeedbackSheet> createState() => _BetaFeedbackSheetState();
@@ -212,16 +223,25 @@ class _BetaFeedbackSheetState extends State<BetaFeedbackSheet> {
     setState(() => _sending = true);
     final messenger = ScaffoldMessenger.maybeOf(context);
     final thanks = context.l10n.betaFeedbackThanks;
-    await widget.submit(BetaFeedbackEntry(
-      exerciseId: widget.record.exerciseId,
-      appReps: widget.record.reps,
-      userReps: v,
-      cameraAngle: _angle,
-      createdAt: DateTime.now(),
-    ));
+    final String? message;
+    try {
+      message = await widget.submit(BetaFeedbackEntry(
+        exerciseId: widget.record.exerciseId,
+        appReps: widget.record.reps,
+        userReps: v,
+        cameraAngle: _angle,
+        createdAt: DateTime.now(),
+      ));
+    } on BetaFeedbackKeepOpen catch (e) {
+      if (mounted) setState(() => _sending = false);
+      if (e.message != null) {
+        messenger?.showSnackBar(SnackBar(content: Text(e.message!)));
+      }
+      return;
+    }
     if (!mounted) return;
     Navigator.of(context).pop();
-    messenger?.showSnackBar(SnackBar(content: Text(thanks)));
+    messenger?.showSnackBar(SnackBar(content: Text(message ?? thanks)));
   }
 
   @override
@@ -281,7 +301,11 @@ class _BetaFeedbackSheetState extends State<BetaFeedbackSheet> {
               child: FilledButton(
                 key: const Key('beta-send'),
                 onPressed: _value == null || _sending ? null : _send,
-                child: Text(l.betaFeedbackSend),
+                child: _sending
+                    ? const SizedBox.square(
+                        dimension: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2))
+                    : Text(widget.sendLabel ?? l.betaFeedbackSend),
               ),
             ),
           ],
@@ -289,4 +313,11 @@ class _BetaFeedbackSheetState extends State<BetaFeedbackSheet> {
       ),
     );
   }
+}
+
+/// Thrown by a [BetaFeedbackSheet.submit] that wants the sheet to stay open
+/// (e.g. the upload failed and the tester may retry), with a message.
+class BetaFeedbackKeepOpen implements Exception {
+  const BetaFeedbackKeepOpen([this.message]);
+  final String? message;
 }

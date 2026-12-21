@@ -73,6 +73,7 @@ void main() {
         'ENABLE_PUSH',
         'ENABLE_CURL_CAMERA',
         'ENABLE_BETA_EXERCISES',
+        'ENABLE_BETA_CLIP_UPLOAD',
         'SUPABASE_URL',
         'SUPABASE_ANON_KEY',
         'SUPABASE_REDIRECT_URL',
@@ -120,6 +121,8 @@ void main() {
       expect(d['ENABLE_CURL_CAMERA'], 'true');
       // L-D70: TestFlight testers try the beta exercises.
       expect(d['ENABLE_BETA_EXERCISES'], 'true');
+      // L-D72: testers can send set clips (opt-in).
+      expect(d['ENABLE_BETA_CLIP_UPLOAD'], 'true');
     });
 
     test('the real staging file is git-ignored, the example is not', () {

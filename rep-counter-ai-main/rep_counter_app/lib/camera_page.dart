@@ -45,6 +45,8 @@ import 'overlay_painter.dart';
 import 'placement.dart';
 import 'rep_counter.dart';
 import 'features/workout/presentation/exercise_help_sheet.dart';
+import 'features/beta/beta_clip.dart';
+import 'features/beta/beta_upload.dart';
 
 /// Chuyển `Pose` của ML Kit sang hệ toạ độ widget.
 ///
@@ -245,6 +247,7 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
   WorkoutUiState get _ui => _workout.state;
   WorkoutDraftRecorder? _draftRecorder;
   ActivationRecorder? _activation;
+  BetaClipRecorder? _betaClip;
   bool get _finishing => _ui.isFinishing;
   TrainingPreferences get _feedbackPreferences => TrainingPreferences(
         coachingEnabled: _preferences.coachingEnabled,
@@ -286,6 +289,22 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
       // ON-01 A: placement_ready and first_rep from the UI state only.
       _activation = ActivationRecorder(_workout);
       CameraPage.debugActiveWorkout = _workout;
+      // L-D72: beta builds only. Frames still reach _onFrame unchanged.
+      if (BetaClip.enabled) {
+        unawaited(cleanStaleBetaClips());
+        BetaUploader.instance?.kick();
+        _betaClip = BetaClipRecorder(
+          exerciseId: widget.profile.id,
+          workout: _workout,
+          phase: () => _workout.state.phase,
+          camera: () => switch (_cam) {
+            final CameraController c => CameraControllerClipCamera(c),
+            null => null,
+          },
+          onFrame: _onFrame,
+          takesFrame: () => !_busy && _workout.acceptsFrames,
+        );
+      }
     }
     // Ban store tra ve false ngay, nen nut ghi khong bao gio hien o ban do.
     DiagRecorder.instance.available.then((ok) {
@@ -526,6 +545,9 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
   }
 
   Future<void> _releaseCamera(CameraController cam) async {
+    try {
+      await _betaClip?.beforeRelease(CameraControllerClipCamera(cam));
+    } catch (_) {}
     try {
       if (cam.value.isStreamingImages) await cam.stopImageStream();
     } catch (_) {/* Stream may have already stopped during teardown. */}
@@ -1021,10 +1043,16 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
         (c) => c.lensDirection == CameraLensDirection.front,
         orElse: () => cams.first,
       );
+      // L-D72: a beta video build that recorded consent opens the camera at
+      // the recording quality; every other build keeps medium.
+      final betaQuality = await _betaClip?.quality;
+      if (!_cameraRequestCurrent(epoch)) return;
       ctrl = CameraController(
         cam,
-        ResolutionPreset.medium,
+        betaQuality?.preset ?? ResolutionPreset.medium,
         enableAudio: false,
+        // L-D72: beta video only; null keeps today's settings.
+        videoBitrate: betaQuality?.videoBitrate,
         imageFormatGroup: Platform.isAndroid
             ? ImageFormatGroup.nv21
             : ImageFormatGroup.bgra8888,
@@ -1034,7 +1062,7 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
         await ctrl.dispose();
         return;
       }
-      await ctrl.startImageStream(_onFrame);
+      await ctrl.startImageStream(_betaClip?.frame ?? _onFrame);
       if (!_cameraRequestCurrent(epoch)) {
         await ctrl.dispose();
         return;
@@ -1480,7 +1508,11 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
       if (!mounted) return;
       _allowPop = true;
       Navigator.of(context).pushReplacement(MaterialPageRoute(
-          builder: (_) => ResultPage(record: record, offerAutomaticAi: true)));
+          builder: (_) => ResultPage(
+              record: record,
+              offerAutomaticAi: true,
+              betaClip: _betaClip?.takeClip(),
+              betaClipSkipped: _betaClip?.skipped)));
     } catch (_) {
       if (!mounted) return;
       _notify(context.tr('Chưa lưu được buổi tập. Bạn có thể thử lại.',
@@ -1621,6 +1653,7 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    _betaClip?.dispose();
     _pauseTimer?.cancel();
     _goalTimer?.cancel();
     _feedback.dispose();

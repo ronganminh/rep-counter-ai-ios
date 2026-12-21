@@ -4,7 +4,8 @@
 // without Supabase or Apple (handler_test.ts). index.ts wires the real ones.
 //
 // Order: authenticate the caller's JWT -> revoke Sign in with Apple (when the
-// app sent a fresh authorization code) -> delete the user's server rows ->
+// app sent a fresh authorization code) -> delete the user's beta session
+// videos in R2 (staging only, when configured) -> delete the user's server rows ->
 // delete the auth user (FKs with ON DELETE CASCADE remove anything left).
 // Tokens, codes and error details are never logged or returned.
 
@@ -15,6 +16,12 @@ export interface DeleteAccountDeps {
   appleConfigured: boolean;
   /** Exchanges the code and revokes the Apple token; true on success. */
   revokeApple(authorizationCode: string): Promise<boolean>;
+  /**
+   * Deletes the user's beta session objects in R2 and aborts their
+   * unfinished uploads (L-D72). Absent when R2 is not configured
+   * (production). Throws on failure, which stops the deletion.
+   */
+  deleteBetaObjects?(userId: string): Promise<void>;
   /** Deletes rows owned by the user in public tables. */
   deleteUserData(userId: string): Promise<void>;
   /** Deletes the auth user (auth.admin.deleteUser). */
@@ -82,6 +89,17 @@ export async function handleDeleteAccount(
       appleRevoked = false;
     }
     log("apple_revoke", { ok: appleRevoked });
+  }
+
+  // R2 before the rows: the rows say which uploads to abort, and a failure
+  // here leaves everything in place so the user can try again.
+  if (deps.deleteBetaObjects) {
+    try {
+      await deps.deleteBetaObjects(userId);
+    } catch {
+      log("delete_failed", { step: "beta_objects" });
+      return json(500, { error: "delete_failed" });
+    }
   }
 
   try {
