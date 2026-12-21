@@ -1,4 +1,4 @@
 /* Vietnamese iOS permission dialogs. */
 CFBundleDisplayName = "RepCoach AI";
-NSCameraUsageDescription = "RepCoach dùng camera để đếm rep ngay trên điện thoại. Video chỉ được gửi đi khi bạn tham gia chương trình thử nghiệm và tự chọn gửi một buổi tập.";
+NSCameraUsageDescription = "RepCoach đếm rep ngay trên điện thoại. Video chỉ rời máy khi bạn tự chọn gửi.";
 NSPhotoLibraryAddUsageDescription = "Chỉ lưu ảnh tóm tắt buổi tập vào thư viện khi bạn chọn Lưu ảnh.";

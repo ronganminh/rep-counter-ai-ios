@@ -12,8 +12,8 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 CAMERA_USAGE = {
-    "en": "RepCoach uses the camera to count your reps on your phone. Video is only sent if you join the beta program and choose to send a session.",
-    "vi": "RepCoach dùng camera để đếm rep ngay trên điện thoại. Video chỉ được gửi đi khi bạn tham gia chương trình thử nghiệm và tự chọn gửi một buổi tập.",
+    "en": "RepCoach counts your reps on your phone. Video only leaves your phone if you choose to send it.",
+    "vi": "RepCoach đếm rep ngay trên điện thoại. Video chỉ rời máy khi bạn tự chọn gửi.",
 }
 
 def read(path):

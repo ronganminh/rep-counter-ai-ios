@@ -622,7 +622,7 @@ class S {
     historyEmpty: 'Chưa có buổi tập nào',
     cameraPermissionTitle: 'Cần quyền camera',
     cameraPermissionBody:
-        'Camera chỉ dùng để đếm rep ngay trên điện thoại. Video chỉ được gửi khi bạn tham gia thử nghiệm và tự chọn gửi một buổi tập.',
+        'RepCoach đếm rep ngay trên điện thoại. Video chỉ rời máy khi bạn tự chọn gửi.',
     cameraOffMessage:
         'Quyền truy cập camera của RepCoach đang tắt. Tính năng đếm rep cần camera.',
     cameraUnavailable: 'Không mở được camera',
@@ -670,7 +670,7 @@ class S {
         'Đặt điện thoại chắc chắn, căn người theo khung xương và tập. MediaPipe đếm rep ngay trên thiết bị.',
     onbPrivacyTitle: 'Đếm rep ngay trên điện thoại',
     onbPrivacyBody:
-        'Đếm rep ngay trên điện thoại. Video chỉ được gửi khi bạn tham gia thử nghiệm và tự chọn gửi một buổi tập. Chỉ thống kê nhẹ được gửi khi bạn yêu cầu hoặc đã bật nhận xét AI tự động.',
+        'RepCoach đếm rep ngay trên điện thoại. Video chỉ rời máy khi bạn tự chọn gửi. Chỉ thống kê nhẹ được gửi khi bạn yêu cầu hoặc đã bật nhận xét AI tự động.',
     onbSafetyTitle: 'Tập an toàn, hiểu giới hạn',
     onbSafetyBody:
         'Đây là công cụ hỗ trợ thể dục, không phải thiết bị y tế. AI và bộ đếm có thể sai; hãy dừng khi cơ thể khó chịu.',
@@ -688,7 +688,7 @@ class S {
     cameraContinue: 'Tiếp tục',
     cameraBack: 'Quay lại',
     cameraOnDeviceNote:
-        'Đếm rep ngay trên điện thoại. Video chỉ được gửi khi bạn tham gia thử nghiệm và tự chọn gửi một buổi tập.',
+        'RepCoach đếm rep ngay trên điện thoại. Video chỉ rời máy khi bạn tự chọn gửi.',
     cameraOpening: 'Đang mở camera…',
     cameraOpeningBody: 'Quá trình này có thể mất vài giây.',
     cameraUnavailableBody:
@@ -902,7 +902,7 @@ class S {
     historyEmpty: 'No workouts yet',
     cameraPermissionTitle: 'Camera permission needed',
     cameraPermissionBody:
-        'The camera is only used to count reps on your phone. Video is only sent if you join the beta program and choose to send a session.',
+        'RepCoach counts your reps on your phone. Video only leaves your phone if you choose to send it.',
     cameraOffMessage:
         'Camera access is off for RepCoach. Rep counting needs the camera.',
     cameraUnavailable: 'Could not open the camera',
@@ -949,9 +949,9 @@ class S {
     onbCameraTitle: 'Your camera becomes the coach',
     onbCameraBody:
         'Prop the phone up steadily, line yourself up with the skeleton and train. MediaPipe counts your reps right on the device.',
-    onbPrivacyTitle: 'Reps are counted on your phone',
+    onbPrivacyTitle: 'Counted on your phone',
     onbPrivacyBody:
-        'Reps are counted on your phone. Video is only sent if you join the beta program and choose to send a session. Only aggregate statistics are sent when you ask for AI feedback or consent to automatic feedback.',
+        'RepCoach counts your reps on your phone. Video only leaves your phone if you choose to send it. Only aggregate statistics are sent when you ask for AI feedback or consent to automatic feedback.',
     onbSafetyTitle: 'Train safely, know the limits',
     onbSafetyBody:
         'This is a fitness aid, not a medical device. The AI and the counter can be wrong — stop if anything feels off.',
@@ -969,7 +969,7 @@ class S {
     cameraContinue: 'Continue',
     cameraBack: 'Back',
     cameraOnDeviceNote:
-        'Reps are counted on your phone. Video is only sent if you join the beta program and choose to send a session.',
+        'RepCoach counts your reps on your phone. Video only leaves your phone if you choose to send it.',
     cameraOpening: 'Opening the camera…',
     cameraOpeningBody: 'This can take a few seconds.',
     cameraUnavailableBody:
