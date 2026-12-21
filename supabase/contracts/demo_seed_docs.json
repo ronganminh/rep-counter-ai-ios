@@ -1,0 +1,696 @@
+{
+  "_comment": "Sample history written by create_user (admin-api, sample_history) and by tool/seed_demo_accounts.py for the reviewer accounts. Generated from `seed_demo_accounts.py --print-docs --today <day>` (DEMO_TIMEZONE America/Los_Angeles); _shared/demo_seed_test.ts and tool/test_seed_demo_accounts.py both check against it.",
+  "timezone": "America/Los_Angeles",
+  "cases": [
+    {
+      "today": "2026-03-09",
+      "now": "2026-03-09T12:00:00Z",
+      "docs": {
+        "workouts": [
+          {
+            "id": "demo-w1",
+            "exercise_id": "push_up",
+            "exercise_name": "Push-up",
+            "started_at": "2026-02-23T20:00:00Z",
+            "duration_seconds": 210,
+            "reps": 15,
+            "sets": 3,
+            "target_reps": 18,
+            "mode": "targetReps",
+            "pose_frames": 3150,
+            "ready_frames": 2961,
+            "lost_frames": 94,
+            "quality": {
+              "flagged_reps": 2,
+              "avg_rep_sec": 2.4,
+              "avg_amplitude": 0.62,
+              "amplitude_drop_percent": 12.0,
+              "left_right_diff_percent": 6.0,
+              "quality_score": 74,
+              "range_of_motion": 76,
+              "cadence_consistency": 71,
+              "left_right_balance": 75,
+              "pose_alignment": 74,
+              "has_enough_data": true
+            }
+          },
+          {
+            "id": "demo-w2",
+            "exercise_id": "curl",
+            "exercise_name": "Dumbbell curl",
+            "started_at": "2026-02-26T20:00:00Z",
+            "duration_seconds": 240,
+            "reps": 27,
+            "sets": 3,
+            "target_reps": 30,
+            "mode": "targetReps",
+            "pose_frames": 3600,
+            "ready_frames": 3384,
+            "lost_frames": 108,
+            "quality": {
+              "flagged_reps": 1,
+              "avg_rep_sec": 2.1,
+              "avg_amplitude": 0.62,
+              "amplitude_drop_percent": 12.0,
+              "left_right_diff_percent": 6.0,
+              "quality_score": 81,
+              "range_of_motion": 83,
+              "cadence_consistency": 78,
+              "left_right_balance": 82,
+              "pose_alignment": 81,
+              "has_enough_data": true
+            }
+          },
+          {
+            "id": "demo-w3",
+            "exercise_id": "push_up",
+            "exercise_name": "Push-up",
+            "started_at": "2026-03-01T20:00:00Z",
+            "duration_seconds": 205,
+            "reps": 17,
+            "sets": 3,
+            "target_reps": 18,
+            "mode": "targetReps",
+            "pose_frames": 3075,
+            "ready_frames": 2890,
+            "lost_frames": 92,
+            "quality": {
+              "flagged_reps": 1,
+              "avg_rep_sec": 2.4,
+              "avg_amplitude": 0.62,
+              "amplitude_drop_percent": 12.0,
+              "left_right_diff_percent": 6.0,
+              "quality_score": 79,
+              "range_of_motion": 81,
+              "cadence_consistency": 76,
+              "left_right_balance": 80,
+              "pose_alignment": 79,
+              "has_enough_data": true
+            }
+          },
+          {
+            "id": "demo-w4",
+            "exercise_id": "curl",
+            "exercise_name": "Dumbbell curl",
+            "started_at": "2026-03-05T20:00:00Z",
+            "duration_seconds": 230,
+            "reps": 30,
+            "sets": 3,
+            "target_reps": 30,
+            "mode": "targetReps",
+            "pose_frames": 3450,
+            "ready_frames": 3243,
+            "lost_frames": 103,
+            "quality": {
+              "flagged_reps": 0,
+              "avg_rep_sec": 2.1,
+              "avg_amplitude": 0.62,
+              "amplitude_drop_percent": 12.0,
+              "left_right_diff_percent": 6.0,
+              "quality_score": 85,
+              "range_of_motion": 87,
+              "cadence_consistency": 82,
+              "left_right_balance": 86,
+              "pose_alignment": 85,
+              "has_enough_data": true
+            }
+          },
+          {
+            "id": "demo-w5",
+            "exercise_id": "push_up",
+            "exercise_name": "Push-up",
+            "started_at": "2026-03-08T19:00:00Z",
+            "duration_seconds": 200,
+            "reps": 19,
+            "sets": 3,
+            "target_reps": 18,
+            "mode": "targetReps",
+            "pose_frames": 3000,
+            "ready_frames": 2820,
+            "lost_frames": 90,
+            "quality": {
+              "flagged_reps": 1,
+              "avg_rep_sec": 2.4,
+              "avg_amplitude": 0.62,
+              "amplitude_drop_percent": 12.0,
+              "left_right_diff_percent": 6.0,
+              "quality_score": 83,
+              "range_of_motion": 85,
+              "cadence_consistency": 80,
+              "left_right_balance": 84,
+              "pose_alignment": 83,
+              "has_enough_data": true
+            }
+          }
+        ],
+        "plan": {
+          "plan": {
+            "id": "demo-plan",
+            "name": "Full Body · 6 days",
+            "goal": "generalFitness",
+            "difficulty": "beginner",
+            "weekdays": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "templates": [
+              {
+                "id": "full_body_a",
+                "name": "Full Body A",
+                "targets": [
+                  {
+                    "exercise_id": "push_up",
+                    "sets": 3,
+                    "reps": 6,
+                    "tracking": "camera"
+                  },
+                  {
+                    "exercise_id": "curl",
+                    "sets": 3,
+                    "reps": 10,
+                    "tracking": "camera"
+                  },
+                  {
+                    "exercise_id": "overhead_extension",
+                    "sets": 2,
+                    "reps": 10,
+                    "tracking": "camera"
+                  }
+                ]
+              },
+              {
+                "id": "full_body_b",
+                "name": "Full Body B",
+                "targets": [
+                  {
+                    "exercise_id": "push_up",
+                    "sets": 2,
+                    "reps": 6,
+                    "tracking": "camera"
+                  },
+                  {
+                    "exercise_id": "curl",
+                    "sets": 2,
+                    "reps": 10,
+                    "tracking": "camera"
+                  }
+                ]
+              },
+              {
+                "id": "full_body_c",
+                "name": "Full Body C",
+                "targets": [
+                  {
+                    "exercise_id": "push_up",
+                    "sets": 1,
+                    "seconds": 45,
+                    "tracking": "camera"
+                  },
+                  {
+                    "exercise_id": "overhead_extension",
+                    "sets": 3,
+                    "reps": 10,
+                    "tracking": "camera"
+                  }
+                ]
+              }
+            ],
+            "timezone": "America/Los_Angeles",
+            "start_date": "2026-02-23",
+            "status": "active",
+            "version": 1,
+            "day_overrides": {},
+            "progressive_overload": false,
+            "created_at": "2026-03-09T12:00:00Z",
+            "updated_at": "2026-03-09T12:00:00Z"
+          },
+          "sessions": []
+        }
+      }
+    },
+    {
+      "today": "2026-07-01",
+      "now": "2026-07-01T12:00:00Z",
+      "docs": {
+        "workouts": [
+          {
+            "id": "demo-w1",
+            "exercise_id": "push_up",
+            "exercise_name": "Push-up",
+            "started_at": "2026-06-17T19:00:00Z",
+            "duration_seconds": 210,
+            "reps": 15,
+            "sets": 3,
+            "target_reps": 18,
+            "mode": "targetReps",
+            "pose_frames": 3150,
+            "ready_frames": 2961,
+            "lost_frames": 94,
+            "quality": {
+              "flagged_reps": 2,
+              "avg_rep_sec": 2.4,
+              "avg_amplitude": 0.62,
+              "amplitude_drop_percent": 12.0,
+              "left_right_diff_percent": 6.0,
+              "quality_score": 74,
+              "range_of_motion": 76,
+              "cadence_consistency": 71,
+              "left_right_balance": 75,
+              "pose_alignment": 74,
+              "has_enough_data": true
+            }
+          },
+          {
+            "id": "demo-w2",
+            "exercise_id": "curl",
+            "exercise_name": "Dumbbell curl",
+            "started_at": "2026-06-20T19:00:00Z",
+            "duration_seconds": 240,
+            "reps": 27,
+            "sets": 3,
+            "target_reps": 30,
+            "mode": "targetReps",
+            "pose_frames": 3600,
+            "ready_frames": 3384,
+            "lost_frames": 108,
+            "quality": {
+              "flagged_reps": 1,
+              "avg_rep_sec": 2.1,
+              "avg_amplitude": 0.62,
+              "amplitude_drop_percent": 12.0,
+              "left_right_diff_percent": 6.0,
+              "quality_score": 81,
+              "range_of_motion": 83,
+              "cadence_consistency": 78,
+              "left_right_balance": 82,
+              "pose_alignment": 81,
+              "has_enough_data": true
+            }
+          },
+          {
+            "id": "demo-w3",
+            "exercise_id": "push_up",
+            "exercise_name": "Push-up",
+            "started_at": "2026-06-23T19:00:00Z",
+            "duration_seconds": 205,
+            "reps": 17,
+            "sets": 3,
+            "target_reps": 18,
+            "mode": "targetReps",
+            "pose_frames": 3075,
+            "ready_frames": 2890,
+            "lost_frames": 92,
+            "quality": {
+              "flagged_reps": 1,
+              "avg_rep_sec": 2.4,
+              "avg_amplitude": 0.62,
+              "amplitude_drop_percent": 12.0,
+              "left_right_diff_percent": 6.0,
+              "quality_score": 79,
+              "range_of_motion": 81,
+              "cadence_consistency": 76,
+              "left_right_balance": 80,
+              "pose_alignment": 79,
+              "has_enough_data": true
+            }
+          },
+          {
+            "id": "demo-w4",
+            "exercise_id": "curl",
+            "exercise_name": "Dumbbell curl",
+            "started_at": "2026-06-27T19:00:00Z",
+            "duration_seconds": 230,
+            "reps": 30,
+            "sets": 3,
+            "target_reps": 30,
+            "mode": "targetReps",
+            "pose_frames": 3450,
+            "ready_frames": 3243,
+            "lost_frames": 103,
+            "quality": {
+              "flagged_reps": 0,
+              "avg_rep_sec": 2.1,
+              "avg_amplitude": 0.62,
+              "amplitude_drop_percent": 12.0,
+              "left_right_diff_percent": 6.0,
+              "quality_score": 85,
+              "range_of_motion": 87,
+              "cadence_consistency": 82,
+              "left_right_balance": 86,
+              "pose_alignment": 85,
+              "has_enough_data": true
+            }
+          },
+          {
+            "id": "demo-w5",
+            "exercise_id": "push_up",
+            "exercise_name": "Push-up",
+            "started_at": "2026-06-30T19:00:00Z",
+            "duration_seconds": 200,
+            "reps": 19,
+            "sets": 3,
+            "target_reps": 18,
+            "mode": "targetReps",
+            "pose_frames": 3000,
+            "ready_frames": 2820,
+            "lost_frames": 90,
+            "quality": {
+              "flagged_reps": 1,
+              "avg_rep_sec": 2.4,
+              "avg_amplitude": 0.62,
+              "amplitude_drop_percent": 12.0,
+              "left_right_diff_percent": 6.0,
+              "quality_score": 83,
+              "range_of_motion": 85,
+              "cadence_consistency": 80,
+              "left_right_balance": 84,
+              "pose_alignment": 83,
+              "has_enough_data": true
+            }
+          }
+        ],
+        "plan": {
+          "plan": {
+            "id": "demo-plan",
+            "name": "Full Body · 6 days",
+            "goal": "generalFitness",
+            "difficulty": "beginner",
+            "weekdays": [
+              1,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "templates": [
+              {
+                "id": "full_body_a",
+                "name": "Full Body A",
+                "targets": [
+                  {
+                    "exercise_id": "push_up",
+                    "sets": 3,
+                    "reps": 6,
+                    "tracking": "camera"
+                  },
+                  {
+                    "exercise_id": "curl",
+                    "sets": 3,
+                    "reps": 10,
+                    "tracking": "camera"
+                  },
+                  {
+                    "exercise_id": "overhead_extension",
+                    "sets": 2,
+                    "reps": 10,
+                    "tracking": "camera"
+                  }
+                ]
+              },
+              {
+                "id": "full_body_b",
+                "name": "Full Body B",
+                "targets": [
+                  {
+                    "exercise_id": "push_up",
+                    "sets": 2,
+                    "reps": 6,
+                    "tracking": "camera"
+                  },
+                  {
+                    "exercise_id": "curl",
+                    "sets": 2,
+                    "reps": 10,
+                    "tracking": "camera"
+                  }
+                ]
+              },
+              {
+                "id": "full_body_c",
+                "name": "Full Body C",
+                "targets": [
+                  {
+                    "exercise_id": "push_up",
+                    "sets": 1,
+                    "seconds": 45,
+                    "tracking": "camera"
+                  },
+                  {
+                    "exercise_id": "overhead_extension",
+                    "sets": 3,
+                    "reps": 10,
+                    "tracking": "camera"
+                  }
+                ]
+              }
+            ],
+            "timezone": "America/Los_Angeles",
+            "start_date": "2026-06-17",
+            "status": "active",
+            "version": 1,
+            "day_overrides": {},
+            "progressive_overload": false,
+            "created_at": "2026-07-01T12:00:00Z",
+            "updated_at": "2026-07-01T12:00:00Z"
+          },
+          "sessions": []
+        }
+      }
+    },
+    {
+      "today": "2026-12-21",
+      "now": "2026-12-21T12:00:00Z",
+      "docs": {
+        "workouts": [
+          {
+            "id": "demo-w1",
+            "exercise_id": "push_up",
+            "exercise_name": "Push-up",
+            "started_at": "2026-12-07T20:00:00Z",
+            "duration_seconds": 210,
+            "reps": 15,
+            "sets": 3,
+            "target_reps": 18,
+            "mode": "targetReps",
+            "pose_frames": 3150,
+            "ready_frames": 2961,
+            "lost_frames": 94,
+            "quality": {
+              "flagged_reps": 2,
+              "avg_rep_sec": 2.4,
+              "avg_amplitude": 0.62,
+              "amplitude_drop_percent": 12.0,
+              "left_right_diff_percent": 6.0,
+              "quality_score": 74,
+              "range_of_motion": 76,
+              "cadence_consistency": 71,
+              "left_right_balance": 75,
+              "pose_alignment": 74,
+              "has_enough_data": true
+            }
+          },
+          {
+            "id": "demo-w2",
+            "exercise_id": "curl",
+            "exercise_name": "Dumbbell curl",
+            "started_at": "2026-12-10T20:00:00Z",
+            "duration_seconds": 240,
+            "reps": 27,
+            "sets": 3,
+            "target_reps": 30,
+            "mode": "targetReps",
+            "pose_frames": 3600,
+            "ready_frames": 3384,
+            "lost_frames": 108,
+            "quality": {
+              "flagged_reps": 1,
+              "avg_rep_sec": 2.1,
+              "avg_amplitude": 0.62,
+              "amplitude_drop_percent": 12.0,
+              "left_right_diff_percent": 6.0,
+              "quality_score": 81,
+              "range_of_motion": 83,
+              "cadence_consistency": 78,
+              "left_right_balance": 82,
+              "pose_alignment": 81,
+              "has_enough_data": true
+            }
+          },
+          {
+            "id": "demo-w3",
+            "exercise_id": "push_up",
+            "exercise_name": "Push-up",
+            "started_at": "2026-12-13T20:00:00Z",
+            "duration_seconds": 205,
+            "reps": 17,
+            "sets": 3,
+            "target_reps": 18,
+            "mode": "targetReps",
+            "pose_frames": 3075,
+            "ready_frames": 2890,
+            "lost_frames": 92,
+            "quality": {
+              "flagged_reps": 1,
+              "avg_rep_sec": 2.4,
+              "avg_amplitude": 0.62,
+              "amplitude_drop_percent": 12.0,
+              "left_right_diff_percent": 6.0,
+              "quality_score": 79,
+              "range_of_motion": 81,
+              "cadence_consistency": 76,
+              "left_right_balance": 80,
+              "pose_alignment": 79,
+              "has_enough_data": true
+            }
+          },
+          {
+            "id": "demo-w4",
+            "exercise_id": "curl",
+            "exercise_name": "Dumbbell curl",
+            "started_at": "2026-12-17T20:00:00Z",
+            "duration_seconds": 230,
+            "reps": 30,
+            "sets": 3,
+            "target_reps": 30,
+            "mode": "targetReps",
+            "pose_frames": 3450,
+            "ready_frames": 3243,
+            "lost_frames": 103,
+            "quality": {
+              "flagged_reps": 0,
+              "avg_rep_sec": 2.1,
+              "avg_amplitude": 0.62,
+              "amplitude_drop_percent": 12.0,
+              "left_right_diff_percent": 6.0,
+              "quality_score": 85,
+              "range_of_motion": 87,
+              "cadence_consistency": 82,
+              "left_right_balance": 86,
+              "pose_alignment": 85,
+              "has_enough_data": true
+            }
+          },
+          {
+            "id": "demo-w5",
+            "exercise_id": "push_up",
+            "exercise_name": "Push-up",
+            "started_at": "2026-12-20T20:00:00Z",
+            "duration_seconds": 200,
+            "reps": 19,
+            "sets": 3,
+            "target_reps": 18,
+            "mode": "targetReps",
+            "pose_frames": 3000,
+            "ready_frames": 2820,
+            "lost_frames": 90,
+            "quality": {
+              "flagged_reps": 1,
+              "avg_rep_sec": 2.4,
+              "avg_amplitude": 0.62,
+              "amplitude_drop_percent": 12.0,
+              "left_right_diff_percent": 6.0,
+              "quality_score": 83,
+              "range_of_motion": 85,
+              "cadence_consistency": 80,
+              "left_right_balance": 84,
+              "pose_alignment": 83,
+              "has_enough_data": true
+            }
+          }
+        ],
+        "plan": {
+          "plan": {
+            "id": "demo-plan",
+            "name": "Full Body · 6 days",
+            "goal": "generalFitness",
+            "difficulty": "beginner",
+            "weekdays": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "templates": [
+              {
+                "id": "full_body_a",
+                "name": "Full Body A",
+                "targets": [
+                  {
+                    "exercise_id": "push_up",
+                    "sets": 3,
+                    "reps": 6,
+                    "tracking": "camera"
+                  },
+                  {
+                    "exercise_id": "curl",
+                    "sets": 3,
+                    "reps": 10,
+                    "tracking": "camera"
+                  },
+                  {
+                    "exercise_id": "overhead_extension",
+                    "sets": 2,
+                    "reps": 10,
+                    "tracking": "camera"
+                  }
+                ]
+              },
+              {
+                "id": "full_body_b",
+                "name": "Full Body B",
+                "targets": [
+                  {
+                    "exercise_id": "push_up",
+                    "sets": 2,
+                    "reps": 6,
+                    "tracking": "camera"
+                  },
+                  {
+                    "exercise_id": "curl",
+                    "sets": 2,
+                    "reps": 10,
+                    "tracking": "camera"
+                  }
+                ]
+              },
+              {
+                "id": "full_body_c",
+                "name": "Full Body C",
+                "targets": [
+                  {
+                    "exercise_id": "push_up",
+                    "sets": 1,
+                    "seconds": 45,
+                    "tracking": "camera"
+                  },
+                  {
+                    "exercise_id": "overhead_extension",
+                    "sets": 3,
+                    "reps": 10,
+                    "tracking": "camera"
+                  }
+                ]
+              }
+            ],
+            "timezone": "America/Los_Angeles",
+            "start_date": "2026-12-07",
+            "status": "active",
+            "version": 1,
+            "day_overrides": {},
+            "progressive_overload": false,
+            "created_at": "2026-12-21T12:00:00Z",
+            "updated_at": "2026-12-21T12:00:00Z"
+          },
+          "sessions": []
+        }
+      }
+    }
+  ]
+}

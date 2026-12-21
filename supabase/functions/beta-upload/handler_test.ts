@@ -200,6 +200,28 @@ Deno.test("gate: only staging, only with the flag; R2 missing is 503", async () 
   });
 });
 
+Deno.test("per-account opt-out (admin): only start is refused", async () => {
+  const seen: string[] = [];
+  const off = setup({
+    betaAllowed: (u) => {
+      seen.push(u);
+      return Promise.resolve(u !== U1);
+    },
+  });
+  assertEquals(await off.call(startBody()), {
+    status: 403,
+    body: { error: "beta_disabled" },
+  });
+  assertEquals(off.db.rows.size, 0);
+  // Removing videos still works for that account.
+  assertEquals((await off.call({ action: "delete_all" })).status, 200);
+  // Another account may start.
+  assertEquals((await off.call(startBody(), "jwt-2")).status, 200);
+  assertEquals(seen, [U1, U2]);
+  const broken = setup({ betaAllowed: () => Promise.reject(new Error("x")) });
+  assertEquals((await broken.call(startBody())).status, 500);
+});
+
 Deno.test("auth, method and body validation", async () => {
   const { call, r2fake, db } = setup();
   assertEquals((await call(startBody(), "")).status, 401);

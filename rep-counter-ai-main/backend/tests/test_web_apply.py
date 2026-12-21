@@ -15,6 +15,7 @@ import unittest
 BACKEND = pathlib.Path(__file__).resolve().parents[1]
 SCRIPT = BACKEND / "deploy" / "web_apply.sh"
 PAGES = ("privacy-policy.html", "support.html", "terms.html", "delete-account.html")
+ADMIN_FILES = ("index.html", "admin.js", "admin.css")
 
 STUBS = {
     "sudo": '#!/bin/sh\nexec "$@"\n',
@@ -27,6 +28,11 @@ for a; do url="$a"; done
 case "$url" in
   *127.0.0.1:8787/health) echo '{"status": "ok"}' ;;
   */"$BROKEN_PAGE") exit 22 ;;
+  */admin/)
+    case " $* " in
+      *" -D "*) printf "HTTP/1.1 200 OK\r\nX-Robots-Tag: noindex, nofollow\r\nContent-Security-Policy: default-src 'none'\r\n\r\n" ;;
+      *) cat "$APP_DIR/static/admin/index.html" ;;
+    esac ;;
   *) cat "$APP_DIR/static/${url##*/}" ;;
 esac
 """,
@@ -47,6 +53,9 @@ class WebApplyTest(unittest.TestCase):
             shutil.copy(BACKEND / name, src / name)
         for page in PAGES:
             shutil.copy(BACKEND / "static" / page, src / "static" / page)
+        (src / "static" / "admin").mkdir()
+        for name in ADMIN_FILES:
+            shutil.copy(BACKEND / "static" / "admin" / name, src / "static" / "admin" / name)
         shutil.copy(BACKEND / "deploy" / "repcoach-ai.nginx", src / "deploy" / "repcoach-ai.nginx")
         self.git("init", "-q")
         self.git("add", "-A")
@@ -131,6 +140,12 @@ class WebApplyTest(unittest.TestCase):
             self.assertEqual((self.app / "static" / page).read_bytes(),
                              (BACKEND / "static" / page).read_bytes())
             self.assertIn(f"OK  https://example.invalid/{page}", r.stdout)
+        for name in ADMIN_FILES:
+            self.assertEqual((self.app / "static" / "admin" / name).read_bytes(),
+                             (BACKEND / "static" / "admin" / name).read_bytes())
+        self.assertIn("OK  https://example.invalid/admin/ headers", r.stdout)
+        # .env has no ADMIN_* values in this fixture: the script says so.
+        self.assertIn("Not configured", r.stdout)
         self.assertEqual((self.app / "server.py").read_bytes(), (BACKEND / "server.py").read_bytes())
         self.assertEqual(self.site.read_bytes(), (BACKEND / "deploy" / "repcoach-ai.nginx").read_bytes())
         [backup] = list(self.backups.iterdir())

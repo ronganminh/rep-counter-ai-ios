@@ -9,7 +9,7 @@ Files that run the RepCoach AI backend and its web pages on the VPS
 | `repcoach-backend.service` | systemd unit for `server.py` |
 | `repcoach-rate-limit.conf`, `repcoach-ai.logrotate` | nginx rate-limit zone, log rotation |
 | `b7_apply.sh`, `b7_rollback.sh` | full backend release (code, unit, nginx, rate limit, logrotate), B-7 |
-| `web_apply.sh` | **web pages only**: privacy policy, support, terms, delete account (below) |
+| `web_apply.sh` | **web pages only**: privacy policy, support, terms, delete account, `/admin` (below) |
 
 No secret is stored here. The production `.env` stays on the VPS only.
 
@@ -18,6 +18,7 @@ No secret is stored here. The production `.env` stays on the VPS only.
 Installs from the checked-out commit:
 - `server.py` and `ai_provider.py`. The page routes live in `server.py`; `/delete-account.html` needs it. The script then restarts `repcoach-backend`, so `/v1/workout-feedback` is unavailable for a few seconds.
 - `static/privacy-policy.html`, `support.html`, `terms.html`, `delete-account.html`.
+- `static/admin/` (`index.html`, `admin.js`, `admin.css`): the `/admin` page (L-D73). `server.py` serves it and builds `/admin/config.json` from two `.env` lines, `ADMIN_SUPABASE_URL` and `ADMIN_SUPABASE_PUBLISHABLE_KEY` (public values; a secret or service-role key is refused). Without them the page says "Not configured". After adding them, restart: `sudo systemctl restart repcoach-backend`. nginx serves `/admin/` with a strict CSP, `X-Robots-Tag: noindex` and `Referrer-Policy: no-referrer`; setup of the admin account and MFA: `supabase/README.md` (Admin web).
 - `repcoach-ai.nginx` as the nginx site, then reloads nginx after `nginx -t`.
 
 It refuses to run unless:
@@ -25,7 +26,7 @@ It refuses to run unless:
 - the clone is at that commit;
 - the clone has no local changes under `rep-counter-ai-main/backend`.
 
-It backs up everything it replaces first, and restores the backup by itself if any later step fails. Its last check fetches each public page.
+It backs up everything it replaces first, and restores the backup by itself if any later step fails. Its last check fetches each public page, and the `/admin/` headers (CSP, noindex).
 
 ### Run it by hand on the VPS
 

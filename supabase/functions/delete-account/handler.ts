@@ -1,5 +1,8 @@
 // delete-account (D-12, App Store guideline 5.1.1(v)).
 //
+// The deletion steps themselves are shared with admin-api
+// (_shared/account_deletion.ts).
+//
 // Pure request handling with injected dependencies, so it is unit-tested
 // without Supabase or Apple (handler_test.ts). index.ts wires the real ones.
 //
@@ -9,23 +12,18 @@
 // delete the auth user (FKs with ON DELETE CASCADE remove anything left).
 // Tokens, codes and error details are never logged or returned.
 
-export interface DeleteAccountDeps {
+import {
+  type AccountDeletionSteps,
+  runAccountDeletion,
+} from "../_shared/account_deletion.ts";
+
+export interface DeleteAccountDeps extends AccountDeletionSteps {
   /** Resolves the bearer token to a user id, or null when invalid. */
   getUserId(jwt: string): Promise<string | null>;
   /** Whether the Apple secrets are configured in this function. */
   appleConfigured: boolean;
   /** Exchanges the code and revokes the Apple token; true on success. */
   revokeApple(authorizationCode: string): Promise<boolean>;
-  /**
-   * Deletes the user's beta session objects in R2 and aborts their
-   * unfinished uploads (L-D72). Absent when R2 is not configured
-   * (production). Throws on failure, which stops the deletion.
-   */
-  deleteBetaObjects?(userId: string): Promise<void>;
-  /** Deletes rows owned by the user in public tables. */
-  deleteUserData(userId: string): Promise<void>;
-  /** Deletes the auth user (auth.admin.deleteUser). */
-  deleteUser(userId: string): Promise<void>;
   log?(event: string, fields?: Record<string, unknown>): void;
 }
 
@@ -91,22 +89,12 @@ export async function handleDeleteAccount(
     log("apple_revoke", { ok: appleRevoked });
   }
 
-  // R2 before the rows: the rows say which uploads to abort, and a failure
-  // here leaves everything in place so the user can try again.
-  if (deps.deleteBetaObjects) {
-    try {
-      await deps.deleteBetaObjects(userId);
-    } catch {
-      log("delete_failed", { step: "beta_objects" });
-      return json(500, { error: "delete_failed" });
-    }
-  }
-
-  try {
-    await deps.deleteUserData(userId);
-    await deps.deleteUser(userId);
-  } catch {
-    log("delete_failed");
+  const result = await runAccountDeletion(deps, userId);
+  if (!result.ok) {
+    log(
+      "delete_failed",
+      result.step === "beta_objects" ? { step: "beta_objects" } : undefined,
+    );
     return json(500, { error: "delete_failed" });
   }
   log("deleted", { apple_revoked: appleRevoked });

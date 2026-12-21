@@ -5,6 +5,9 @@
 #   - backend/server.py and backend/ai_provider.py (the page routes live in
 #     server.py; /delete-account.html needs it), then restarts repcoach-backend;
 #   - backend/static/{privacy-policy,support,terms,delete-account}.html;
+#   - backend/static/admin/{index.html,admin.js,admin.css} (/admin, L-D73;
+#     its config.json is served by server.py from .env ADMIN_SUPABASE_URL and
+#     ADMIN_SUPABASE_PUBLISHABLE_KEY, which this script never prints);
 #   - backend/deploy/repcoach-ai.nginx as the nginx site, then reloads nginx.
 # It does not touch .env, the systemd unit, rate limits or log rotation
 # (b7_apply.sh does those).
@@ -40,6 +43,7 @@ EXPECTED_SHA="${EXPECTED_SHA:-}"
 
 SRC="$REPO_DIR/rep-counter-ai-main/backend"
 PAGES=(privacy-policy.html support.html terms.html delete-account.html)
+ADMIN_FILES=(index.html admin.js admin.css)
 
 fail() { echo "web_apply: $*" >&2; exit 2; }
 
@@ -60,7 +64,13 @@ for page in "${PAGES[@]}"; do
   [[ -s "$SRC/static/$page" ]] || fail "missing $SRC/static/$page"
 done
 python3 -m py_compile "$SRC/server.py" "$SRC/ai_provider.py"
+for f in "${ADMIN_FILES[@]}"; do
+  [[ -s "$SRC/static/admin/$f" ]] || fail "missing $SRC/static/admin/$f"
+done
 grep -q 'DELETE_ACCOUNT_PAGE_PATH' "$SRC/server.py" || fail "server.py has no delete-account route"
+grep -q 'ADMIN_FILES' "$SRC/server.py" || fail "server.py has no /admin route"
+grep -q 'location \^~ /admin/' "$SRC/deploy/repcoach-ai.nginx" \
+  || fail "nginx site has no /admin location"
 grep -q 'location = /delete-account.html' "$SRC/deploy/repcoach-ai.nginx" \
   || fail "nginx site has no delete-account location"
 for cmd in nginx systemctl curl; do
@@ -105,6 +115,10 @@ install -m 0644 "$SRC/ai_provider.py" "$APP_DIR/ai_provider.py"
 for page in "${PAGES[@]}"; do
   install -m 0644 "$SRC/static/$page" "$APP_DIR/static/$page"
 done
+install -d -m 0755 "$APP_DIR/static/admin"
+for f in "${ADMIN_FILES[@]}"; do
+  install -m 0644 "$SRC/static/admin/$f" "$APP_DIR/static/admin/$f"
+done
 sudo install -m 0644 "$SRC/deploy/repcoach-ai.nginx" "$NGINX_SITE"
 
 # 5. Validate, restart the backend, reload nginx.
@@ -134,6 +148,16 @@ check_page privacy-policy.html "delete-account.html"
 check_page support.html "delete-account.html"
 check_page delete-account.html "RepCoach AI account deletion request"
 check_page terms.html "RepCoach"
+check_page admin/ "RepCoach admin"
+# /admin must not be indexable and must carry the strict CSP.
+admin_headers="$(curl -fsS --max-time 10 -o /dev/null -D - "$PUBLIC_URL/admin/")"
+grep -qi '^x-robots-tag: noindex' <<<"$admin_headers"
+grep -qi "^content-security-policy: default-src 'none'" <<<"$admin_headers"
+echo "OK  $PUBLIC_URL/admin/ headers"
+if ! grep -q '^ADMIN_SUPABASE_URL=' "$APP_DIR/.env" \
+   || ! grep -q '^ADMIN_SUPABASE_PUBLISHABLE_KEY=' "$APP_DIR/.env"; then
+  echo "NOTE: /admin shows \"Not configured\" until ADMIN_SUPABASE_URL and ADMIN_SUPABASE_PUBLISHABLE_KEY are in $APP_DIR/.env (then restart repcoach-backend)"
+fi
 
 trap - ERR
 echo "WEB_DEPLOY=PASS sha=$sha"

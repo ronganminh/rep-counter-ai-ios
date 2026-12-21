@@ -37,6 +37,11 @@ Deno.serve((req) =>
       return error || !data.user ? null : data.user.id;
     },
     enabled: Deno.env.get("BETA_UPLOAD_ENABLED") === "true",
+    async betaAllowed(userId) {
+      const { data, error } = await admin.auth.admin.getUserById(userId);
+      if (error || !data.user) throw new Error("getUserById failed");
+      return data.user.app_metadata?.repcoach_beta_upload !== false;
+    },
     supabaseUrl,
     r2,
     db: {

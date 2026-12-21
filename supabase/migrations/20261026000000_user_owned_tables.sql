@@ -34,7 +34,7 @@ create policy "profiles: owner can update"
 -- service role in delete-account.
 
 -- Template for later user-owned tables (keep in sync with USER_TABLES in
--- functions/delete-account/index.ts):
+-- functions/_shared/account_deletion.ts):
 --   user_id uuid not null references auth.users (id) on delete cascade,
 --   + enable row level security, explicit grants to authenticated,
 --   + policies with (select auth.uid()) = user_id.
