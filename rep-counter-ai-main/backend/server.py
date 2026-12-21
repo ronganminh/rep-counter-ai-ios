@@ -1,6 +1,7 @@
 """RepCoach workout-feedback API with strict contracts and swappable AI providers."""
 from __future__ import annotations
 
+import base64
 import json
 import math
 import os
@@ -35,6 +36,17 @@ TERMS_PAGE_PATH = Path(__file__).with_name("static") / "terms.html"
 DELETE_ACCOUNT_PAGE_PATH = (
     Path(__file__).with_name("static") / "delete-account.html"
 )
+# /admin (L-D73): static files only; the data comes from the admin-api Edge
+# Function. config.json is built from .env (ADMIN_SUPABASE_URL,
+# ADMIN_SUPABASE_PUBLISHABLE_KEY: public values, never the service key).
+ADMIN_DIR = Path(__file__).with_name("static") / "admin"
+ADMIN_FILES = {
+    "/admin/": ("index.html", "text/html; charset=utf-8"),
+    "/admin/index.html": ("index.html", "text/html; charset=utf-8"),
+    "/admin/admin.js": ("admin.js", "text/javascript; charset=utf-8"),
+    "/admin/admin.css": ("admin.css", "text/css; charset=utf-8"),
+}
+SUPABASE_URL_PATTERN = re.compile(r"^https://[a-z0-9]{20}\.supabase\.co$")
 
 CORE_FIELDS = {
     "exercise",
@@ -73,6 +85,29 @@ def load_env() -> None:
             continue
         key, value = line.split("=", 1)
         os.environ.setdefault(key.strip(), value.strip())
+
+
+def admin_config() -> dict | None:
+    """The /admin page's public settings, or None when not configured."""
+    url = os.environ.get("ADMIN_SUPABASE_URL", "").strip().rstrip("/")
+    key = os.environ.get("ADMIN_SUPABASE_PUBLISHABLE_KEY", "").strip()
+    if not SUPABASE_URL_PATTERN.match(url) or not key:
+        return None
+    # A secret / service_role key must never reach a browser.
+    if key.startswith("sb_secret_") or '"service_role"' in _jwt_payload(key):
+        return None
+    return {"supabase_url": url, "publishable_key": key}
+
+
+def _jwt_payload(token: str) -> str:
+    parts = token.split(".")
+    if len(parts) != 3:
+        return ""
+    try:
+        pad = "=" * (-len(parts[1]) % 4)
+        return base64.urlsafe_b64decode(parts[1] + pad).decode("utf-8", "replace")
+    except (ValueError, UnicodeError):
+        return ""
 
 
 def _require_int(
@@ -377,6 +412,31 @@ class Handler(BaseHTTPRequestHandler):
                 body,
                 content_type="text/html; charset=utf-8",
             )
+            return
+        if route == "/admin":
+            self.send_response(301)
+            self.send_header("location", "/admin/")
+            self.send_header("content-length", "0")
+            self.send_header("cache-control", "no-store")
+            self.send_header("x-request-id", self._ensure_request_id())
+            self.end_headers()
+            self._log_response(301)
+            return
+        if route in ADMIN_FILES:
+            name, content_type = ADMIN_FILES[route]
+            try:
+                body = (ADMIN_DIR / name).read_bytes()
+            except OSError:
+                self.reply(500, error_response("SERVER_ERROR"))
+                return
+            self.reply_content(200, body, content_type=content_type)
+            return
+        if route == "/admin/config.json":
+            config = admin_config()
+            if config is None:
+                self.reply(404, error_response("NOT_CONFIGURED"))
+            else:
+                self.reply(200, config)
             return
         if route == "/ready":
             if provider_configuration_ready():

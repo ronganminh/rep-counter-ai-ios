@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <title>RepCoach admin</title>
+  <link rel="stylesheet" href="/admin/admin.css">
+  <script src="/admin/admin.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <h1>RepCoach admin</h1>
+    <span id="who" class="muted"></span>
+    <button id="sign-out" type="button" hidden>Sign out</button>
+  </header>
+
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+
+  <main>
+    <section id="view-config" hidden>
+      <h2>Not configured</h2>
+      <p>The server has no <code>ADMIN_SUPABASE_URL</code> /
+        <code>ADMIN_SUPABASE_PUBLISHABLE_KEY</code> in its <code>.env</code>.
+        See <code>supabase/README.md</code> (Admin web).</p>
+    </section>
+
+    <section id="view-login" hidden>
+      <h2>Sign in</h2>
+      <form id="login-form" class="stack">
+        <label>Email <input name="email" type="email" autocomplete="username" required></label>
+        <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+        <button type="submit">Sign in</button>
+      </form>
+      <div class="row">
+        <button type="button" data-provider="google">Sign in with Google</button>
+        <button type="button" data-provider="apple">Sign in with Apple</button>
+      </div>
+      <p class="muted">Only accounts in <code>admin_users</code> with
+        two-factor authentication (TOTP) can use this page.</p>
+    </section>
+
+    <section id="view-mfa" hidden>
+      <h2>Two-factor authentication</h2>
+      <div id="mfa-enroll" hidden>
+        <p>Scan this code with an authenticator app (1Password, Google
+          Authenticator, Authy…), then enter the 6-digit code.</p>
+        <img id="mfa-qr" alt="TOTP QR code" width="200" height="200">
+        <p>Or enter this key: <code id="mfa-secret"></code></p>
+      </div>
+      <form id="mfa-form" class="stack">
+        <label>6-digit code <input name="code" inputmode="numeric" autocomplete="one-time-code"
+          pattern="[0-9]{6}" maxlength="6" required></label>
+        <button type="submit">Verify</button>
+      </form>
+    </section>
+
+    <section id="view-app" hidden>
+      <nav class="tabs" aria-label="Sections">
+        <button type="button" data-tab="overview" aria-pressed="true">Overview</button>
+        <button type="button" data-tab="users" aria-pressed="false">Users</button>
+        <button type="button" data-tab="create" aria-pressed="false">Create accounts</button>
+      </nav>
+
+      <div id="tab-overview" class="tab">
+        <div class="cards" id="overview-cards"></div>
+        <h3>Workouts per week (North Star)</h3>
+        <table><thead><tr><th>Week</th><th>Workouts</th><th>Users</th></tr></thead>
+          <tbody id="overview-weeks"></tbody></table>
+        <h3>Beta video storage</h3>
+        <p><meter id="overview-beta" min="0" max="1" low="0.75" high="0.857" optimum="0"></meter>
+          <span id="overview-beta-text"></span></p>
+        <h3>AI requests this month</h3>
+        <table><tbody id="overview-ai"></tbody></table>
+        <p class="muted">AI cost is not in the database; check the provider dashboard.</p>
+        <button type="button" id="overview-refresh">Refresh</button>
+      </div>
+
+      <div id="tab-users" class="tab" hidden>
+        <form id="users-form" class="row">
+          <input name="search" type="search" placeholder="Search email" maxlength="120">
+          <select name="filter">
+            <option value="">All</option>
+            <option value="tester">Testers</option>
+            <option value="reviewer">Reviewers</option>
+            <option value="beta">Beta (videos / reports)</option>
+            <option value="banned">Banned</option>
+            <option value="admin">Admins</option>
+          </select>
+          <button type="submit">Search</button>
+        </form>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Email</th><th>Type</th><th>Provider</th><th>Created</th><th>Last sign-in</th>
+              <th>Workouts</th><th>Reps</th><th>AI left</th><th>AI used</th><th>Beta</th><th></th></tr></thead>
+            <tbody id="users-rows"></tbody>
+          </table>
+        </div>
+        <div class="row">
+          <button type="button" id="users-prev">Previous</button>
+          <span id="users-page" class="muted"></span>
+          <button type="button" id="users-next">Next</button>
+        </div>
+
+        <section id="detail" hidden>
+          <h2 id="detail-title"></h2>
+          <dl id="detail-facts" class="facts"></dl>
+          <div class="row wrap">
+            <label>Credits <input id="credit-amount" type="number" min="-1000" max="1000" step="1" value="10"></label>
+            <button type="button" data-act="credits_add">Add</button>
+            <button type="button" data-act="credits_set">Set balance</button>
+            <button type="button" data-act="ban">Ban</button>
+            <button type="button" data-act="unban">Unban</button>
+            <button type="button" data-act="send_password_reset">Send password reset</button>
+            <button type="button" data-act="reset_tester">Reset tester</button>
+            <button type="button" data-act="delete_user" class="danger">Delete account…</button>
+          </div>
+          <h3>Workouts</h3>
+          <div class="scroll"><table><thead><tr><th>Started</th><th>Exercise</th><th>Reps</th><th>Seconds</th><th>Manual</th></tr></thead>
+            <tbody id="detail-workouts"></tbody></table></div>
+          <h3>AI requests</h3>
+          <div class="scroll"><table><thead><tr><th>Time</th><th>Kind</th><th>Credits</th><th>Refunded</th><th></th></tr></thead>
+            <tbody id="detail-ai"></tbody></table></div>
+          <pre id="detail-ai-content" hidden></pre>
+          <h3>"Count wrong?" reports</h3>
+          <div class="scroll"><table><thead><tr><th>Time</th><th>Exercise</th><th>App</th><th>Tester</th><th>Angle</th><th>Version</th></tr></thead>
+            <tbody id="detail-feedback"></tbody></table></div>
+          <h3>Beta videos</h3>
+          <div class="scroll"><table><thead><tr><th>Time</th><th>Exercise</th><th>Size</th><th>Status</th><th></th></tr></thead>
+            <tbody id="detail-videos"></tbody></table></div>
+          <h3>Admin actions on this account</h3>
+          <div class="scroll"><table><thead><tr><th>Time</th><th>Action</th><th>Admin</th></tr></thead>
+            <tbody id="detail-audit"></tbody></table></div>
+        </section>
+      </div>
+
+      <div id="tab-create" class="tab" hidden>
+        <h2>New account</h2>
+        <form id="create-form" class="stack">
+          <label>Email <input name="email" type="email" required maxlength="254"></label>
+          <label>Type
+            <select name="type">
+              <option value="user">User</option>
+              <option value="tester">Tester</option>
+              <option value="reviewer">Reviewer</option>
+            </select>
+          </label>
+          <label>Initial AI credits (empty = the weekly allowance)
+            <input name="credits" type="number" min="0" max="1000" step="1"></label>
+          <label class="check"><input name="beta_upload" type="checkbox" checked> May send beta videos</label>
+          <label class="check"><input name="sample_history" type="checkbox"> Attach sample workout history (like the reviewer accounts)</label>
+          <fieldset>
+            <legend>Password</legend>
+            <label class="check"><input name="password_mode" type="radio" value="invite" checked>
+              Email an invite (the person sets their own password)</label>
+            <label class="check"><input name="password_mode" type="radio" value="generated">
+              Generate a password and show it once (for addresses that get no mail)</label>
+          </fieldset>
+          <button type="submit">Create account</button>
+        </form>
+
+        <h2>Testers in bulk</h2>
+        <form id="batch-form" class="stack">
+          <label>How many (next free tester numbers, max 10)
+            <input name="count" type="number" min="1" max="10" step="1" value="3" required></label>
+          <label>Initial AI credits (empty = the weekly allowance)
+            <input name="credits" type="number" min="0" max="1000" step="1"></label>
+          <label class="check"><input name="beta_upload" type="checkbox" checked> May send beta videos</label>
+          <button type="submit">Create testers</button>
+        </form>
+        <p class="muted">At most 20 new accounts per hour. Admins can only be added with SQL.</p>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="secret-dialog">
+    <h2>Save these passwords now</h2>
+    <p>They are shown only once and are not stored anywhere.</p>
+    <table><tbody id="secret-rows"></tbody></table>
+    <form method="dialog"><button type="submit">Done</button></form>
+  </dialog>
+
+  <dialog id="delete-dialog">
+    <h2>Delete this account?</h2>
+    <p>Everything is removed: workouts, plans, credits, reports, beta videos and the
+      login. This cannot be undone. Type the account's email to confirm.</p>
+    <form id="delete-form" method="dialog" class="stack">
+      <input name="confirm" type="email" required autocomplete="off">
+      <div class="row">
+        <button value="cancel" formnovalidate>Cancel</button>
+        <button value="delete" class="danger">Delete</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
