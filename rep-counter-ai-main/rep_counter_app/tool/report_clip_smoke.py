@@ -134,7 +134,8 @@ def per_set(clip: dict, samples: list[dict[str, str]]) -> list[dict]:
             "first_countable_s": countable[0] / 1000 if countable else None,
             "first_count_by_s": first_count / 1000 if first_count else None,
             "eye_reps_before_first_count": (
-                sum(1 for t in st["image_left_ms"] + st["image_right_ms"]
+                sum(1 for t in st.get("rep_times_ms",
+                                       st.get("image_left_ms", []) + st.get("image_right_ms", []))
                     if first_count is not None and t < first_count - 5000)
                 if first_count else st["reps"]),
             "stuck": not countable,

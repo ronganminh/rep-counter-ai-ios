@@ -63,10 +63,14 @@ void main() {
           var total = 0;
           var lastEnd = -1;
           for (final s in sets) {
-            final reps = [
-              ...(s['image_left_ms'] as List).cast<int>(),
-              ...(s['image_right_ms'] as List).cast<int>(),
-            ];
+            // Curl sets list each side of the picture; push-up sets list
+            // one rep time per rep (`rep_times_ms`).
+            final reps = s.containsKey('rep_times_ms')
+                ? (s['rep_times_ms'] as List).cast<int>()
+                : [
+                    ...(s['image_left_ms'] as List).cast<int>(),
+                    ...(s['image_right_ms'] as List).cast<int>(),
+                  ];
             expect(s['reps'], reps.length, reason: 'set ${s['set']}');
             total += reps.length;
             final walkIn = s['walk_in_ms'] as int;
@@ -89,7 +93,8 @@ void main() {
           // Plan 11 PR B: whole-body Pexels clips, kept out of the repo.
           final id = c['pexels_id'] as String;
           expect(entry.key, endsWith('-$id'));
-          expect(c['exercise'], anyOf('push_up', 'curl', 'squat', 'situp', 'jumping_jack'));
+          expect(c['exercise'],
+              anyOf('push_up', 'curl', 'squat', 'situp', 'jumping_jack'));
           expect(c['loops'], 1);
           expect(c['license'], 'Pexels License');
           expect(c['credit'], 'pexels.com/video/$id');
