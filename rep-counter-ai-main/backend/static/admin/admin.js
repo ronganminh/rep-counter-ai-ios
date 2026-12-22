@@ -27,10 +27,22 @@
 
   // ---------------------------------------------------------------- helpers
 
+  // Messages appear as a toast: errors stay (role=alert) until the next
+  // message, other messages fade after a few seconds.
+  let toastTimer = null;
   function status(text, isError = false) {
     const el = $("status");
+    clearTimeout(toastTimer);
     el.textContent = text || "";
+    el.hidden = !text;
     el.classList.toggle("error", Boolean(isError));
+    el.classList.toggle("ok", Boolean(text) && !isError);
+    el.setAttribute("role", isError ? "alert" : "status");
+    if (text && !isError && !text.endsWith("…")) {
+      toastTimer = setTimeout(() => {
+        el.hidden = true;
+      }, 5000);
+    }
   }
 
   function show(view) {
@@ -62,8 +74,45 @@
     while (node.firstChild) node.removeChild(node.firstChild);
   }
 
-  const when = (iso) => (iso ? new Date(iso).toLocaleString() : "—");
+  // A table body with no rows gets one row of guidance instead.
+  function emptyRow(tbody, title, hint) {
+    const tr = document.createElement("tr");
+    tr.className = "empty-row";
+    const td = document.createElement("td");
+    td.className = "empty";
+    td.colSpan = tbody.closest("table").querySelectorAll("thead th").length || 2;
+    td.appendChild(el("b", title));
+    if (hint) td.appendChild(el("span", hint));
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+  }
+
+  function badge(text, kind) {
+    return el("span", text, "badge badge-" + kind);
+  }
+
+  function badges(list) {
+    const wrap = el("span", null, "badges");
+    for (const [text, kind] of list) wrap.appendChild(badge(text, kind));
+    return wrap;
+  }
+
+  function smallButton(text) {
+    const b = el("button", text, "btn btn-sm");
+    b.type = "button";
+    return b;
+  }
+
+  const TYPE_LABEL = { user: "người dùng", tester: "tester", reviewer: "reviewer" };
+
+  const when = (iso) =>
+    iso
+      ? new Date(iso).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" })
+      : "—";
   const mb = (n) => (Number(n) / (1024 * 1024)).toFixed(1) + " MB";
+  const gb = (n) =>
+    (Number(n) / (1024 * 1024 * 1024)).toLocaleString("vi-VN", { maximumFractionDigits: 1 });
+  const num = (n) => Number(n || 0).toLocaleString("vi-VN");
 
   function b64url(bytes) {
     let s = "";
@@ -131,7 +180,7 @@
   }
 
   async function token() {
-    if (!session) throw new Error("Not signed in");
+    if (!session) throw new Error("Chưa đăng nhập");
     if (Date.now() > session.expires_at - 60_000) {
       const t = await authFetch("/token?grant_type=refresh_token", {
         body: { refresh_token: session.refresh_token },
@@ -163,17 +212,17 @@
   }
 
   const MESSAGES = {
-    forbidden: "This account is not an admin (admin_users).",
-    mfa_required: "Two-factor authentication is required.",
-    rate_limited: "Too many requests. Wait a minute and try again.",
-    confirm_mismatch: "The email you typed does not match.",
-    not_a_tester: "Only testerK@repcoach-ai.duckdns.org accounts can be reset.",
-    self_action: "You cannot do this to your own account.",
-    email_taken: "An account with this email already exists.",
-    invalid_type: "Admins can only be added with SQL.",
-    audit_failed: "The audit log could not be written, so nothing was done.",
-    video_unavailable: "R2 is not configured on this project.",
-    not_ready: "This video has not finished uploading.",
+    forbidden: "Tài khoản này không phải admin (admin_users).",
+    mfa_required: "Cần xác thực hai lớp.",
+    rate_limited: "Quá nhiều yêu cầu. Đợi một phút rồi thử lại.",
+    confirm_mismatch: "Email bạn gõ không khớp.",
+    not_a_tester: "Chỉ reset được tài khoản testerK@repcoach-ai.duckdns.org.",
+    self_action: "Không thể làm việc này với chính tài khoản của bạn.",
+    email_taken: "Đã có tài khoản dùng email này.",
+    invalid_type: "Admin chỉ thêm được bằng SQL.",
+    audit_failed: "Không ghi được audit log nên chưa làm gì cả.",
+    video_unavailable: "Project này chưa cấu hình R2.",
+    not_ready: "Video này chưa tải lên xong.",
   };
 
   // ------------------------------------------------------------ sign-in
@@ -181,7 +230,7 @@
   async function signInPassword(e) {
     e.preventDefault();
     const f = new FormData(e.target);
-    status("Signing in…");
+    status("Đang đăng nhập…");
     try {
       const t = await authFetch("/token?grant_type=password", {
         body: { email: f.get("email"), password: f.get("password") },
@@ -204,7 +253,7 @@
     try {
       sessionStorage.setItem(VERIFIER_KEY, verifier);
     } catch {
-      status("Session storage is blocked; use email sign-in.", true);
+      status("Trình duyệt chặn sessionStorage; hãy đăng nhập bằng email.", true);
       return;
     }
     const u = new URL(cfg.supabase_url + "/auth/v1/authorize");
@@ -234,7 +283,7 @@
       // handled below
     }
     if (!verifier) {
-      status("Sign-in expired, please try again.", true);
+      status("Phiên đăng nhập đã hết hạn, hãy thử lại.", true);
       return;
     }
     const t = await authFetch("/token?grant_type=pkce", {
@@ -253,7 +302,7 @@
     }
     store(null);
     current = null;
-    status("Signed out.");
+    status("Đã đăng xuất.");
     show("login");
   }
 
@@ -306,7 +355,7 @@
   async function verifyMfa(e) {
     e.preventDefault();
     const code = String(new FormData(e.target).get("code") || "").trim();
-    status("Verifying…");
+    status("Đang xác minh…");
     try {
       const ch = await authFetch(
         "/factors/" + encodeURIComponent(factorId) + "/challenge",
@@ -363,6 +412,14 @@
 
   // ------------------------------------------------------------ overview
 
+  function statCard(label, value, sub) {
+    const c = el("div", null, "card stat");
+    c.appendChild(el("span", label, "stat-label"));
+    c.appendChild(el("span", value, "stat-value"));
+    if (sub) c.appendChild(el("span", sub, "stat-sub"));
+    return c;
+  }
+
   async function loadOverview() {
     try {
       const o = await api("overview");
@@ -370,31 +427,48 @@
       clear(cards);
       const weeks = o.workouts_per_week || [];
       const thisWeek = weeks.length ? weeks[weeks.length - 1].workouts : 0;
-      for (
-        const [label, value] of [
-          ["Users", o.users],
-          ["Active today", o.dau],
-          ["Active 7 days", o.wau],
-          ["Workouts this week", thisWeek],
-        ]
-      ) {
-        const c = el("div", null, "card");
-        c.appendChild(el("b", value));
-        c.appendChild(el("span", label, "muted"));
-        cards.appendChild(c);
-      }
+      const kinds = Object.entries(o.ai_requests_month || {});
+      const aiTotal = kinds.reduce((n, [, v]) => n + Number(v || 0), 0);
+      cards.appendChild(statCard("Tổng người dùng", num(o.users)));
+      cards.appendChild(
+        statCard("Hoạt động 7 ngày (WAU)", num(o.wau), "Hôm nay (DAU): " + num(o.dau)),
+      );
+      cards.appendChild(statCard("Buổi tập tuần này", num(thisWeek), "North Star"));
+      const ratio = o.beta_cap_bytes ? o.beta_bytes / o.beta_cap_bytes : 0;
+      const beta = statCard(
+        "Kho video beta",
+        gb(o.beta_bytes) + " GB",
+        "trên " + gb(o.beta_cap_bytes) + " GB · " + Math.round(ratio * 100) + "% đã dùng",
+      );
+      const bar = el("div", null, "bar");
+      bar.setAttribute("role", "progressbar");
+      bar.setAttribute("aria-label", "Kho video beta");
+      bar.setAttribute("aria-valuemin", "0");
+      bar.setAttribute("aria-valuemax", "100");
+      bar.setAttribute("aria-valuenow", String(Math.round(ratio * 100)));
+      const fill = el(
+        "div",
+        null,
+        "bar-fill" + (ratio >= 0.86 ? " bad" : ratio >= 0.7 ? " warn" : ""),
+      );
+      fill.style.width = Math.min(ratio, 1) * 100 + "%"; // CSSOM, allowed by the CSP
+      bar.appendChild(fill);
+      beta.appendChild(bar);
+      cards.appendChild(beta);
+      cards.appendChild(statCard("AI requests tháng này", num(aiTotal)));
+
       const tb = $("overview-weeks");
       clear(tb);
       for (const w of weeks) tb.appendChild(row([w.week, w.workouts, w.users]));
-      const ratio = o.beta_cap_bytes ? o.beta_bytes / o.beta_cap_bytes : 0;
-      $("overview-beta").value = Math.min(ratio, 1);
-      $("overview-beta-text").textContent = mb(o.beta_bytes) + " of " +
-        mb(o.beta_cap_bytes) + " (" + (ratio * 100).toFixed(1) + "%)";
+      if (!weeks.length) {
+        emptyRow(tb, "Chưa có buổi tập nào", "Số liệu xuất hiện khi người dùng đồng bộ buổi tập.");
+      }
       const ai = $("overview-ai");
       clear(ai);
-      const kinds = Object.entries(o.ai_requests_month || {});
-      if (!kinds.length) ai.appendChild(row(["No AI requests yet", ""]));
       for (const [k, n] of kinds) ai.appendChild(row([k, n]));
+      if (!kinds.length) {
+        emptyRow(ai, "Chưa có AI request nào trong tháng", "AI Coach chưa được dùng tháng này.");
+      }
     } catch (err) {
       status(err.message, true);
     }
@@ -414,15 +488,15 @@
       const tb = $("users-rows");
       clear(tb);
       for (const u of r.users) {
-        const open = el("button", "Open");
-        open.type = "button";
+        const open = smallButton("Mở");
         open.addEventListener("click", () => openUser(u.id));
-        const tags = [u.account_type];
-        if (u.admin) tags.push("admin");
-        if (u.banned) tags.push("banned");
-        tb.appendChild(row([
+        const tags = [[TYPE_LABEL[u.account_type] || u.account_type, u.account_type]];
+        if (u.admin) tags.push(["admin", "admin"]);
+        if (u.banned) tags.push(["bị chặn", "banned"]);
+        if (u.beta_sessions || u.beta_feedback) tags.push(["beta", "beta"]);
+        const tr = row([
           u.email,
-          tags.join(", "),
+          badges(tags),
           u.provider,
           when(u.created_at),
           when(u.last_sign_in_at),
@@ -430,15 +504,26 @@
           u.reps,
           u.ai_credits,
           u.ai_used,
-          (u.beta_upload ? "on" : "off") + " · " + u.beta_sessions + " videos · " +
-          u.beta_feedback + " reports",
+          (u.beta_upload ? "bật" : "tắt") + " · " + u.beta_sessions + " video · " +
+          u.beta_feedback + " báo cáo",
           open,
-        ]));
+        ]);
+        for (const i of [5, 6, 7, 8]) tr.children[i].className = "num";
+        tb.appendChild(tr);
+      }
+      if (!r.users.length) {
+        emptyRow(
+          tb,
+          page.search || page.filter ? "Không tìm thấy người dùng nào" : "Chưa có người dùng",
+          page.search || page.filter
+            ? "Thử từ khoá khác hoặc chọn bộ lọc “Tất cả”."
+            : "Tạo tài khoản ở tab “Tạo tài khoản”.",
+        );
       }
       const end = Math.min(page.offset + PAGE_SIZE, page.total);
       $("users-page").textContent = page.total
-        ? page.offset + 1 + "–" + end + " of " + page.total
-        : "No users";
+        ? page.offset + 1 + "–" + end + " / " + page.total
+        : "Không có kết quả";
       $("users-prev").disabled = page.offset === 0;
       $("users-next").disabled = end >= page.total;
     } catch (err) {
@@ -451,7 +536,14 @@
       const d = await api("user_detail", { user_id: id });
       current = d.user;
       $("detail").hidden = false;
-      $("detail-title").textContent = d.user.email || d.user.id;
+      const title = $("detail-title");
+      clear(title);
+      title.appendChild(document.createTextNode(d.user.email || d.user.id));
+      const tags = [[TYPE_LABEL[d.user.account_type] || d.user.account_type, d.user.account_type]];
+      if (d.user.banned) tags.push(["bị chặn", "banned"]);
+      if (d.user.beta_upload) tags.push(["gửi video beta: bật", "on"]);
+      title.appendChild(document.createTextNode(" "));
+      title.appendChild(badges(tags));
       $("detail-ai-content").hidden = true;
       $("detail-ai-content").textContent = "";
       const facts = $("detail-facts");
@@ -459,83 +551,108 @@
       for (
         const [k, v] of [
           ["User id", d.user.id],
-          ["Type", d.user.account_type],
-          ["Sign-in", (d.user.providers || []).join(", ") || "email"],
-          ["Created", when(d.user.created_at)],
-          ["Last sign-in", when(d.user.last_sign_in_at)],
-          ["Banned", d.user.banned ? "yes" : "no"],
-          ["Beta videos allowed", d.user.beta_upload ? "yes" : "no"],
-          ["AI credits", d.ai_credits],
+          ["Loại", TYPE_LABEL[d.user.account_type] || d.user.account_type],
+          ["Đăng nhập bằng", (d.user.providers || []).join(", ") || "email"],
+          ["Ngày tạo", when(d.user.created_at)],
+          ["Đăng nhập gần nhất", when(d.user.last_sign_in_at)],
+          ["Bị chặn", d.user.banned ? "có" : "không"],
+          ["Cho gửi video beta", d.user.beta_upload ? "có" : "không"],
+          ["Credit AI", d.ai_credits],
           [
-            "Consent",
-            "Stored on the phone only (AI Coach v3, beta video consent).",
+            "Đồng ý (consent)",
+            "Chỉ lưu trên điện thoại (AI Coach v3, đồng ý video beta).",
           ],
         ]
       ) {
-        facts.appendChild(el("dt", k));
-        facts.appendChild(el("dd", v));
+        const item = el("div");
+        item.appendChild(el("dt", k));
+        item.appendChild(el("dd", v));
+        facts.appendChild(item);
       }
       const w = $("detail-workouts");
       clear(w);
       for (const x of d.workouts) {
-        w.appendChild(row([
+        const tr = row([
           when(x.started_at),
           x.exercise_id,
           x.reps,
           x.duration_seconds,
-          x.manual ? "yes" : "",
-        ]));
+          x.manual ? "có" : "",
+        ]);
+        tr.children[2].className = "num";
+        tr.children[3].className = "num";
+        w.appendChild(tr);
+      }
+      if (!d.workouts.length) {
+        emptyRow(w, "Chưa có buổi tập đồng bộ", "Buổi tập hiện ở đây khi app đồng bộ lên server.");
       }
       const ai = $("detail-ai");
       clear(ai);
       for (const x of d.ai_requests) {
         let view = "";
         if (x.has_content) {
-          view = el("button", "View answer");
-          view.type = "button";
+          view = smallButton("Xem câu trả lời");
           view.addEventListener("click", () => viewAi(x.request_id));
         }
-        ai.appendChild(row([
+        const tr = row([
           when(x.created_at),
           x.kind,
           x.amount,
-          x.refunded ? "yes" : "",
+          x.refunded ? "có" : "",
           view,
-        ]));
+        ]);
+        tr.children[2].className = "num";
+        ai.appendChild(tr);
+      }
+      if (!d.ai_requests.length) {
+        emptyRow(ai, "Chưa có AI request", "Người dùng này chưa dùng AI Coach.");
       }
       const fb = $("detail-feedback");
       clear(fb);
       for (const x of d.beta_feedback) {
-        fb.appendChild(row([
+        const tr = row([
           when(x.created_at),
           x.exercise_id,
           x.app_reps,
           x.user_reps,
           x.camera_angle,
           x.app_version,
-        ]));
+        ]);
+        tr.children[2].className = "num";
+        tr.children[3].className = "num";
+        fb.appendChild(tr);
+      }
+      if (!d.beta_feedback.length) {
+        emptyRow(fb, "Chưa có báo cáo “Đếm sai?”", "Báo cáo xuất hiện khi tester bấm “Đếm sai?” ở màn kết quả.");
       }
       const vids = $("detail-videos");
       clear(vids);
       for (const x of d.beta_sessions) {
         let watch = "";
         if (x.status === "complete") {
-          watch = el("button", "Open video (15 min link)");
-          watch.type = "button";
+          watch = smallButton("Mở video (link 15 phút)");
           watch.addEventListener("click", () => openVideo(x.id));
         }
-        vids.appendChild(row([
+        const tr = row([
           when(x.created_at),
           x.exercise_id,
           mb(x.bytes),
           x.status,
           watch,
-        ]));
+        ]);
+        tr.children[2].className = "num";
+        vids.appendChild(tr);
+      }
+      if (!d.beta_sessions.length) {
+        emptyRow(vids, "Chưa có video beta", "Video xuất hiện khi tester gửi một buổi tập từ app.");
       }
       const au = $("detail-audit");
       clear(au);
       for (const x of d.audit || []) {
         au.appendChild(row([when(x.created_at), x.action, x.admin_id]));
+      }
+      if (!(d.audit || []).length) {
+        emptyRow(au, "Chưa có thao tác admin nào", "Mọi thao tác ghi và mỗi lần xem chat / video đều hiện ở đây.");
       }
       $("detail").scrollIntoView({ behavior: "smooth" });
     } catch (err) {
@@ -544,7 +661,7 @@
   }
 
   async function viewAi(requestId) {
-    if (!confirm("Viewing this AI answer is recorded in the audit log. Continue?")) {
+    if (!confirm("Việc xem câu trả lời AI này được ghi vào audit log. Tiếp tục?")) {
       return;
     }
     try {
@@ -561,7 +678,7 @@
   }
 
   async function openVideo(sessionId) {
-    if (!confirm("Opening this video is recorded in the audit log. Continue?")) {
+    if (!confirm("Việc mở video này được ghi vào audit log. Tiếp tục?")) {
       return;
     }
     // Open the tab now (popup blockers), point it at the link when ready.
@@ -574,12 +691,18 @@
       if (tab) {
         tab.opener = null;
         tab.location.replace(r.url);
-      } else status("Allow pop-ups to open the video.", true);
+      } else status("Hãy cho phép pop-up để mở video.", true);
     } catch (err) {
       if (tab) tab.close();
       status(err.message, true);
     }
   }
+
+  const DONE = {
+    ban: "Đã chặn tài khoản.",
+    unban: "Đã mở chặn tài khoản.",
+    send_password_reset: "Đã gửi email đặt lại mật khẩu.",
+  };
 
   async function act(action) {
     if (!current) return;
@@ -597,7 +720,7 @@
           form.reset();
           try {
             await api("delete_user", { user_id: id, confirm_email: typed });
-            status("Account deleted.");
+            status("Đã xoá tài khoản.");
             $("detail").hidden = true;
             current = null;
             loadUsers();
@@ -610,8 +733,8 @@
       if (action === "reset_tester") {
         if (
           !confirm(
-            "Reset this tester? All their data and videos are deleted and the " +
-              "account is created again, empty, with a new password.",
+            "Reset tester này? Toàn bộ dữ liệu và video bị xoá, tài khoản được " +
+              "tạo lại từ đầu với mật khẩu mới.",
           )
         ) return;
         const r = await api("reset_tester", { user_id: id });
@@ -621,7 +744,7 @@
         loadUsers();
         return;
       }
-      if (action === "ban" && !confirm("Ban this account? They are signed out and cannot sign in.")) {
+      if (action === "ban" && !confirm("Chặn tài khoản này? Người dùng bị đăng xuất và không đăng nhập được nữa.")) {
         return;
       }
       const params = { user_id: id };
@@ -630,7 +753,9 @@
       }
       const r = await api(action, params);
       status(
-        action.startsWith("credits") ? "Credits: " + r.balance : "Done: " + action.replace(/_/g, " "),
+        action.startsWith("credits")
+          ? "Số dư credit: " + r.balance
+          : (DONE[action] || "Đã xong."),
       );
       openUser(id);
     } catch (err) {
@@ -645,15 +770,15 @@
     clear(tb);
     for (const a of accounts) {
       if (!a.password) continue;
-      const copy = el("button", "Copy");
+      const copy = el("button", "Sao chép", "btn btn-sm");
       copy.type = "button";
       const pw = a.password;
       copy.addEventListener("click", async () => {
         try {
           await navigator.clipboard.writeText(pw);
-          copy.textContent = "Copied";
+          copy.textContent = "Đã chép";
         } catch {
-          copy.textContent = "Copy failed";
+          copy.textContent = "Không chép được";
         }
       });
       tb.appendChild(row([a.email, el("code", pw), copy]));
@@ -689,8 +814,8 @@
       if (r.password) showSecrets([r]);
       status(
         r.mode === "invite"
-          ? "Invite sent to " + r.email + "."
-          : "Account " + r.email + " created.",
+          ? "Đã gửi email mời tới " + r.email + "."
+          : "Đã tạo tài khoản " + r.email + ".",
       );
     } catch (err) {
       status(err.message, true);
@@ -708,7 +833,7 @@
         beta_upload: f.get("beta_upload") === "on",
       });
       showSecrets(r.accounts);
-      status(r.accounts.length + " testers created.");
+      status("Đã tạo " + r.accounts.length + " tester.");
     } catch (err) {
       status(err.message, true);
     }
@@ -727,6 +852,8 @@
       show("config");
       return;
     }
+    // Presentation only: mark the staging project in the top bar.
+    $("env-badge").hidden = !String(cfg.supabase_url).includes("rvysencgtomkzwgdjaqh");
     $("login-form").addEventListener("submit", signInPassword);
     for (const b of document.querySelectorAll("[data-provider]")) {
       b.addEventListener("click", () => signInProvider(b.dataset.provider));

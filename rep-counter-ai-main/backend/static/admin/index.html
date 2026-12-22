@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="vi">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -11,187 +11,245 @@
   <script src="/admin/admin.js" defer></script>
 </head>
 <body>
-  <header class="top">
-    <h1>RepCoach admin</h1>
-    <span id="who" class="muted"></span>
-    <button id="sign-out" type="button" hidden>Sign out</button>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">R</span>
+        <span class="brand-name">RepCoach <span class="brand-sub">Admin</span></span>
+        <span id="env-badge" class="env-badge" hidden>STAGING</span>
+      </div>
+      <div class="topbar-user">
+        <span id="who" class="who"></span>
+        <button id="sign-out" type="button" class="btn btn-ghost" hidden>Đăng xuất</button>
+      </div>
+    </div>
   </header>
 
-  <p id="status" class="status" role="status" aria-live="polite"></p>
+  <div class="toast-wrap">
+    <p id="status" class="toast" role="status" aria-live="polite" hidden></p>
+  </div>
 
-  <main>
-    <section id="view-config" hidden>
-      <h2>Not configured</h2>
-      <p>The server has no <code>ADMIN_SUPABASE_URL</code> /
-        <code>ADMIN_SUPABASE_PUBLISHABLE_KEY</code> in its <code>.env</code>.
-        See <code>supabase/README.md</code> (Admin web).</p>
+  <main class="page">
+    <section id="view-config" class="auth-card card" hidden>
+      <h1 class="auth-title">Chưa cấu hình</h1>
+      <p>Máy chủ chưa có <code>ADMIN_SUPABASE_URL</code> /
+        <code>ADMIN_SUPABASE_PUBLISHABLE_KEY</code> trong <code>.env</code>.
+        Xem <code>supabase/README.md</code> (mục Admin web).</p>
     </section>
 
-    <section id="view-login" hidden>
-      <h2>Sign in</h2>
-      <form id="login-form" class="stack">
-        <label>Email <input name="email" type="email" autocomplete="username" required></label>
-        <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
-        <button type="submit">Sign in</button>
-      </form>
-      <div class="row">
-        <button type="button" data-provider="google">Sign in with Google</button>
-        <button type="button" data-provider="apple">Sign in with Apple</button>
+    <section id="view-login" class="auth-card card" hidden>
+      <h1 class="auth-title">Đăng nhập quản trị</h1>
+      <p class="muted">Chỉ tài khoản có trong <code>admin_users</code> và đã bật
+        xác thực hai lớp (TOTP) mới dùng được trang này.</p>
+      <div class="stack">
+        <button type="button" class="btn btn-provider" data-provider="google">Đăng nhập bằng Google</button>
+        <button type="button" class="btn btn-provider" data-provider="apple">Đăng nhập bằng Apple</button>
       </div>
-      <p class="muted">Only accounts in <code>admin_users</code> with
-        two-factor authentication (TOTP) can use this page.</p>
+      <p class="divider"><span>hoặc dùng email</span></p>
+      <form id="login-form" class="stack">
+        <label class="field">Email <input name="email" type="email" autocomplete="username" required></label>
+        <label class="field">Mật khẩu <input name="password" type="password" autocomplete="current-password" required></label>
+        <button type="submit" class="btn btn-primary btn-block">Đăng nhập</button>
+      </form>
     </section>
 
-    <section id="view-mfa" hidden>
-      <h2>Two-factor authentication</h2>
+    <section id="view-mfa" class="auth-card card" hidden>
+      <h1 class="auth-title">Xác thực hai lớp</h1>
       <div id="mfa-enroll" hidden>
-        <p>Scan this code with an authenticator app (1Password, Google
-          Authenticator, Authy…), then enter the 6-digit code.</p>
-        <img id="mfa-qr" alt="TOTP QR code" width="200" height="200">
-        <p>Or enter this key: <code id="mfa-secret"></code></p>
+        <p>Quét mã này bằng app xác thực (1Password, Google Authenticator,
+          Authy…), rồi nhập mã 6 số.</p>
+        <div class="qr-box"><img id="mfa-qr" alt="Mã QR TOTP" width="200" height="200"></div>
+        <p class="muted">Hoặc nhập khoá này: <code id="mfa-secret" class="secret"></code></p>
       </div>
       <form id="mfa-form" class="stack">
-        <label>6-digit code <input name="code" inputmode="numeric" autocomplete="one-time-code"
+        <label class="field">Mã 6 số <input name="code" class="otp" inputmode="numeric" autocomplete="one-time-code"
           pattern="[0-9]{6}" maxlength="6" required></label>
-        <button type="submit">Verify</button>
+        <button type="submit" class="btn btn-primary btn-block">Xác minh</button>
       </form>
     </section>
 
     <section id="view-app" hidden>
-      <nav class="tabs" aria-label="Sections">
-        <button type="button" data-tab="overview" aria-pressed="true">Overview</button>
-        <button type="button" data-tab="users" aria-pressed="false">Users</button>
-        <button type="button" data-tab="create" aria-pressed="false">Create accounts</button>
+      <nav class="tabs" aria-label="Mục">
+        <button type="button" class="tab-btn" data-tab="overview" aria-pressed="true">Tổng quan</button>
+        <button type="button" class="tab-btn" data-tab="users" aria-pressed="false">Người dùng</button>
+        <button type="button" class="tab-btn" data-tab="create" aria-pressed="false">Tạo tài khoản</button>
       </nav>
 
       <div id="tab-overview" class="tab">
-        <div class="cards" id="overview-cards"></div>
-        <h3>Workouts per week (North Star)</h3>
-        <table><thead><tr><th>Week</th><th>Workouts</th><th>Users</th></tr></thead>
-          <tbody id="overview-weeks"></tbody></table>
-        <h3>Beta video storage</h3>
-        <p><meter id="overview-beta" min="0" max="1" low="0.75" high="0.857" optimum="0"></meter>
-          <span id="overview-beta-text"></span></p>
-        <h3>AI requests this month</h3>
-        <table><tbody id="overview-ai"></tbody></table>
-        <p class="muted">AI cost is not in the database; check the provider dashboard.</p>
-        <button type="button" id="overview-refresh">Refresh</button>
+        <div class="section-head">
+          <h2>Tổng quan</h2>
+          <button type="button" id="overview-refresh" class="btn">Làm mới</button>
+        </div>
+        <div class="stats" id="overview-cards"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Buổi tập mỗi tuần <span class="muted">(North Star)</span></h3>
+            <div class="scroll">
+              <table class="table"><thead><tr><th>Tuần</th><th>Buổi tập</th><th>Người tập</th></tr></thead>
+                <tbody id="overview-weeks"></tbody></table>
+            </div>
+          </div>
+          <div class="card">
+            <h3>AI requests tháng này</h3>
+            <div class="scroll">
+              <table class="table"><thead><tr><th>Loại</th><th>Số lượt</th></tr></thead>
+                <tbody id="overview-ai"></tbody></table>
+            </div>
+            <p class="muted small">Chi phí AI không có trong database; xem trên dashboard của nhà cung cấp.</p>
+          </div>
+        </div>
       </div>
 
       <div id="tab-users" class="tab" hidden>
-        <form id="users-form" class="row">
-          <input name="search" type="search" placeholder="Search email" maxlength="120">
-          <select name="filter">
-            <option value="">All</option>
-            <option value="tester">Testers</option>
-            <option value="reviewer">Reviewers</option>
-            <option value="beta">Beta (videos / reports)</option>
-            <option value="banned">Banned</option>
-            <option value="admin">Admins</option>
-          </select>
-          <button type="submit">Search</button>
+        <div class="section-head"><h2>Người dùng</h2></div>
+        <form id="users-form" class="searchbar card">
+          <label class="search-field">
+            <span class="sr-only">Tìm theo email</span>
+            <input name="search" type="search" placeholder="Tìm theo email…" maxlength="120">
+          </label>
+          <label class="filter-field">
+            <span class="sr-only">Lọc</span>
+            <select name="filter">
+              <option value="">Tất cả</option>
+              <option value="tester">Tester</option>
+              <option value="reviewer">Reviewer</option>
+              <option value="beta">Beta (video / báo cáo)</option>
+              <option value="banned">Bị chặn</option>
+              <option value="admin">Admin</option>
+            </select>
+          </label>
+          <button type="submit" class="btn btn-primary">Tìm</button>
         </form>
-        <div class="scroll">
-          <table>
-            <thead><tr><th>Email</th><th>Type</th><th>Provider</th><th>Created</th><th>Last sign-in</th>
-              <th>Workouts</th><th>Reps</th><th>AI left</th><th>AI used</th><th>Beta</th><th></th></tr></thead>
-            <tbody id="users-rows"></tbody>
-          </table>
-        </div>
-        <div class="row">
-          <button type="button" id="users-prev">Previous</button>
-          <span id="users-page" class="muted"></span>
-          <button type="button" id="users-next">Next</button>
+        <div class="card card-flush">
+          <div class="scroll scroll-tall">
+            <table class="table table-users">
+              <thead><tr><th>Email</th><th>Loại</th><th>Đăng nhập bằng</th><th>Ngày tạo</th><th>Đăng nhập gần nhất</th>
+                <th class="num">Buổi tập</th><th class="num">Rep</th><th class="num">AI còn</th><th class="num">AI đã dùng</th><th>Beta</th><th></th></tr></thead>
+              <tbody id="users-rows"></tbody>
+            </table>
+          </div>
+          <div class="pager">
+            <button type="button" id="users-prev" class="btn">‹ Trước</button>
+            <span id="users-page" class="muted"></span>
+            <button type="button" id="users-next" class="btn">Sau ›</button>
+          </div>
         </div>
 
-        <section id="detail" hidden>
-          <h2 id="detail-title"></h2>
-          <dl id="detail-facts" class="facts"></dl>
-          <div class="row wrap">
-            <label>Credits <input id="credit-amount" type="number" min="-1000" max="1000" step="1" value="10"></label>
-            <button type="button" data-act="credits_add">Add</button>
-            <button type="button" data-act="credits_set">Set balance</button>
-            <button type="button" data-act="ban">Ban</button>
-            <button type="button" data-act="unban">Unban</button>
-            <button type="button" data-act="send_password_reset">Send password reset</button>
-            <button type="button" data-act="reset_tester">Reset tester</button>
-            <button type="button" data-act="delete_user" class="danger">Delete account…</button>
+        <section id="detail" class="card detail" hidden>
+          <div class="detail-head">
+            <h2 id="detail-title"></h2>
           </div>
-          <h3>Workouts</h3>
-          <div class="scroll"><table><thead><tr><th>Started</th><th>Exercise</th><th>Reps</th><th>Seconds</th><th>Manual</th></tr></thead>
+          <dl id="detail-facts" class="facts"></dl>
+
+          <div class="actions">
+            <div class="action-group">
+              <h4>Credit AI</h4>
+              <div class="row">
+                <label class="field-inline">Số credit <input id="credit-amount" type="number" min="-1000" max="1000" step="1" value="10"></label>
+                <button type="button" class="btn btn-primary" data-act="credits_add">Cộng</button>
+                <button type="button" class="btn" data-act="credits_set">Đặt số dư</button>
+              </div>
+            </div>
+            <div class="action-group">
+              <h4>Tài khoản</h4>
+              <div class="row">
+                <button type="button" class="btn" data-act="send_password_reset">Gửi email đặt lại mật khẩu</button>
+                <button type="button" class="btn" data-act="unban">Mở chặn</button>
+              </div>
+            </div>
+            <div class="action-group action-danger">
+              <h4>Nguy hiểm</h4>
+              <div class="row">
+                <button type="button" class="btn btn-danger" data-act="ban">Chặn</button>
+                <button type="button" class="btn btn-danger" data-act="reset_tester">Reset tester</button>
+                <button type="button" class="btn btn-danger" data-act="delete_user">Xoá tài khoản…</button>
+              </div>
+            </div>
+          </div>
+
+          <h3>Buổi tập</h3>
+          <div class="scroll"><table class="table"><thead><tr><th>Bắt đầu</th><th>Bài</th><th class="num">Rep</th><th class="num">Giây</th><th>Ghi tay</th></tr></thead>
             <tbody id="detail-workouts"></tbody></table></div>
           <h3>AI requests</h3>
-          <div class="scroll"><table><thead><tr><th>Time</th><th>Kind</th><th>Credits</th><th>Refunded</th><th></th></tr></thead>
+          <div class="scroll"><table class="table"><thead><tr><th>Thời gian</th><th>Loại</th><th class="num">Credit</th><th>Hoàn</th><th></th></tr></thead>
             <tbody id="detail-ai"></tbody></table></div>
           <pre id="detail-ai-content" hidden></pre>
-          <h3>"Count wrong?" reports</h3>
-          <div class="scroll"><table><thead><tr><th>Time</th><th>Exercise</th><th>App</th><th>Tester</th><th>Angle</th><th>Version</th></tr></thead>
+          <h3>Báo cáo “Đếm sai?”</h3>
+          <div class="scroll"><table class="table"><thead><tr><th>Thời gian</th><th>Bài</th><th class="num">App đếm</th><th class="num">Tester nhập</th><th>Góc máy</th><th>Phiên bản</th></tr></thead>
             <tbody id="detail-feedback"></tbody></table></div>
-          <h3>Beta videos</h3>
-          <div class="scroll"><table><thead><tr><th>Time</th><th>Exercise</th><th>Size</th><th>Status</th><th></th></tr></thead>
+          <h3>Video beta</h3>
+          <div class="scroll"><table class="table"><thead><tr><th>Thời gian</th><th>Bài</th><th class="num">Dung lượng</th><th>Trạng thái</th><th></th></tr></thead>
             <tbody id="detail-videos"></tbody></table></div>
-          <h3>Admin actions on this account</h3>
-          <div class="scroll"><table><thead><tr><th>Time</th><th>Action</th><th>Admin</th></tr></thead>
+          <h3>Thao tác admin trên tài khoản này</h3>
+          <div class="scroll"><table class="table"><thead><tr><th>Thời gian</th><th>Thao tác</th><th>Admin</th></tr></thead>
             <tbody id="detail-audit"></tbody></table></div>
         </section>
       </div>
 
       <div id="tab-create" class="tab" hidden>
-        <h2>New account</h2>
-        <form id="create-form" class="stack">
-          <label>Email <input name="email" type="email" required maxlength="254"></label>
-          <label>Type
-            <select name="type">
-              <option value="user">User</option>
-              <option value="tester">Tester</option>
-              <option value="reviewer">Reviewer</option>
-            </select>
-          </label>
-          <label>Initial AI credits (empty = the weekly allowance)
-            <input name="credits" type="number" min="0" max="1000" step="1"></label>
-          <label class="check"><input name="beta_upload" type="checkbox" checked> May send beta videos</label>
-          <label class="check"><input name="sample_history" type="checkbox"> Attach sample workout history (like the reviewer accounts)</label>
-          <fieldset>
-            <legend>Password</legend>
-            <label class="check"><input name="password_mode" type="radio" value="generated" checked>
-              Generate a password and show it once (default)</label>
-            <label class="check"><input name="password_mode" type="radio" value="invite">
-              Email an invite instead</label>
-            <p class="muted">Người nhận mở app và bấm Quên mật khẩu để đặt mật khẩu. / The person opens the app and taps Forgot password to set a password.</p>
-          </fieldset>
-          <button type="submit">Create account</button>
-        </form>
+        <div class="section-head"><h2>Tạo tài khoản</h2></div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Tài khoản mới</h3>
+            <form id="create-form" class="stack">
+              <label class="field">Email <input name="email" type="email" required maxlength="254"></label>
+              <label class="field">Loại tài khoản
+                <select name="type">
+                  <option value="user">Người dùng thường</option>
+                  <option value="tester">Tester</option>
+                  <option value="reviewer">Reviewer</option>
+                </select>
+              </label>
+              <label class="field">Credit AI ban đầu (để trống = mức hằng tuần)
+                <input name="credits" type="number" min="0" max="1000" step="1"></label>
+              <label class="check"><input name="beta_upload" type="checkbox" checked> Cho gửi video beta</label>
+              <label class="check"><input name="sample_history" type="checkbox"> Gắn lịch sử tập mẫu (như tài khoản reviewer)</label>
+              <fieldset class="fieldset">
+                <legend>Mật khẩu</legend>
+                <label class="check"><input name="password_mode" type="radio" value="generated" checked>
+                  Sinh mật khẩu và hiện một lần (mặc định)</label>
+                <label class="check"><input name="password_mode" type="radio" value="invite">
+                  Gửi email mời thay vào đó</label>
+                <p class="muted small">Người nhận mở app và bấm Quên mật khẩu để đặt mật khẩu. / The person opens the app and taps Forgot password to set a password.</p>
+              </fieldset>
+              <button type="submit" class="btn btn-primary">Tạo tài khoản</button>
+            </form>
+          </div>
 
-        <h2>Testers in bulk</h2>
-        <form id="batch-form" class="stack">
-          <label>How many (next free tester numbers, max 10)
-            <input name="count" type="number" min="1" max="10" step="1" value="3" required></label>
-          <label>Initial AI credits (empty = the weekly allowance)
-            <input name="credits" type="number" min="0" max="1000" step="1"></label>
-          <label class="check"><input name="beta_upload" type="checkbox" checked> May send beta videos</label>
-          <button type="submit">Create testers</button>
-        </form>
-        <p class="muted">At most 20 new accounts per hour. Admins can only be added with SQL.</p>
+          <div class="card">
+            <h3>Tạo tester hàng loạt</h3>
+            <form id="batch-form" class="stack">
+              <label class="field">Số lượng (đánh số tester tiếp theo, tối đa 10)
+                <input name="count" type="number" min="1" max="10" step="1" value="3" required></label>
+              <label class="field">Credit AI ban đầu (để trống = mức hằng tuần)
+                <input name="credits" type="number" min="0" max="1000" step="1"></label>
+              <label class="check"><input name="beta_upload" type="checkbox" checked> Cho gửi video beta</label>
+              <button type="submit" class="btn btn-primary">Tạo tester</button>
+            </form>
+            <p class="note">Tối đa 20 tài khoản mới mỗi giờ. Admin chỉ thêm được bằng SQL.</p>
+          </div>
+        </div>
       </div>
     </section>
   </main>
 
-  <dialog id="secret-dialog">
-    <h2>Save these passwords now</h2>
-    <p>They are shown only once and are not stored anywhere.</p>
-    <table><tbody id="secret-rows"></tbody></table>
-    <form method="dialog"><button type="submit">Done</button></form>
+  <dialog id="secret-dialog" class="dialog">
+    <h2>Lưu các mật khẩu này ngay</h2>
+    <p class="muted">Mật khẩu chỉ hiện một lần và không được lưu ở đâu cả.</p>
+    <div class="scroll"><table class="table"><tbody id="secret-rows"></tbody></table></div>
+    <form method="dialog" class="dialog-actions"><button type="submit" class="btn btn-primary">Xong</button></form>
   </dialog>
 
-  <dialog id="delete-dialog">
-    <h2>Delete this account?</h2>
-    <p>Everything is removed: workouts, plans, credits, reports, beta videos and the
-      login. This cannot be undone. Type the account's email to confirm.</p>
+  <dialog id="delete-dialog" class="dialog">
+    <h2>Xoá tài khoản này?</h2>
+    <p>Mọi dữ liệu bị xoá: buổi tập, kế hoạch, credit, báo cáo, video beta và
+      tài khoản đăng nhập. Không thể hoàn tác. Gõ lại email của tài khoản để xác nhận.</p>
     <form id="delete-form" method="dialog" class="stack">
-      <input name="confirm" type="email" required autocomplete="off">
-      <div class="row">
-        <button value="cancel" formnovalidate>Cancel</button>
-        <button value="delete" class="danger">Delete</button>
+      <label class="field">Email của tài khoản <input name="confirm" type="email" required autocomplete="off"></label>
+      <div class="dialog-actions">
+        <button value="cancel" class="btn" formnovalidate>Huỷ</button>
+        <button value="delete" class="btn btn-danger">Xoá vĩnh viễn</button>
       </div>
     </form>
   </dialog>
