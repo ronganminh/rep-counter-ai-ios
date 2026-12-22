@@ -96,10 +96,19 @@ class ReplayRig {
   Future<void> _step(WidgetTester tester, List<List<double>?>? pose, int w,
       int h, int dtMs) async {
     _pose = pose;
+    final asked = detections;
     camera.emit(w, h);
     final dt = Duration(milliseconds: dtMs);
     if (tester.binding is LiveTestWidgetsFlutterBinding) {
       await tester.pump();
+      // A slow simulator must not drop frames or pair a frame with the next
+      // pose: wait (bounded) until the app has asked the detector about this
+      // frame before moving on. The app's frame path is unchanged.
+      await tester.runAsync(() async {
+        for (var i = 0; i < 30 && detections == asked; i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+        }
+      });
     } else {
       await tester.pump(dt);
     }
