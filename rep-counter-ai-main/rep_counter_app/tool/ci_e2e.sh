@@ -22,6 +22,22 @@ else
   echo "E2E: no staging account; scenarios D + F are skipped"
 fi
 
+# Android: the app prints "E2E-STEP <name>"; take that screenshot with adb.
+watcher=""
+if [[ "$device" == emulator-* ]]; then
+  adb -s "$device" logcat -c || true
+  (
+    adb -s "$device" logcat -v raw -s flutter:I 2>/dev/null |
+      while IFS= read -r line; do
+        if [[ "$line" =~ E2E-STEP\ ([A-Za-z0-9_.-]+) ]]; then
+          adb -s "$device" exec-out screencap -p >"$E2E_SHOTS/${BASH_REMATCH[1]}.png" || true
+        fi
+      done
+  ) &
+  watcher=$!
+fi
+trap '[[ -n "$watcher" ]] && kill "$watcher" 2>/dev/null || true' EXIT
+
 flutter drive \
   --driver=test_driver/integration_test.dart \
   --target=integration_test/e2e/e2e_test.dart \

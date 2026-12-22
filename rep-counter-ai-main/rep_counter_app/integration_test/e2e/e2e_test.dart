@@ -58,7 +58,6 @@ void main() {
   final binding = ensureQaBinding();
   late PluginFakes fakes;
   late ReplayRig rig;
-  var surfaceConverted = false;
   const s = S.en;
 
   setUp(() {
@@ -71,14 +70,21 @@ void main() {
   /// Screenshot of the current screen (device runs; saved by the driver).
   Future<void> shot(WidgetTester tester, String name) async {
     await tester.pump();
+    // ignore: avoid_print
+    print('E2E-STEP $name');
     final b = binding;
     if (b is! IntegrationTestWidgetsFlutterBinding) return;
-    if (Platform.isAndroid && !surfaceConverted) {
-      await b.convertFlutterSurfaceToImage();
-      surfaceConverted = true;
-      await tester.pump();
+    if (Platform.isAndroid) {
+      // The plugin's Android capture stalls the run on the emulator; the
+      // runner (tool/ci_e2e.sh) takes this one with `adb screencap` when it
+      // sees the line above.
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 700)));
+      return;
     }
-    await b.takeScreenshot(name);
+    await b
+        .takeScreenshot(name)
+        .timeout(const Duration(seconds: 20), onTimeout: () => <int>[]);
   }
 
   /// Taps the first of [keys] that is on screen.
@@ -99,7 +105,11 @@ void main() {
   Future<void> openCamera(WidgetTester tester) async {
     final cont = find.widgetWithText(FilledButton, s.cameraContinue);
     if (await anyAppears(tester, [cont])) {
-      await tester.tap(cont.first);
+      await reveal(tester, cont.first);
+      await settle(tester);
+      // On the iPhone simulator the button sits under the home indicator
+      // area and a synthetic tap can miss it: press it directly.
+      tester.widget<FilledButton>(cont.first).onPressed!();
       await settle(tester);
     }
     for (var i = 0;

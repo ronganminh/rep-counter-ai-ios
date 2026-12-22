@@ -82,6 +82,7 @@ jobs:
           python3 tool/e2e_account.py create "${{ github.run_id }}-a"
 
       - name: Run the journeys on the emulator
+        timeout-minutes: 45
         uses: reactivecircus/android-emulator-runner@v2
         env:
           E2E_SUPABASE_ANON_KEY: ${{ secrets.E2E_STAGING_PUBLISHABLE_KEY }}
@@ -181,6 +182,7 @@ jobs:
           python3 tool/e2e_account.py create "${{ github.run_id }}-i"
 
       - name: Run the journeys on the simulator
+        timeout-minutes: 45
         env:
           E2E_SUPABASE_ANON_KEY: ${{ secrets.E2E_STAGING_PUBLISHABLE_KEY }}
           E2E_SHOTS: ${{ github.workspace }}/e2e-artifacts/shots
