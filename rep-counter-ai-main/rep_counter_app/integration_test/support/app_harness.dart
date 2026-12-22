@@ -236,13 +236,21 @@ Future<void> pumpApp(WidgetTester tester,
   await pumpAppKeepingPrefs(tester, size: size, textScale: textScale);
 }
 
+/// True on a real device / emulator run that keeps the device's own screen
+/// (E2E, L-D74): the engine drops frames whose size does not match the
+/// surface, so a forced test size leaves the screen and screenshots blank and
+/// shifts hit tests. Host runs keep the fixed phone size.
+bool useDeviceView = false;
+
 /// Like [pumpApp] but on the preferences already in the mock store (a
 /// "relaunch" after data was written, e.g. a recovery draft).
 Future<void> pumpAppKeepingPrefs(WidgetTester tester,
     {Size size = const Size(393, 852), double textScale = 1}) async {
-  tester.view.physicalSize = size;
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
+  if (!useDeviceView) {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+  }
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   await tester.pumpWidget(const RepCounterApp());

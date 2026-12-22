@@ -60,6 +60,8 @@ void main() {
   late ReplayRig rig;
   const s = S.en;
 
+  useDeviceView = binding is IntegrationTestWidgetsFlutterBinding;
+
   setUp(() {
     fakes = PluginFakes(binding.defaultBinaryMessenger, withCamera: true)
       ..install();
