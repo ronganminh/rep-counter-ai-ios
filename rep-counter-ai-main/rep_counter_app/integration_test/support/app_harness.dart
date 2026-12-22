@@ -179,7 +179,10 @@ class PluginFakes {
           return true;
         case 'areNotificationsEnabled':
         case 'requestNotificationsPermission':
+        case 'requestPermissions': // iOS
           return notificationsGranted;
+        case 'checkPermissions': // iOS
+          return {'isEnabled': notificationsGranted};
         case 'pendingNotificationRequests':
         case 'getActiveNotifications':
           return <Map<Object?, Object?>>[];

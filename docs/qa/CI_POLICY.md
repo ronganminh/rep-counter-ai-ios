@@ -15,6 +15,7 @@ they tell us something.
 | Android replay (pushup-1, pushup-rest-regression) | `android-replay.yml` | yes (Linux) | yes | yes | – | yes |
 | Apple Silicon iOS replay (pushup-1, pushup-2, pushup-rest-regression) | `ios-ci.yml` | **no** | yes | yes | yes | yes |
 | Clip smoke replay (full set, iOS + Android) | `smoke-replay.yml` | **no** | no (dispatch it with `clips`) | – | yes | yes |
+| E2E Android emulator, E2E iOS simulator (L-D74, `docs/qa/E2E.md`) | `e2e.yml` | **no** (label `needs-e2e`) | only with `needs-e2e` | – | yes | yes |
 
 Backend, staging-integration and Supabase workflows keep their own path filters.
 
