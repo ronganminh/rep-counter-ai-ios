@@ -208,6 +208,217 @@
       "reviewed_on": "2026-12-18",
       "review_evidence": "docs/qa/ground_truth/curl-img0967_p1..p3.jpg; all 65 eye-count timestamps matched a MediaPipe wrist-rise peak within 1.2 s; the only extra peak (680-682 s, both arms) is the set-down swing already noted as not counted (PM decision 2026-12-18 under docs/qa/GROUND_TRUTH_RULES.md: a set-down swing is not a rep)"
     },
+    "clip-real-pushup-img0664": {
+      "kind": "owner_recording",
+      "exercise": "push_up",
+      "source": "google_drive",
+      "drive_id": "1M8YElSYtMBBEzJxvVt2e-TiHy8Ckx8gA",
+      "url": "https://drive.usercontent.google.com/download?id=1M8YElSYtMBBEzJxvVt2e-TiHy8Ckx8gA&export=download&confirm=t",
+      "source_name": "IMG_0664.MOV",
+      "bytes": 4338007363,
+      "sha256": "d846b2e51066b816763ae27da2f77b6621de6c29aa7ec2be562fca0765b8b174",
+      "duration_ms": 796742,
+      "video": "iPhone QuickTime MOV, HEVC 3840x2160 with 90-degree rotation (portrait 2160x3840), 30 fps, AAC audio",
+      "consent": "Recorded by the project owner, with the consent of the person in the video (PM to confirm with the owner). Kept OUT of this public repo: only the link, size and SHA-256 are stored.",
+      "fit": "exact",
+      "transcode": {
+        "fps": 5,
+        "width": 720,
+        "height": 1280
+      },
+      "loops": 1,
+      "reps_per_loop": 101,
+      "partial_reps_per_loop": 0,
+      "human_ground_truth": 101,
+      "counted_by": "eye-checked machine proposal (Claude): MediaPipe side-view elbow angle (bottom < 115°, top > 135°, body horizontal) + numbered contact sheets; pending the owner's hand count",
+      "human_reviewed": false,
+      "recorded_at": "2026-12-21",
+      "view": "from the side, portrait; phone on the ground a few metres away, outdoor court at night under floodlights. Whole body in frame during sets (head right, feet left). Between sets the owner stands, walks, sits or lies on the back; set 4 ends with a long pause in a high plank / pike.",
+      "ground_truth_status": "machine-proposed, chờ owner xác nhận",
+      "rep_unit": "one push-up: chest down (elbow < 100°) and arms straight again",
+      "sets": [
+        {
+          "set": 1,
+          "walk_in_ms": 0,
+          "ready_ms": 7500,
+          "first_rep_ms": 15200,
+          "end_ms": 48200,
+          "rep_times_ms": [
+            15200,
+            16700,
+            18200,
+            19700,
+            21300,
+            22700,
+            24200,
+            25600,
+            26900,
+            28400,
+            30100,
+            31600,
+            33200,
+            35000,
+            36600,
+            38100,
+            40000,
+            41600,
+            43200,
+            45100,
+            46900
+          ],
+          "reps": 21
+        },
+        {
+          "set": 2,
+          "walk_in_ms": 150500,
+          "ready_ms": 155500,
+          "first_rep_ms": 162900,
+          "end_ms": 193100,
+          "rep_times_ms": [
+            162900,
+            164100,
+            165300,
+            166400,
+            167500,
+            168800,
+            170000,
+            171200,
+            172600,
+            174000,
+            175200,
+            176500,
+            177900,
+            179300,
+            180800,
+            184500,
+            186000,
+            187700,
+            189500,
+            191900
+          ],
+          "reps": 20
+        },
+        {
+          "set": 3,
+          "walk_in_ms": 290500,
+          "ready_ms": 295500,
+          "first_rep_ms": 308900,
+          "end_ms": 357600,
+          "rep_times_ms": [
+            308900,
+            310200,
+            311400,
+            312600,
+            313900,
+            315200,
+            316600,
+            318000,
+            319500,
+            321000,
+            326800,
+            328100,
+            330100,
+            332100,
+            335400,
+            340300,
+            342300,
+            349500,
+            351600,
+            356200
+          ],
+          "reps": 20
+        },
+        {
+          "set": 4,
+          "walk_in_ms": 486000,
+          "ready_ms": 491000,
+          "first_rep_ms": 495500,
+          "end_ms": 549000,
+          "rep_times_ms": [
+            495500,
+            497200,
+            498600,
+            499800,
+            501100,
+            502300,
+            503500,
+            506500,
+            507600,
+            508800,
+            517700,
+            519000,
+            520200,
+            523900,
+            529800,
+            531000,
+            538400,
+            540700,
+            542900,
+            547700
+          ],
+          "reps": 20
+        },
+        {
+          "set": 5,
+          "walk_in_ms": 736500,
+          "ready_ms": 741500,
+          "first_rep_ms": 746000,
+          "end_ms": 789900,
+          "rep_times_ms": [
+            746000,
+            747400,
+            748700,
+            749800,
+            751100,
+            752200,
+            753300,
+            754500,
+            755700,
+            757000,
+            767000,
+            768200,
+            769500,
+            771100,
+            772400,
+            778200,
+            779400,
+            780900,
+            787100,
+            788600
+          ],
+          "reps": 20
+        }
+      ],
+      "rest_ms": [
+        [
+          49200,
+          149500
+        ],
+        [
+          194100,
+          289500
+        ],
+        [
+          358600,
+          485000
+        ],
+        [
+          550000,
+          735500
+        ],
+        [
+          790900,
+          796742
+        ]
+      ],
+      "notes": "5 sets of push-ups (21/20/20/20/20) with 1.5-4 min rest. Rest includes lying on the back 550-585 s (elbow troughs 118-131°, not reps) and a pike/high-plank pause 509-517 s in set 4. One doubtful rep (set 2, 164.1 s) kept after a frame strip. Evidence: docs/qa/ground_truth/pushup-img0664_reps.json and _signal.png (contact sheets of the person are not published in this public repo); owner hand-count sheet docs/qa/ground_truth/pushup-img0664_owner_count.md.",
+      "expect": {
+        "kind": "placement_wrong",
+        "extra_reps_max": 0,
+        "guidance": "tooFar",
+        "why": "side view from far away: the push-up profile needs the phone ~1 m in front of the head, so the app must show 'Move closer to the camera' and add no rep (PM 2026-12-22, #158). human_ground_truth stays for a future side/far-angle profile."
+      }
+    },
     "clip-pexels-push-up-4367576": {
       "kind": "pexels",
       "exercise": "push_up",

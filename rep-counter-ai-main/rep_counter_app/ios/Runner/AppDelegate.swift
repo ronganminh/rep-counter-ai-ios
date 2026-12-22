@@ -94,7 +94,20 @@ import background_downloader
 
           let time = CMTime(value: timeMs, timescale: 1000)
           var actualTime = CMTime.zero
-          let image = try generator.copyCGImage(at: time, actualTime: &actualTime)
+          let image: CGImage
+          do {
+            image = try generator.copyCGImage(at: time, actualTime: &actualTime)
+          } catch {
+            // Long CI replays (13 min, issue: iOS frame_failed at ~366 s):
+            // a cached generator can fail once on the simulator. Retry the
+            // same frame once with a fresh generator before giving up.
+            let fresh = AVAssetImageGenerator(
+              asset: AVURLAsset(url: URL(fileURLWithPath: path)))
+            fresh.appliesPreferredTrackTransform = true
+            fresh.maximumSize = CGSize(width: maxWidth, height: maxWidth * 3)
+            self.cachedFrameGenerator = fresh
+            image = try fresh.copyCGImage(at: time, actualTime: &actualTime)
+          }
           guard
             let data = UIImage(cgImage: image).jpegData(compressionQuality: 0.78)
           else {
@@ -114,7 +127,7 @@ import background_downloader
             result(
               FlutterError(
                 code: "frame_failed",
-                message: error.localizedDescription,
+                message: "\(error.localizedDescription) [\((error as NSError).domain) \((error as NSError).code)]",
                 details: nil
               )
             )
