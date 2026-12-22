@@ -89,6 +89,14 @@ void main() {
             }
           }
           expect(total, c['human_ground_truth']);
+          // A wrongly placed clip (#158) is judged on extras and guidance,
+          // not recall.
+          if (c['expect'] != null) {
+            final e = c['expect'] as Map<String, dynamic>;
+            expect(e['kind'], 'placement_wrong', reason: entry.key);
+            expect(e['extra_reps_max'], 0, reason: entry.key);
+            expect(e['guidance'], 'tooFar', reason: entry.key);
+          }
         case 'pexels':
           // Plan 11 PR B: whole-body Pexels clips, kept out of the repo.
           final id = c['pexels_id'] as String;

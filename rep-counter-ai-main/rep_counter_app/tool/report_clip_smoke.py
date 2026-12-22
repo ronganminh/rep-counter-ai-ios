@@ -272,6 +272,22 @@ def main() -> int:
     if harness_error:
         print(f"FAIL (harness): {harness_error}", file=sys.stderr)
         return 1
+    expect = clip.get("expect")
+    if expect:
+        # A clip filmed with the phone placed wrongly (e.g. side view, far
+        # away): recall is not measured. It passes when the app adds no rep
+        # and shows the expected placement guidance at least once.
+        guidance = expect.get("guidance")
+        seen = any(s.get("placement") == guidance for s in samples)
+        ok = counted is not None and counted <= expect["extra_reps_max"] and seen
+        verdict = (f"{expect['kind']}: app counted {counted} (max "
+                   f"{expect['extra_reps_max']}), guidance {guidance} "
+                   f"{'shown' if seen else 'NOT shown'} -> {'PASS' if ok else 'FAIL'}")
+        print(verdict)
+        if summary:
+            with open(summary, "a", encoding="utf-8") as fh:
+                fh.write(f"\n**Expectation** {verdict}\n")
+        return 0 if ok else 1
     return 0
 
 
