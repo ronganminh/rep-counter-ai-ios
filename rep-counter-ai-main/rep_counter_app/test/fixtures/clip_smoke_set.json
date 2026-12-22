@@ -208,6 +208,31 @@
       "reviewed_on": "2026-12-18",
       "review_evidence": "docs/qa/ground_truth/curl-img0967_p1..p3.jpg; all 65 eye-count timestamps matched a MediaPipe wrist-rise peak within 1.2 s; the only extra peak (680-682 s, both arms) is the set-down swing already noted as not counted (PM decision 2026-12-18 under docs/qa/GROUND_TRUTH_RULES.md: a set-down swing is not a rep)"
     },
+    "clip-real-pushup-img0664": {
+      "kind": "owner_recording",
+      "exercise": "push_up",
+      "source": "google_drive",
+      "drive_id": "1M8YElSYtMBBEzJxvVt2e-TiHy8Ckx8gA",
+      "url": "https://drive.usercontent.google.com/download?id=1M8YElSYtMBBEzJxvVt2e-TiHy8Ckx8gA&export=download&confirm=t",
+      "source_name": "IMG_0664.MOV",
+      "bytes": 4338007363,
+      "sha256": "d846b2e51066b816763ae27da2f77b6621de6c29aa7ec2be562fca0765b8b174",
+      "duration_ms": 796742,
+      "video": "iPhone QuickTime MOV, HEVC 3840x2160 with 90-degree rotation (portrait 2160x3840), 30 fps, AAC audio",
+      "consent": "Recorded by the project owner, with the consent of the person in the video (PM to confirm with the owner). Kept OUT of this public repo: only the link, size and SHA-256 are stored.",
+      "fit": "exact",
+      "transcode": {
+        "fps": 5,
+        "width": 720,
+        "height": 1280
+      },
+      "loops": 1,
+      "reps_per_loop": 0,
+      "partial_reps_per_loop": 0,
+      "human_ground_truth": 0,
+      "counted_by": "eye, pending",
+      "human_reviewed": false
+    },
     "clip-pexels-push-up-4367576": {
       "kind": "pexels",
       "exercise": "push_up",

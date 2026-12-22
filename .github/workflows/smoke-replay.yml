@@ -43,7 +43,8 @@ jobs:
   clips:
     name: Prepare looped clips
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # IMG_0664 is a 4.3 GB 4K HEVC owner recording: download + decode take long.
+    timeout-minutes: 60
     outputs:
       matrix: ${{ steps.list.outputs.matrix }}
     defaults:
@@ -137,7 +138,7 @@ jobs:
     needs: clips
     runs-on: macos-15
     # The owner recording (~11.5 min) takes far longer than the sample clips.
-    timeout-minutes: 110
+    timeout-minutes: 130
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.clips.outputs.matrix) }}
@@ -145,7 +146,7 @@ jobs:
       DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
       REPCOACH_CI_X64_SIM: "1"
       TEST_VIDEO_ASSET: ${{ matrix.clip }}.mp4
-      REPLAY_WAIT_SECONDS: "5400"
+      REPLAY_WAIT_SECONDS: "6600"
     defaults:
       run:
         working-directory: rep-counter-ai-main/rep_counter_app
@@ -197,14 +198,14 @@ jobs:
     name: Android clip replay (${{ matrix.clip }})
     needs: clips
     runs-on: ubuntu-latest
-    timeout-minutes: 140
+    timeout-minutes: 160
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.clips.outputs.matrix) }}
     env:
       TEST_VIDEO_ASSET: ${{ matrix.clip }}.mp4
       PKG: com.ronganminh.repcoach
-      REPLAY_WAIT_SECONDS: "7200"
+      REPLAY_WAIT_SECONDS: "8400"
     defaults:
       run:
         working-directory: rep-counter-ai-main/rep_counter_app
