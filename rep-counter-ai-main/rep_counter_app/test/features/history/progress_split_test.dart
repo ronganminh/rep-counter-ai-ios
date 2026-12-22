@@ -5,6 +5,7 @@ import 'package:rep_counter_app/core/i18n/locale_controller.dart';
 import 'package:rep_counter_app/features/workout/data/workout_history_store.dart';
 import 'package:rep_counter_app/features/workout/data/workout_record.dart';
 import 'package:rep_counter_app/features/workout/presentation/history_page.dart';
+import 'package:rep_counter_app/theme/app_colors.dart';
 import 'package:rep_counter_app/theme/app_theme.dart';
 import 'package:rep_counter_app/widgets/product_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -28,7 +29,8 @@ WorkoutRecord _record(String id, int reps) => WorkoutRecord(
 Future<void> _pump(WidgetTester tester, Widget page,
     {AppLanguage language = AppLanguage.vi,
     Size size = const Size(393, 852),
-    double scale = 1}) async {
+    double scale = 1,
+    ThemeData? theme}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -37,7 +39,7 @@ Future<void> _pump(WidgetTester tester, Widget page,
   await tester.pumpWidget(LocaleScope(
     controller: locale,
     child: MaterialApp(
-      theme: RepCoachTheme.dark(),
+      theme: theme ?? RepCoachTheme.dark(),
       locale: language.locale,
       supportedLocales: testSupportedLocales,
       localizationsDelegates: testLocalizationsDelegates,
@@ -59,6 +61,22 @@ String _metric(WidgetTester tester, String label) {
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  // QA P2 (#157, PM: not intended): TREND was a light card on the dark page.
+  testWidgets('the TREND card follows the theme surface', (tester) async {
+    await WorkoutHistoryStore().save(_record('a', 20));
+    for (final (theme, surface) in [
+      (RepCoachTheme.dark(), AppPalette.dark.surface),
+      (RepCoachTheme.light(), AppPalette.light.surface),
+    ]) {
+      await _pump(tester, const ProgressPage(),
+          size: const Size(393, 2600), theme: theme);
+      final card = tester.widget<Container>(
+          find.byKey(const Key('progress-trend-card')));
+      expect((card.decoration! as BoxDecoration).color, surface,
+          reason: theme.brightness.name);
+    }
+  });
 
   testWidgets('Progress shows analytics but no session rows', (tester) async {
     await WorkoutHistoryStore().save(_record('a', 20));

@@ -115,6 +115,30 @@ void main() {
           'ENABLE_BETA_CLIP_UPLOAD=true');
     }, skip: !hasPython);
 
+    test('test-only defines (CI video, E2E account) fail', () async {
+      await expectFail({..._valid(), 'REPCOACH_CI_VIDEO_ASSET': 'x.mp4'},
+          'test-only defines: REPCOACH_CI_VIDEO_ASSET');
+      await expectFail({..._valid(), 'E2E_EMAIL': 'e2e@example.com'},
+          'test-only defines: E2E_EMAIL');
+    }, skip: !hasPython);
+
+    test('a production build with a test-only --dart-define stops', () async {
+      final f = File('${dir.path}/production.json')
+        ..writeAsStringSync(jsonEncode(_valid()));
+      for (final extra in [
+        ['--dart-define=REPCOACH_CI_VIDEO_ASSET=assets/x.mp4'],
+        ['--dart-define', 'E2E_PASSWORD=secret'],
+      ]) {
+        final r = await Process.run('bash', [
+          'tool/build_android.sh', '--release',
+          '--dart-define-from-file=${f.path}', ...extra,
+        ], environment: {'FLUTTER_BIN': '/nonexistent/flutter'});
+        expect(r.exitCode, 1, reason: '$extra');
+        expect(r.stderr as String, contains('test-only define'));
+        expect(r.stderr as String, isNot(contains('secret')));
+      }
+    }, skip: !hasPython || !Platform.isLinux && !Platform.isMacOS);
+
     test('a diagnostic SHOW_* row on fails', () async {
       await expectFail({..._valid(), 'SHOW_ACTIVATION_TIMER': 'true'},
           'diagnostic rows: SHOW_ACTIVATION_TIMER');

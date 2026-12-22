@@ -25,11 +25,20 @@ fi
 # Android: the app prints "E2E-STEP <name>"; take that screenshot with adb.
 watcher=""
 if [[ "$device" == emulator-* ]]; then
+  # QA P1 (#157): the emulator's launcher shows "Pixel Launcher isn't
+  # responding" over every screenshot. Hide system error dialogs, let the
+  # launcher settle on the home screen, and close any dialog still open.
+  adb -s "$device" shell settings put global hide_error_dialogs 1 || true
+  adb -s "$device" shell am start -W -a android.intent.action.MAIN \
+    -c android.intent.category.HOME >/dev/null 2>&1 || true
+  sleep 15
+  adb -s "$device" shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true
   adb -s "$device" logcat -c || true
   (
     adb -s "$device" logcat -v raw -s flutter:I 2>/dev/null |
       while IFS= read -r line; do
         if [[ "$line" =~ E2E-STEP\ ([A-Za-z0-9_.-]+) ]]; then
+          adb -s "$device" shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true
           adb -s "$device" exec-out screencap -p >"$E2E_SHOTS/${BASH_REMATCH[1]}.png" || true
         fi
       done
