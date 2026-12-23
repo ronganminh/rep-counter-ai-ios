@@ -45,10 +45,8 @@ jobs:
         include:
           - fixture_key: pushup-1
             asset: "pushup-test.mp4"
-            video_id: "13TwRvZQAXsm0-Gl7d_GmPV1T75B8QFf8"
           - fixture_key: pushup-rest-regression
             asset: "pushup-rest-regression.mp4"
-            video_id: "1LGVdSlam1Rqe7nwOuWupCMLmSv2dIsAW"
           # pushup-2 (pushup-test-2.mp4, ~30 min / 3.4 GB) is too slow to replay
           # on the software emulator (exceeds the job timeout); re-add with a
           # much larger timeout if full parity with iOS is required.
@@ -56,7 +54,6 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       TEST_VIDEO_ASSET: ${{ matrix.asset }}
       TEST_VIDEO_KEY: ${{ matrix.fixture_key }}
-      TEST_VIDEO_ID: ${{ matrix.video_id }}
       PKG: com.ronganminh.repcoach
     defaults:
       run:
@@ -89,6 +86,25 @@ jobs:
 
       - name: Resolve dependencies
         run: flutter pub get
+
+      - name: Resolve fixture video id (REPLAY_VIDEO_IDS secret)
+        env:
+          REPLAY_VIDEO_IDS: ${{ secrets.REPLAY_VIDEO_IDS }}
+        run: |
+          # The Drive ids of these recordings of a person are not published in
+          # this public repo (PM 2026-12-23); the owner keeps them in the
+          # REPLAY_VIDEO_IDS secret, JSON {"<fixture_key>": "<drive id>"}.
+          if [ -z "$REPLAY_VIDEO_IDS" ]; then
+            echo "::error::REPLAY_VIDEO_IDS missing (repository secret, JSON {fixture_key: drive id})"
+            exit 1
+          fi
+          id="$(python3 -c 'import json,os,sys; print(json.loads(os.environ["REPLAY_VIDEO_IDS"]).get(sys.argv[1], ""))' "$TEST_VIDEO_KEY" 2>/dev/null || true)"
+          if [ -z "$id" ]; then
+            echo "::error::REPLAY_VIDEO_IDS has no entry for $TEST_VIDEO_KEY (or is not valid JSON)"
+            exit 1
+          fi
+          echo "::add-mask::$id"
+          echo "TEST_VIDEO_ID=$id" >> "$GITHUB_ENV"
 
       - name: Reuse or download CI fixture video once
         id: fixture
