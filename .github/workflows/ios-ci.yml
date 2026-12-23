@@ -187,13 +187,10 @@ jobs:
       matrix:
         include:
           - fixture_key: pushup-1
-            video_id: "13TwRvZQAXsm0-Gl7d_GmPV1T75B8QFf8"
             asset: "pushup-test.mp4"
           - fixture_key: pushup-2
-            video_id: "1m7rKK5_Mtfe1NaFCXSTVdg_lzywoDWf0"
             asset: "pushup-test-2.mp4"
           - fixture_key: pushup-rest-regression
-            video_id: "1LGVdSlam1Rqe7nwOuWupCMLmSv2dIsAW"
             asset: "pushup-rest-regression.mp4"
             sha256: "1e1919ecbb0ed93d99491043d61c9fdc1ccf92986e825f2f92718a19449dc853"
     runs-on: macos-15
@@ -202,7 +199,6 @@ jobs:
       DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
       GH_TOKEN: ${{ github.token }}
       REPCOACH_CI_X64_SIM: "1"
-      TEST_VIDEO_ID: ${{ matrix.video_id }}
       TEST_VIDEO_ASSET: ${{ matrix.asset }}
       TEST_VIDEO_KEY: ${{ matrix.fixture_key }}
       TEST_VIDEO_SHA256: ${{ matrix.sha256 }}
@@ -248,6 +244,25 @@ jobs:
           pod install --repo-update
           cd ..
           test -f ios/Pods/Target\ Support\ Files/Pods-Runner/Pods-Runner.debug.xcconfig
+
+      - name: Resolve fixture video id (REPLAY_VIDEO_IDS secret)
+        env:
+          REPLAY_VIDEO_IDS: ${{ secrets.REPLAY_VIDEO_IDS }}
+        run: |
+          # The Drive ids of these recordings of a person are not published in
+          # this public repo (PM 2026-12-23); the owner keeps them in the
+          # REPLAY_VIDEO_IDS secret, JSON {"<fixture_key>": "<drive id>"}.
+          if [ -z "$REPLAY_VIDEO_IDS" ]; then
+            echo "::error::REPLAY_VIDEO_IDS missing (repository secret, JSON {fixture_key: drive id})"
+            exit 1
+          fi
+          id="$(python3 -c 'import json,os,sys; print(json.loads(os.environ["REPLAY_VIDEO_IDS"]).get(sys.argv[1], ""))' "$TEST_VIDEO_KEY" 2>/dev/null || true)"
+          if [ -z "$id" ]; then
+            echo "::error::REPLAY_VIDEO_IDS has no entry for $TEST_VIDEO_KEY (or is not valid JSON)"
+            exit 1
+          fi
+          echo "::add-mask::$id"
+          echo "TEST_VIDEO_ID=$id" >> "$GITHUB_ENV"
 
       - name: Reuse or download CI fixture video once
         id: fixture
