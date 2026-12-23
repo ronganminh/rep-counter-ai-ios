@@ -628,10 +628,12 @@ class _TrendCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const lightSurface = Color(0xFFF7F7F5);
-    const lightText = Color(0xFF171719);
-    // #7C7C82 is 3.87:1 on this light card; the light palette's text2 passes.
-    const lightText2 = AppColors.lightText2;
+    // QA P2 (#157, PM: not intended): the card follows the theme, so it is a
+    // dark surface in dark mode instead of a light card on a dark page.
+    final palette = context.palette;
+    final cardSurface = palette.surface;
+    final cardText = palette.text;
+    final cardText2 = palette.text2;
     final values = _values();
     final meaningful = values
             .where((value) =>
@@ -646,18 +648,20 @@ class _TrendCard extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
+      key: const Key('progress-trend-card'),
       decoration: BoxDecoration(
-        color: lightSurface,
+        color: cardSurface,
         borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: palette.border),
       ),
       child: DefaultTextStyle.merge(
-        style: const TextStyle(color: lightText),
+        style: TextStyle(color: cardText),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               context.l10n.legacyHistoryPageTrend,
-              style: AppTypography.caption12.copyWith(color: lightText2),
+              style: AppTypography.caption12.copyWith(color: cardText2),
             ),
             const SizedBox(height: 10),
             SingleChildScrollView(
@@ -686,7 +690,7 @@ class _TrendCard extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 18),
                 child: Text(
                   context.l10n.legacyHistoryPageMoreDataNeededShow,
-                  style: AppTypography.body14.copyWith(color: lightText2),
+                  style: AppTypography.body14.copyWith(color: cardText2),
                 ),
               )
             else
@@ -699,7 +703,7 @@ class _TrendCard extends StatelessWidget {
                       '${stats.range.label} · no data yet',
                     )
                   : '${stats.range.label} · ${context.l10n.legacyHistoryPageLatest} ${_formatLatest(context, latest)}',
-              style: AppTypography.caption12.copyWith(color: lightText2),
+              style: AppTypography.caption12.copyWith(color: cardText2),
             ),
           ],
         ),

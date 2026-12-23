@@ -58,6 +58,9 @@ jobs:
         id: list
         env:
           ONLY: ${{ github.event.inputs.clips }}
+          # JSON map source_id -> download URL for owner videos whose link is
+          # not published in this public repo (QA P1, #158). Unset: skipped.
+          OWNER_CLIP_URLS: ${{ secrets.OWNER_CLIP_URLS }}
         run: |
           set -euo pipefail
           out="$RUNNER_TEMP/clips"; mkdir -p "$out"
@@ -83,8 +86,19 @@ jobs:
                       h.update(chunk); fh.write(chunk); n += len(chunk)
               assert n == size, (dst, n)
               assert h.hexdigest() == digest, dst
+          try:
+              private_urls = json.loads(os.environ.get("OWNER_CLIP_URLS") or "{}")
+          except ValueError:
+              private_urls = {}
           for key, c in clips.items():
               dst = os.path.join(out, key + ".mp4")
+              if c.get("source") == "private":
+                  url = private_urls.get(c["source_id"])
+                  if not url:
+                      print(f"{key}: skipped, source not configured "
+                            f"(OWNER_CLIP_URLS has no '{c['source_id']}')")
+                      continue
+                  c = {**c, "url": url}
               if c["kind"] in ("owner_recording", "pexels"):
                   # Owner video: not in the repo. Download, verify, then
                   # re-encode all-intra at the replay sampling rate (the
@@ -123,6 +137,8 @@ jobs:
                                    check=True, capture_output=True, text=True).stdout
               print(f"{key}: {c['kind']}, {float(dur):.1f} s, {os.path.getsize(dst)} bytes")
               keys.append(key)
+          if not keys:
+              sys.exit("no clip to replay (private sources not configured)")
           with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
               fh.write("matrix=" + json.dumps({"clip": keys}) + "\n")
           PY

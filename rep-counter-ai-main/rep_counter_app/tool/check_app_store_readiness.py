@@ -162,6 +162,7 @@ PRODUCTION_FLAGS = {
     "APPLE_SIGN_IN_ENABLED": True,
 }
 STAGING_SUPABASE_REF = "rvysencgtomkzwgdjaqh"
+TEST_ONLY_PREFIXES = ("REPCOACH_CI_", "E2E_")
 PLACEHOLDER = re.compile(r"<[^>]*>")
 
 
@@ -190,6 +191,11 @@ def check_production_defines(path, example=False):
                    if k.startswith("ENABLE_") and k not in PRODUCTION_FLAGS)
     ensure(not extra, f"production: {name} sets flags outside the DN-1 "
            f"matrix: {', '.join(extra)}")
+    # Test-only defines never ship (QA P2, #157): the CI replay video
+    # (REPCOACH_CI_*) and the E2E staging account (E2E_*).
+    test_only = sorted(k for k in values if k.startswith(TEST_ONLY_PREFIXES))
+    ensure(not test_only, f"production: {name} sets test-only defines: "
+           f"{', '.join(test_only)}")
     # Diagnostic rows (SHOW_*) never ship in a store build (BR-04 A).
     shown = sorted(k for k, v in values.items()
                    if k.startswith("SHOW_") and _truthy(v))

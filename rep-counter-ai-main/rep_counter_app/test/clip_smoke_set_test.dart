@@ -56,7 +56,15 @@ void main() {
             expect(c['reviewed_by'], isNotEmpty, reason: entry.key);
             expect(c['review_evidence'], isNotEmpty, reason: entry.key);
           }
-          expect(c['url'], contains(c['drive_id']));
+          if (c['source'] == 'private') {
+            // QA P1 (#158): the link of a person's video is not published in
+            // this public repo; CI reads it from the OWNER_CLIP_URLS secret.
+            expect(c['source_id'], isNotEmpty, reason: entry.key);
+            expect(c.containsKey('url'), isFalse, reason: entry.key);
+            expect(c.containsKey('drive_id'), isFalse, reason: entry.key);
+          } else {
+            expect(c['url'], contains(c['drive_id']));
+          }
           expect(c['transcode'], {'fps': 5, 'width': 720, 'height': 1280});
           final duration = c['duration_ms'] as int;
           final sets = (c['sets'] as List).cast<Map<String, dynamic>>();

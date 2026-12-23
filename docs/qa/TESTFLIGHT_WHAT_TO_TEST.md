@@ -83,3 +83,7 @@ Beta build. Try Squat, Crunch and Jumping jack (BETA) and tap "Count wrong?" if 
 Bản beta. Thử Squat, Gập bụng và Jumping jack (BETA), bấm "Đếm sai?" nếu đếm lệch. Video beta tự nguyện: nếu bạn đồng ý, app quay nguyên buổi (1080p, không tiếng; có thể thấy mặt) và chỉ gửi khi bạn bấm Gửi. Tải lên chạy nền khi có Wi-Fi + đang sạc, xem tiến độ ở Cài đặt › Video beta. Chỉ đội phát triển xem, tự xoá sau 30 ngày. Bản trên Google Play không có tính năng này.
 </vi-VN>
 ```
+
+## Owner real-device checklist additions (build 22)
+
+- [ ] Settings › Beta videos: after recording a real workout, the size shows the real file size (not "0 MB"). The E2E run shows "0 MB" only because its upload server and video file are fakes (QA P2, #157).
